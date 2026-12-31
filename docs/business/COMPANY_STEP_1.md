@@ -109,7 +109,7 @@ should fail if it's on while the top level is under 17.
 
 `{ answer = "Heard" }` once the call is on the screen, then `"NotNow"` or `"Show"`. It works like Mr. Lockwood's call (`HOME_BUYING_SERVER.md`, section 6): only a heard call counts, and a missed one
 rings once more on another day. After "Not now" he never rings about it again. **It's due** at Level 17, with no company, when a job call would ring, never as the first call after joining, never at
-the wheel or on a bike, and after a level-up card. No refusals of its own.
+the wheel or on a bike, and after a level-up card. No refusals of its own. After "Show", job calls wait while the player is on the way, as they do on the way to his office.
 
 ### `CheckName`: `{ name }`
 

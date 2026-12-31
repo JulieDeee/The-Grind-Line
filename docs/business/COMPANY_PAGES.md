@@ -43,6 +43,7 @@ or Studio.
 
 - **Picture and name:** Mr. Langford, Fernway Property Care.
 - **He says:** line A in section 4.
+- **The two small lines under it:** "At the Enterprise Center" · "New calls wait while you're on your way"
 - **Buttons:** **Show me the way** · Not now
 - "Show me the way" starts the guide to the registration desk. After "Not now", a small notice: "It's in the Business app whenever you like".
 
@@ -58,6 +59,8 @@ or Studio.
 ### 3. Registration: pick a kind
 
 - **Title:** What will your company do?
+- **Who's at the desk:** nobody by name yet. The card says "Registration desk". The people at the desks are approved separately, looks and names, so none is made up here.
+- **One sentence at the top:** "Pick the work you like best. We'll do the paperwork."
 - **Three cards:**
 
 | Card | Text | First customer |
@@ -105,11 +108,16 @@ or Studio.
   - "Visit 3: Linden Court Townhomes · 2 stops · $405"
 - **Three short lines:** "$2,035 in all, before tips. You're paid at every stop." · "After each visit, finish three other jobs before the next." · "No deadline. You can end it any time, for free."
 - **Buttons:** **Sign** · Not now
+- **When all three visits are the same** (Cleaning and Property Care), the stops are listed once: "Every visit · 3 stops · $970", then
+  - Cleaning: "Lobby and front windows" · "Classroom and forecourt" · "Test room and leaves"
+  - Property Care: "Town Hall's forecourt" · "Commerce Way bike lane" · "Gateway Drive bike lane"
+  - "3 visits · $2,910 in all, before tips" (Property Care: "Every visit · 3 stops · $630" and "$1,890 in all")
 - **When two are offered** (after the first contract): both as cards first, each with the customer, the pay in all and the number of stops. Tapping one opens this page.
 - **After signing:** "Signed! Your first visit is ready." with **Start the visit** · Later. On a later contract: "Signed! Ready after 2 more jobs."
 
 ### 8. The unit
 
+- **There's no desk for it.** The card opens at the door of any of the six units, and that's the unit it's for. All six are the same, and none is ever full.
 - **Title:** Unit 3
 - **Text:** "Your own place, with your name on the sign. Only you and your guests go in."
 - **The sign,** with the company's name on it
@@ -129,7 +137,9 @@ or Studio.
   5. "Visit 2 after 2 more jobs" (nothing to tap)
 - **The unit:** "Unit 3, Commerce Way" · **Show me the way**
 - **This week:** "9 jobs · $2,860 kept"
-- **Customers served:** small round pictures, and "7 customers so far". It's the wall in the unit, on the phone
+- **Customers served:** small round pictures, and "7 customers so far". It's the wall in the unit, on the phone.
+  Tapping it opens the cards: picture, name, "6 jobs". No date: only the number is saved. **Who counts:** every different customer of a contract, and of an ordinary call of the company's kind (event
+  setups are no company's kind)
 - **Settings, at the bottom:** Change the name · Change the kind ("Between contracts, at the registration desk")
 
 ### 10. Business app: Contracts
@@ -157,7 +167,8 @@ The whole properties' pages, unchanged: "Stop 2 of 3", "Carry on later", the rew
 
 ### 13. Team, and the recruitment desk's card (Level 18)
 
-- **Before Level 18:** Team shows "Your first employee: Level 18".
+- **Before Level 18** there's no Team tab, and nothing about employees anywhere.
+- **The desk's jobs board before 18:** "Opens at Level 18".
 - **The desk's card:** two or three people, each with a picture and a name (**placeholders:** Julie chooses the looks and names), and:
   - "Does one extra stop on every visit, while you do yours."
   - "Keeps 60% of what that stop pays. The company keeps 40%."
@@ -170,7 +181,7 @@ The whole properties' pages, unchanged: "Stop 2 of 3", "Carry on later", the rew
 
 **A. Mr. Langford's call at Level 17**
 
-> "Everybody asks who does our lawns. It's time you had your own company! The Enterprise Center will register you, and I'll be your first customer if you like."
+> "Time you had your own company! Register at the Enterprise Center. I'll be your first customer, if you like."
 
 For a player who picks another kind it still holds: "if you like". His earlier hints (approved, Level 15) lead up to it.
 
