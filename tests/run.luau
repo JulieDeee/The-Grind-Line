@@ -36638,6 +36638,8 @@ test("the Certification Office: its desk's button covers the desk's front and le
 end)
 -- and a level-up card closed while a call rings and a newer one waits (Gameplay, 2026-12-31)
 require("./unlockcards")({ test = test, eq = eq })
+-- and the condos' doors, for their owner and a visitor (Residential, 2026-12-31)
+require("./homedoors")({ test = test, eq = eq })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
