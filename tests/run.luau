@@ -2638,7 +2638,7 @@ test("Level 12's inside jobs: each building's own floor, then its windows from o
 	)
 	-- (2026-12-30) Star Laundry's folding floor is open and its dead ends are left out: the same 104 marks
 	for _, id in { "StarLaundrySweep", "StarLaundryInside" } do
-		eq(math.floor(241 * Jobs[id].steps[1].coverage + 0.5), 104, id .. ": as many marks as before")
+		eq(math.floor(240 * Jobs[id].steps[1].coverage + 0.5), 104, id .. ": as many marks as before") -- (240: counted in Studio)
 		for _, x in { -320.9, -313.7 } do
 			eq(Floors.within(Floors.BY_JOB[id].keepOut, x, -506), true, id .. `: no dust between the clean carts at {x}`)
 			eq(Floors.within(Floors.BY_JOB[id].keepOut, x, -503.7), false, id .. `: the aisle past them is swept at {x}`)
