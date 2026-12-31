@@ -283,14 +283,15 @@ function BoatGuide.follow(way: Way, from: number, boat: Pose): (number, boolean)
 	return best, near > BoatGuide.OFF ^ 2 or math.abs(wrap(boat.heading - p.heading)) > BoatGuide.TURNED or best > way.gate + 2
 end
 
--- Which way it goes after gate `i`, for the words on the middle buoy: "left", "right" or "straight on".
+-- Which way the next buoy is from gate `i`, for the words on the middle one: "left", "right" or "straight on". (Not the
+-- way the boat has to turn AT the next buoy: told that here, a rower turns too soon.)
 function BoatGuide.after(gates: { Gate }, i: number, pass: number, start: Pose): string
 	if not gates[i + 1] then
 		return "straight on"
 	end
-	local a, b = BoatGuide.crossing(gates, i, pass, start), BoatGuide.crossing(gates, i + 1, pass, start)
-	local by = wrap(b.heading - a.heading)
-	return if by > math.rad(25) then "right" elseif by < math.rad(-25) then "left" else "straight on"
+	local a, b = BoatGuide.crossing(gates, i, pass, start), gates[i + 1]
+	local by = BoatGuide.bearing(a.x, a.z, a.heading, b.x, b.z)
+	return if by > 25 then "right" elseif by < -25 then "left" else "straight on"
 end
 
 -- Where an arrow round the screen's middle points for something off the screen: degrees from straight up, + right.

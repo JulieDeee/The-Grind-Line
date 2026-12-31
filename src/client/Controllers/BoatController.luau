@@ -220,8 +220,8 @@ local function drawWay(r: Row)
 	end
 end
 
--- The next buoy out of view: a pointer beside the boat, on the buoy's side of it. It keeps to the middle of the screen,
--- clear of the thumb's stick, "Stop rowing", the buoys' count, the phone and the level and cash.
+-- The next buoy out of view: a pointer over the boat, moved toward the buoy's side. Its place is Department 12's: clear
+-- of the boat, the thumb's stick, "Stop rowing", the buoys' count, the phone and the level and cash.
 local function pointOff(r: Row)
 	local turn = r.turns[r.next]
 	local cam = Workspace.CurrentCamera
@@ -242,7 +242,12 @@ local function pointOff(r: Row)
 	local by = BoatGuide.bearing(r.state.x, r.state.z, math.atan2(ahead.Z, ahead.X), b.x, b.z)
 	local room = gui.AbsoluteSize
 	local a = math.rad(by)
-	pointer.Position = UDim2.new(0.5, math.sin(a) * math.min(room.X * 0.26, 300), 0.45, -math.cos(a) * math.min(room.Y * 0.2, 150))
+	pointer.Position = UDim2.new(
+		0.5,
+		math.sin(a) * math.max(0, math.min(room.X * 0.26, 300, room.X / 2 - 250)),
+		0.27,
+		-math.cos(a) * math.min(room.Y * 0.1, 75)
+	)
 	pointerArrow.Rotation = by
 	pointerWords.Text = if turn.buoy == Boats.MIDDLE then "Yellow buoy" else "Next buoy"
 end
@@ -403,7 +408,7 @@ local function setupGui()
 	pointerWords.Name = "Words"
 	pointerWords.AnchorPoint = Vector2.new(0.5, 0)
 	pointerWords.Position = UDim2.new(0.5, 0, 1, 4)
-	pointerWords.Size = UDim2.fromOffset(96, 22)
+	pointerWords.Size = UDim2.fromOffset(104, 22)
 	pointerWords.BackgroundColor3 = Color3.fromRGB(28, 30, 34)
 	pointerWords.BackgroundTransparency = 0.3
 	pointerWords.TextColor3 = Color3.new(1, 1, 1)
@@ -535,7 +540,7 @@ local function begin(data: any)
 	props.Parent = Workspace
 	local arrow = Instance.new("BillboardGui")
 	arrow.Name = "NextBuoy"
-	arrow.Size = UDim2.fromOffset(200, 64) -- (the arrow at the bottom, the middle buoy's words over it)
+	arrow.Size = UDim2.fromOffset(260, 64) -- (the arrow at the bottom, the middle buoy's words over it)
 	arrow.SizeOffset = Vector2.new(0, 13 / 64)
 	arrow.StudsOffset = Vector3.new(0, 3.2, 0) -- (up the screen: the other offset goes by the part's own way up, and a buoy's body lies on its side)
 	arrow.AlwaysOnTop = true

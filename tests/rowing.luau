@@ -161,11 +161,12 @@ return function(given)
 				from = way.points[way.gate]
 			end
 		end
-		-- the middle buoy's words: to the west half the first time, to the east half the second
+		-- the middle buoy's words: the next one is straight ahead every time (the turn comes there, not here)
 		local eight = Boats.gates(Boats.COURSES[3])
-		eq(BoatGuide.after(eight, 13, Boats.PASS, LAKE.start), "left")
-		eq(BoatGuide.after(eight, 18, Boats.PASS, LAKE.start), "right")
-		eq(BoatGuide.after(eight, 23, Boats.PASS, LAKE.start), "left")
+		for _, i in { 13, 18, 23, 28 } do
+			eq(Boats.COURSES[3].turns[i].side, "Any")
+			eq(BoatGuide.after(eight, i, Boats.PASS, LAKE.start), "straight on", `buoy {i}`)
+		end
 		-- the pointer: 0 is up the screen, + to the right (heading 0 is east, so south is on the right)
 		near(BoatGuide.bearing(0, 0, 0, 10, 0), 0, 0.01, "ahead")
 		near(BoatGuide.bearing(0, 0, 0, 0, 10), 90, 0.01, "right")
