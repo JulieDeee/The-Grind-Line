@@ -95,9 +95,15 @@ no places for decorations yet."
 - Every page, the bars and the call drawn from the code on seven phone sizes and five screens, measured (no text cut off) and compared with the approved pictures.
   The metal finish too, and on an iPhone 7 held upright.
 - `PhoneController`'s own part, run from its source with stand-ins: his call at the wheel, on a bike, and with a customer's call coming in.
-- **Not tested: in Studio, or on a real phone.**
+- **Played in Studio on 2026-12-31 (section 5). Not tested on a real phone.**
 
 ## 5. The Studio turn (2026-12-31)
+
+**DONE on 2026-12-31 (Gameplay), switched off, not saved yet: all 35 modules in the tables below are in Studio as main has them** (its "Main" figures, read back 35 of 35; Studio has 559 scripts). "Studio now" is what version 172 has, and the way back.
+None of them has to stay out of a save any more (Turn 3's doors still do). The plays of steps 2 and 3 passed, except these:
+- "Visit a home for sale, then go back home" waits for Turn 3, which links the visit and the doors. His desk isn't linked yet either, so the call only says where he is.
+- Found with the switch on, for Department 12, before homes open: the studio's plan draws its furniture places 13.6 studs too far left. `FloorPlan.ofStudio` centres them, `HomeBuying.places` doesn't. The condo's are right.
+- Found with the switch on: "Find a Home" is cut to "Find a" on the small phone held sideways.
 
 **Until this turn, Studio keeps its own copy of 22 modules:** 18 without home buying, `Phone.ShopView` as it was before home buying's words in Shopping (2026-12-31), and the three interior modules as they were before home buying's inside went on main (0e591d1e, 2026-12-31). The 18 were rebuilt on disk and compared line by line with main.
 
