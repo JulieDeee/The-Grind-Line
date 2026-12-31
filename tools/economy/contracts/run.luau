@@ -1,0 +1,549 @@
+--!nocheck
+-- Department 05: a company's contracts, run through the game's own call picker (2026-12-31, on paper: nothing here
+-- is in the game). It answers for docs/business/LEVEL_17_BUSINESS_PLAN.md: what an owner earns an hour with contracts,
+-- and what employees add, at Levels 17, 18 and 20.
+--
+-- From the project folder: first each part (they can run side by side), then the report from all of them.
+--   lune run tools/economy/contracts/run -- --dir <folder> --level 17 --set Grounds
+--       --set: Ordinary, Today, Grounds, Cleaning, Property, Short; --level: 15 (a check), 17, 18 or 20
+--       --sessions N (default 120, 50 ordinary calls each), --rev <git rev> (default gameplay/level16)
+--   lune run tools/economy/contracts/run -- --dir <folder> --report
+--
+-- harness.luau is a copy of QA's tools/call-sim/harness.luau (2026-12-31): it loads the game's own CallService and
+-- PropertyService. This file is Department 05's.
+--   * Real: every call and whole property is chosen by CallService and PropertyService; a contract's stop starts with
+--     CallService.take, as a whole property's next stop does.
+--   * Added in memory only: the switches for Levels 16 to 20, the approved jobs that aren't in Config yet (EXTRA below,
+--     docs/gameplay/JOB_LIST_BY_LEVEL.md, approved 2026-12-28), and the 9-in-10 Westbridge split carried on past 16.
+--   * Not known: Levels 19 and 20 have almost no new jobs planned, so Level 20's list is what's left of 15 to 19.
+--   * Time is counted afterwards, from the jobs in the order they came, in several ways (TIMES below).
+
+local fs = require("@lune/fs")
+local process = require("@lune/process")
+local Harness = require("./harness")
+local REAL = require("../real-times")
+
+local function arg(name: string): string?
+	for i, a in process.args do
+		if a == name then
+			return process.args[i + 1] or ""
+		end
+	end
+	return nil
+end
+local SESSIONS = tonumber(arg("--sessions") or "") or 120
+local CALLS = 50
+local REV = arg("--rev") or "gameplay/level16"
+local EPOCH = 1_800_000_000
+
+local L = Harness.loader(REV, {
+	["src/shared/Config/Levels.luau"] = function(text: string): string
+		local a, n = string.gsub(text, "Levels%.LEVEL_16 = false", "Levels.LEVEL_16 = true")
+		local b, m = string.gsub(a, "Levels%.LEVEL_16 then 16", "Levels.LEVEL_16 then 20")
+		assert(n == 1 and m == 1, "Config/Levels has changed: look at this patch again")
+		return (
+			string.gsub(
+				b,
+				"\nexport type LevelInfo",
+				"\nfor n = 16, 19 do\n\tLevels.XP_TO_NEXT[n] = 9000\nend\nexport type LevelInfo",
+				1
+			)
+		)
+	end,
+	["src/shared/Config/Calls.luau"] = function(text: string): string
+		local a, n = string.gsub(text, "fromLevel = 15, toLevel = 16", "fromLevel = 15, toLevel = 20")
+		assert(n == 1, "Config/Calls has changed: look at this patch again")
+		return a
+	end,
+})
+local Jobs = L.shared("src/shared/Config/Jobs.luau")
+local NPCs = L.shared("src/shared/Config/NPCs.luau")
+local Calls = L.shared("src/shared/Config/Calls.luau")
+local Districts = L.shared("src/shared/Config/Districts.luau")
+local Properties = L.shared("src/shared/Config/Properties.luau")
+local MessageTexts = L.shared("src/shared/Config/MessageTexts.luau")
+
+-- The approved jobs that aren't in Config yet: like, who calls, level, pay, XP, seconds, outgrows
+local EXTRA = {
+	{ "ParkLawnsAndLoop", "GroundsMowing", { "Foster" }, 17, 470, 260, 225 },
+	{ "OfficeDogWalk", "BigNeighborhoodWalk", { "Hayes", "Bennett" }, 17, 565, 380, 270 },
+	{ "ParkPaths", "LeafBlowing", { "Langford" }, 17, 220, 165, 105 },
+	{ "ParkLawns", "GroundsMowing", { "Langford" }, 17, 440, 300, 210 },
+	{ "SquareWash", "PressureWashing", { "Tran" }, 17, 250, 185, 120 },
+	{ "OpenTheShop", "FloorSweeping", { "Pham" }, 17, 155, 130, 75 },
+	{ "StockTheShelves", "HartwellRestock", { "Pham" }, 17, 155, 130, 75 },
+	{ "NeighborhoodOrders", "GroceryRoute", { "Pham" }, 17, 155, 140, 75 },
+	{ "SittingAreaCare", "HomeCleaning", { "Bennett" }, 18, 220, 165, 105 },
+	{ "MarketDaySetup", "EventSetup", { "Parker" }, 18, 315, 225, 150 },
+	{ "BoxesFromMainStreet", "HartwellRestock", { "Russo" }, 18, 190, 150, 90 },
+}
+if not NPCs.Pham then
+	local shop = table.clone(NPCs.Moretti)
+	shop.id, shop.jobs, shop.needs = "Pham", {}, {}
+	shop.levelRequired, shop.address = 17, "MapleMarketWestbridge"
+	NPCs.Pham = shop
+end
+for _, x in EXTRA do
+	local id, like = x[1], x[2]
+	assert(Jobs[like], like)
+	if not Jobs[id] then
+		local job = table.clone(Jobs[like])
+		job.id, job.displayName, job.unlockLevel, job.pay, job.xp, job.estimatedSeconds =
+			id, id, x[4], x[5], x[6], x[7]
+		job.pending, job.outgrownBy, job.stopOf, job.starter, job.quiets = nil, nil, nil, nil, nil
+		job.like = Jobs[like].like or like
+		Jobs[id] = job
+		for _, who in x[3] do
+			assert(NPCs[who], who)
+			table.insert(NPCs[who].jobs, id)
+			NPCs[who].needs[id] = { "." }
+		end
+	end
+end
+for _, job in Jobs do
+	if type(job) == "table" and job.pending then
+		job.pending = nil
+	end
+end
+
+-- The contracts (section 5 of the plan). One visit after another, round and round.
+local CONTRACTS = {
+	Grounds = {
+		npc = "Langford",
+		visits = {
+			{ "WillowYardsOneToThree", "WillowYardsFourToSix", "WillowYardsSevenToNine" },
+			{ "LindenCourtyard", "LindenBeds", "LindenParking" },
+			{ "TownhomeLawn", "TownhomeGardens" },
+		},
+	},
+	Cleaning = { npc = "Collins", visits = { { "CenterLobbyWindows", "CenterClassroom", "CenterTestRoom" } } },
+	Property = {
+		npc = "Bennett",
+		visits = { { "TownHallGrounds", "CommerceBikeLanePainting", "GatewayBikeLanePainting" } },
+	},
+}
+
+local function wb(npcId: string): boolean
+	return Districts.districtOf(NPCs[npcId].district) ~= Districts.HOME
+end
+
+-- A player who has met everybody, with a bike, basket and panniers.
+local function save(level: number)
+	local data = {
+		Contacts = {},
+		MessageState = {
+			Started = EPOCH - 86400 * 7,
+			Intros = {},
+			Milestones = { [MessageTexts.WESTBRIDGE_WELCOME.id] = EPOCH - 86400 },
+			LastIntro = EPOCH - 86400,
+			LastAny = EPOCH - 3600,
+		},
+		Stats = { ByJob = {}, LargestRoute = 4 },
+		Inventory = {
+			Items = { CruiserBicycle = 1, FrontCargoBasket = 1, RearRackPanniers = 1 },
+			VehicleFit = {
+				CruiserBicycle = { FrontCargo = "FrontCargoBasket", RearCargo = "RearRackPanniers" },
+			},
+		},
+		Settings = { PreferredWork = "" },
+		Training = { Course = "", Jobs = {} },
+		SkillXP = { Landscaping = 4500 },
+		Properties = { Met = true, Asked = { First = EPOCH - 86400 }, Regular = "No" },
+	}
+	for id, npc in NPCs do
+		if type(npc) == "table" and npc.id == id and npc.levelRequired <= level then
+			data.Contacts[id] = {
+				unlocked = true,
+				jobsDone = 6,
+				byJob = {},
+				metAt = EPOCH - 86400 * 7,
+				lastJob = npc.jobs[1],
+			}
+			data.MessageState.Intros[id] = EPOCH - 86400
+			for _, jobId in npc.jobs do
+				if Jobs[jobId] and Jobs[jobId].unlockLevel <= level then
+					data.Stats.ByJob[jobId] = (data.Stats.ByJob[jobId] or 0) + 2
+				end
+			end
+		end
+	end
+	return data
+end
+
+--[[ One session: CALLS ordinary calls. Returns the jobs in order, { id, npc, kind }, kind being "call", "stop" (a whole
+property's), or "visit" (a contract's); `first`: the first of its visit or property.
+  o.contract: a CONTRACTS name; o.every: finished jobs between two visits; o.whole: whole properties ring
+  o.pick: "all", or "short": a player who only takes the calls of 2 minutes or less, to get to the next visit sooner ]]
+local function session(o)
+	local rand = Harness.xorshift(o.seed * 7919 + 17)
+	local contract = o.contract and CONTRACTS[o.contract]
+	local noSite = {}
+	if contract then
+		for _, visit in contract.visits do
+			for _, id in visit do
+				noSite[`{contract.npc}|{id}`] = true
+				assert(
+					Calls.inWindow(Jobs[id].unlockLevel, o.level),
+					`{id} is outside the six-level window at {o.level}`
+				)
+			end
+		end
+	end
+	-- (a stop under contract doesn't ring as well: a Grounds Care owner has Mr. Langford's properties as visits)
+	local levels = {}
+	for _, property in Properties.LIST do
+		levels[property] = property.level
+		if not o.whole or (o.contract == "Grounds" and property.npcId == "Langford") then
+			property.level = 99
+		end
+	end
+	local log, calls, declined = {}, 0, 0
+	local since, visitNo, queue = 0, 0, nil
+	local kind = "call"
+	local world
+	world = Harness.newWorld(L, {
+		seed = o.seed,
+		level = o.level,
+		stars = 5,
+		data = save(o.level),
+		joinedAgo = 1800,
+		messageTickAt = 1 + math.floor(rand() * 60),
+		onRing = function(w, call)
+			if o.pick == "short" and not call.property and Jobs[call.jobId].estimatedSeconds > 120 then
+				declined += 1
+				w.answer("Decline", call.id, 3)
+				return
+			end
+			kind = if call.property then "stop" else "call"
+			w.answer("Accept", call.id, 2 + 4 * rand())
+		end,
+	})
+	-- (noSite after the start: siteFor reads it live, and a contract's own stops need their site)
+	local realSite = world.JobService.siteFor
+	local taking = false
+	world.JobService.siteFor = function(npcId, jobId, p)
+		if not taking and noSite[`{npcId}|{jobId}`] then
+			return nil
+		end
+		return realSite(npcId, jobId, p)
+	end
+	local property = nil
+	world.onJobStart = function(w, call)
+		local k = if queue then "visit" elseif Jobs[call.jobId].stopOf then "stop" else "call"
+		local first = true
+		if k == "visit" then
+			first = queue.at == 1
+		elseif k == "stop" then
+			first = property ~= Jobs[call.jobId].stopOf
+			property = Jobs[call.jobId].stopOf
+		end
+		if k ~= "stop" then
+			property = nil
+		end
+		if k == "call" then
+			calls += 1
+		end
+		table.insert(log, { id = call.jobId, npc = call.npcId, kind = k, first = first, declined = declined })
+		declined = 0
+		w.job.endsAt = w.clock + 40 + Jobs[call.jobId].estimatedSeconds
+	end
+	local function startStop()
+		local visit = contract.visits[queue.visit]
+		local id = visit[queue.at]
+		taking = true
+		local ok = world.CallService.take(
+			world.player,
+			{ jobId = id, npcId = contract.npc, siteId = realSite(contract.npc, id, world.player) }
+		)
+		taking = false
+		assert(ok, "a contract's stop couldn't start")
+	end
+	world.onJobEnd = function(_, call)
+		if queue then
+			if queue.at < #contract.visits[queue.visit] then
+				queue.at += 1
+				queue.next = world.clock + 5
+			else
+				queue = nil
+				since = 0
+			end
+		elseif Jobs[call.jobId].stopOf then
+			-- (a whole property counts as one finished job, on its last stop)
+			local list = Properties.byId[Jobs[call.jobId].stopOf].stops
+			local n = 0
+			for i = #log, 1, -1 do
+				if log[i].kind ~= "stop" or Jobs[log[i].id].stopOf ~= Jobs[call.jobId].stopOf then
+					break
+				end
+				n += 1
+			end
+			if n == #list then
+				since += 1
+			end
+		else
+			since += 1
+		end
+	end
+	-- (a session begins with the wait, so this is a company's steady pace; only its very first visit is ready at once)
+	local guard = 0
+	while calls < CALLS or queue or world.job do
+		if world.job and world.job.endsAt then
+			local nextT = math.min(world.job.endsAt, world.nextEvent())
+			if nextT > world.clock + 0.5 then
+				world.clock = math.floor((nextT - 0.25) * 4) / 4
+			end
+		elseif
+			contract
+			and world.CallService.isFree(world.player)
+			and not world.CallService.goesOn(world.player)
+		then
+			if queue and world.clock >= queue.next then
+				startStop()
+			elseif not queue and since >= o.every and calls < CALLS then
+				visitNo += 1
+				queue = { visit = (visitNo - 1) % #contract.visits + 1, at = 1, next = 0 }
+				startStop()
+			end
+		end
+		world.advance(0.25)
+		guard += 1
+		assert(guard < 4e6, "the run stopped")
+	end
+	for _, p in Properties.LIST do
+		p.level = levels[p]
+	end
+	assert(#world.warnings == 0, table.concat(world.warnings, "; "))
+	return log, visitNo
+end
+
+-- Ways to count the time. `between`: from one job's reward to the next one's work; `gap`: the same between two stops.
+-- The game's economy model: 90, 60 and 45 seconds for a slow, an ordinary and a quick player (MILESTONE_10_PLAN);
+-- Gameplay's Level 15 counts: 95 and 15; the cash monitor's perfect bike rider: 23.5 in Westbridge, 27.5 in Maplewood.
+local TIMES = {
+	{
+		name = "Gameplay's Level 15 way: the call's own time, 95 s between jobs",
+		between = 95,
+		gap = 20,
+		est = true,
+	},
+	{ name = "Measured times, 95 s between jobs", between = 95, gap = 20 },
+	{ name = "Measured times, 60 s between jobs", between = 60, gap = 20 },
+	{ name = "Measured times, 45 s between jobs, a quick player", between = 45, gap = 15, work = 0.8 },
+	{ name = "Measured times, never standing still (about 24 s)", between = 23.5, home = 27.5, gap = 15 },
+}
+local function seconds(id: string, t): number
+	local job, real = Jobs[id], REAL[id]
+	if t.helper and job.stopOf then
+		-- (the helper does a third of a whole property's work: a stop is 11 to 38% shorter, HELPER_SERVER.md; 25% here)
+		return seconds(id, { est = t.est, work = t.work }) * 0.75
+	end
+	if t.est or not real then
+		return math.max(job.estimatedSeconds * (t.work or 1), if t.est then 0 else (job.minSeconds or 0))
+	end
+	return math.max(real.work * (t.work or 1), real.min)
+end
+
+-- What an hour comes to over many sessions. employees: how many; pays: what an employee's stop pays.
+local function hour(logs, t, employees: number, pays: number, keep: number)
+	local cash, time, xp, cut, visits, visitCash = 0, 0, 0, 0, 0, 0
+	for _, log in logs do
+		for _, e in log do
+			local job = Jobs[e.id]
+			cash += job.pay
+			xp += job.xp
+			local between = if t.home and not wb(e.npc) then t.home else t.between
+			time += seconds(e.id, t) + (if e.first then between else t.gap) + e.declined * 25 -- (3 to say no, 20 to the next, 2 ringing)
+			if e.kind == "visit" then
+				visitCash += job.pay
+				if e.first then
+					visits += 1
+					cut += employees * pays * keep
+				end
+			end
+		end
+	end
+	local h = 3600 / time
+	return {
+		cash = (cash + cut) * h,
+		xp = xp * h,
+		cut = cut * h,
+		visits = visits * h,
+		per = cut / math.max(1, visits),
+		hours = time / 3600,
+	}
+end
+
+local function money(x: number): string
+	local s = tostring(math.floor(x + 0.5))
+	return "$" .. (s:reverse():gsub("(%d%d%d)", "%1,"):reverse():gsub("^,", ""))
+end
+local function pct(a: number, b: number): string
+	return string.format("%+.1f%%", (a / b - 1) * 100)
+end
+
+local SETS = {
+	Ordinary = { whole = false },
+	Today = { whole = true },
+	Grounds = { whole = true, contract = "Grounds", every = 3 },
+	Cleaning = { whole = true, contract = "Cleaning", every = 3 },
+	Property = { whole = true, contract = "Property", every = 3 },
+	Short = { whole = true, contract = "Grounds", every = 3, pick = "short" },
+}
+local DIR = assert(arg("--dir"), "--dir <folder>")
+
+if arg("--report") == nil then
+	local level, name = tonumber(arg("--level")), arg("--set")
+	local out = {}
+	for i = 1, SESSIONS do
+		local o = table.clone(SETS[name])
+		o.level, o.seed = level, i
+		local log = session(o)
+		local parts = {}
+		for _, e in log do
+			table.insert(parts, `{e.id},{e.npc},{e.kind},{if e.first then 1 else 0},{e.declined}`)
+		end
+		table.insert(out, table.concat(parts, " "))
+	end
+	fs.writeFile(`{DIR}/{level}-{name}.txt`, table.concat(out, "\n"))
+	return
+end
+
+local function read(level: number, name: string)
+	local path = `{DIR}/{level}-{name}.txt`
+	if not fs.isFile(path) then
+		return nil
+	end
+	local logs = {}
+	for _, line in fs.readFile(path):split("\n") do
+		local log = {}
+		for _, part in line:split(" ") do
+			local f = part:split(",")
+			table.insert(
+				log,
+				{ id = f[1], npc = f[2], kind = f[3], first = f[4] == "1", declined = tonumber(f[5]) }
+			)
+		end
+		table.insert(logs, log)
+	end
+	return logs
+end
+local function about(logs)
+	local pay, est, measured, n, seen, kinds, top = 0, 0, 0, 0, {}, 0, 0
+	for _, log in logs do
+		for _, e in log do
+			local job = Jobs[e.id]
+			n += 1
+			pay += job.pay
+			est += job.estimatedSeconds
+			measured += if REAL[e.id] then 1 else 0
+			top = math.max(top, job.pay)
+			if not seen[e.id] then
+				seen[e.id] = true
+				kinds += 1
+			end
+		end
+	end
+	return { pay = pay / n, est = est / n, measured = measured / n, kinds = kinds, n = n, top = top }
+end
+
+for _, level in { 15, 17, 18, 20 } do
+	local none, today = read(level, "Ordinary"), read(level, "Today")
+	if not none or not today then
+		continue
+	end
+	local a0 = about(none)
+	print(
+		`\n## Level {level}\n\nDifferent jobs that rang: {a0.kinds}, in {a0.n} calls. An ordinary job: {money(
+			a0.pay
+		)}, {math.floor(a0.est + 0.5)} s on its call; {math.floor(a0.measured * 100 + 0.5)}% have a measured time; the best pays {money(
+			a0.top
+		)}.`
+	)
+	for _, t in TIMES do
+		local a, b = hour(none, t, 0, 0, 0), hour(today, t, 0, 0, 0)
+		print(`\n### {t.name}\n`)
+		print(
+			"| | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $5,000 back in |"
+		)
+		print("|---|---|---|---|---|---|---|---|")
+		print(
+			`| Ordinary calls only | {money(a.cash)} | | {pct(a.cash, b.cash)} | {math.floor(a.xp)} | | | |`
+		)
+		print(
+			`| Today, with whole properties | {money(b.cash)} | {pct(b.cash, a.cash)} | | {math.floor(b.xp)} | | | |`
+		)
+		for _, kind in { "Grounds", "Cleaning", "Property" } do
+			local logs = read(level, kind)
+			if logs then
+				local c = hour(logs, t, 1, a0.pay, 0.4)
+				local own = c.cash - c.cut
+				print(
+					`| Owner, {kind} | {money(own)} | {pct(own, a.cash)} | {pct(own, b.cash)} | {math.floor(
+						c.xp
+					)} | {string.format("%.1f", c.visits)} | {money(c.cut)} | {string.format(
+						"%.1f h",
+						5000 / c.cut
+					)} |`
+				)
+			end
+		end
+		local short = read(level, "Short")
+		if short then
+			local c = hour(short, t, 0, 0, 0)
+			print(
+				`| Grounds, taking only calls of 2 minutes or less | {money(c.cash)} | {pct(c.cash, a.cash)} | {pct(
+					c.cash,
+					b.cash
+				)} | {math.floor(c.xp)} | {string.format("%.1f", c.visits)} | {money(
+					c.visits * a0.pay * 0.4
+				)} | |`
+			)
+		end
+	end
+end
+
+-- Employees (Level 18 on, two from 20): one extra stop a visit each. What an owner earns an hour.
+local LARGEST = 315 -- the proposed limit on what an employee's stop pays
+print("\n## Employees\n")
+print(
+	"Best: the dearest job of that kind the level has. Limit: a stop that pays $315. The smaller way: one employee, the company keeps 20%.\n"
+)
+print(
+	"| Level | Owner | Player | Today, no company | Owner, none | One | Two | Two, all at the limit | Two, all at the best, no limit | One, the smaller way | $5,000 back in | $2,500, the smaller way |"
+)
+print("|---|---|---|---|---|---|---|---|---|---|---|---|")
+for _, level in { 18, 20 } do
+	local today, none = read(level, "Today"), read(level, "Ordinary")
+	local pays = about(none).pay
+	for _, kind in { "Grounds", "Cleaning" } do
+		local logs = read(level, kind)
+		for _, who in
+			{
+				{ "95 s between jobs", TIMES[2] },
+				{ "60 s between jobs", TIMES[3] },
+				{ "quick, 45 s", TIMES[4] },
+				{ "quick, 45 s, with the helper", { between = 45, gap = 15, work = 0.8, helper = true } },
+			}
+		do
+			if who[2].helper and kind ~= "Grounds" then
+				continue
+			end
+			local t = who[2]
+			local function with(n: number, stop: number, keep: number): string
+				return money(hour(logs, t, n, stop, keep).cash)
+			end
+			local one = hour(logs, t, 1, pays, 0.4)
+			local small = hour(logs, t, 1, pays, 0.2)
+			print(
+				`| {level} | {kind} | {who[1]} | {money(hour(today, t, 0, 0, 0).cash)} | {with(0, 0, 0)} | {money(
+					one.cash
+				)} | {with(2, pays, 0.4)} | {with(2, LARGEST, 0.4)} | {with(2, 530, 0.4)} | {money(
+					small.cash
+				)} | {string.format("%.1f h", 5000 / one.cut)} | {string.format(
+					"%.1f h",
+					2500 / small.cut
+				)} |`
+			)
+		end
+	end
+end
