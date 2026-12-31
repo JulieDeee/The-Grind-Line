@@ -48,3 +48,6 @@
      corner is planned for either until Julie answers.
    - **Not part of this yes:** the business units (picture 50), new generated pieces, the dog bowls (Julie sees pictures first), jobs, pay and customers.
    - **Order (Executive Development):** Restaurant Row first, then this.
+
+9. **The dogs' path to the Commons.** Asked: "Should the dog yard get its own gate and path to the Commons?" Julie: **"Yes, add the path"**. Option A on picture 49: a walk-out gate at the yard's
+   south-east corner and a path across the grass to the Commons Loop, both 6 wide, the path 23 long. It closes the choice left open in item 8.
