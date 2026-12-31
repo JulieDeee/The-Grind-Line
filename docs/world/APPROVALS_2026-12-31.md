@@ -113,3 +113,8 @@
 19. **The terracotta pizza oven: change the top.** Asked: "Use this terracotta oven at the Piazza Kitchen?" Julie: **"i like this but the whole top needs to be terracota i dont like the look with the white in it"**.
     - **Confirmed:** the oven's look otherwise, and a top that is all terracotta with no white in it.
     - **Executive Development's reading, told to Julie:** the top is the dome and the arch round the opening; the brick base, the pale stone shelf and the black flue stay. World makes it; Julie sees the pictures before it's placed.
+
+20. **More bike lanes, Restaurant Row's jobs and its owners.** Asked: "Approve the three bike lanes, eleven Restaurant Row jobs and four owners?", with the lists of `docs/gameplay/BIKE_LANES_AND_RESTAURANT_ROW_JOBS.md`, a recommendation of yes to all three, and "A yes covers uploading the owners' portraits too". Julie: **"yes i like those 4 you pickd"**.
+    - **Confirmed in Julie's own words:** the four owners, Ms. Sterling (Fountain Coffee), Ms. Nakamura (Buttercup Bakery), Mr. Romano (Piazza Kitchen) and Mr. Marshall (WB Grill), and their portraits' upload.
+    - **Taken as a yes to the question asked, and told to Julie so:** the three bike lanes at 16, 18 and 19 and the eleven jobs at 18 and 19, with their pay and XP. Pay that comes out differently when a job is timed goes back to Julie first.
+    - **Still to come:** what the owners and the other callers say.
