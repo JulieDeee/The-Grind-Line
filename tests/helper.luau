@@ -1,7 +1,6 @@
 -- The helper's share, their marks and their way round them (Config/Helper, Util/HelperWork).
 local Helper = require("../src/shared/Config/Helper")
 local HelperWork = require("../src/shared/Util/HelperWork")
-local Levels = require("../src/shared/Config/Levels")
 local Porches = require("../src/shared/Config/Porches")
 
 return function(tools: any)
@@ -19,7 +18,6 @@ return function(tools: any)
 	test("helper: switched off, apart from Level 15's own switch, and the prices are Julie's", function()
 		eq(Helper.OPEN, false)
 		eq(Helper.open(), false)
-		eq(Levels.LEVEL_15, false)
 		eq(Helper.SHARE, 3)
 		eq(Helper.offer(14, false), nil)
 		eq(Helper.offer(15, false), "Robux")

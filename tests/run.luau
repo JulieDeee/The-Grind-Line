@@ -30019,7 +30019,9 @@ do
 		modules.Achievements = RealAchievements
 		if rowing then
 			local list = table.clone(RealAchievements.LIST)
-			table.move(RealAchievements.ROWING, 1, #RealAchievements.ROWING, #list + 1, list)
+			if not RealRowing.open() then -- (they're in the list already once Level 15 is open)
+				table.move(RealAchievements.ROWING, 1, #RealAchievements.ROWING, #list + 1, list)
+			end
 			modules.Achievements = setmetatable({ LIST = list }, { __index = RealAchievements }) :: any
 		end
 		local p: any = { now = at, level = level, open = true, up = true, width = 248, rail = false, sent = {}, toasts = {}, draws = 0, unseen = {} }
@@ -36365,6 +36367,8 @@ require("./rowingrewards")({ test = test, eq = eq })
 require("./rowingphone")({ test = test, eq = eq, activated = _G.activated })
 -- and the trail's way onto Willow Crescent's porches (Gameplay, 2026-12-29)
 require("./porches")({ test = test, eq = eq })
+-- and opening Level 15 and closing it again, for a player already at Level 14 (Gameplay, 2026-12-31)
+require("./level15open")({ test = test, eq = eq })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
