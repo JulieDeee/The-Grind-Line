@@ -167,10 +167,11 @@ From the builder's own numbers (`Residential.luau`, AP); the turn reads them in 
   - Add the new script `Client.Controllers.HomeDoors`, and its line in `Client` (init), after HomeController's. **The line isn't on main yet, on purpose:** a list that names a script Studio doesn't have
     would stop every script after it.
   - `HomeTestEntry`, `HomeTestInside` and `HomeTestService` change with it: while homes are for sale they leave the apartments alone.
-  - Interior Design keeps a bought home's lights on while its owner is on the balcony. **Today they go off about a stud out.** On a branch for Turn 3, with a test. A terrace joins the same rule when its
+  - A bought home's lights stay on while its owner is on the balcony; on main they go off about a stud out. **Built and tested by Interior Design** on branch `interior/balcony-lights` (859de283), not in Studio.
+    It changes InteriorController, one of Turn 1's scripts, so **the branch joins main after Turn 1**, or section 5's figure changes with it. A terrace joins the same rule when its
     home's plan is written (block B, the townhomes): Residential lists it as a room for "Outdoor", as the balcony is.
   - Gameplay's visit calls `HomeDoors.setVisit(homeId)`, and `setVisit(nil)` when it's over. The doors then stay theirs until they're out, so nobody is ever shut in.
-  - To play: in and out of A2 and A3, on foot; Leave from inside, from the balcony and in a doorway; the clear walls on the balcony; a phone's Open buttons in the hall and on the landing.
+  - To play: the rooms still lit behind the glass from A2's balcony, and the front door's handles with the door open (Interior Design looks); in and out of A2 and A3, on foot; Leave from inside, from the balcony and in a doorway; the clear walls on the balcony; a phone's Open buttons in the hall and on the landing.
 - **The doors open on the player's own screen only,** as the testers' do, so the server has no door to move. It says whose doors open (`HomeService.homesOf`, and the home being visited).
 
 **Three smaller things Department 12 found** (its page, section 6):
