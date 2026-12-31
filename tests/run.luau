@@ -36369,6 +36369,21 @@ require("./rowingphone")({ test = test, eq = eq, activated = _G.activated })
 require("./porches")({ test = test, eq = eq })
 -- and opening Level 15 and closing it again, for a player already at Level 14 (Gameplay, 2026-12-31)
 require("./level15open")({ test = test, eq = eq })
+test("the Certification Office: its desk's button covers the desk's front and leaves the side door its Open", function()
+	-- where they stand in the place (x, z): the desk's ServicePoint, 9 by 3.2, and the way out through the side door
+	local desk, halfX, halfZ = { x = 82, z = -84 }, 4.5, 1.6
+	local source = require("@lune/fs").readFile("src/server/Services/CareerService.luau")
+	local reach = tonumber(source:match("local PROMPT_REACH: [^\n]* Certification = ([%d%.]+) }"))
+	eq(source:find("prompt.MaxActivationDistance = PROMPT_REACH[kind] or 8", 1, true) ~= nil, true, "it's used")
+	eq(reach ~= nil and reach > math.sqrt(halfX ^ 2 + halfZ ^ 2) + 0.5, true, "the whole front, and a little more")
+	for z = -84, -78, 0.5 do
+		eq(math.sqrt((desk.x - 76) ^ 2 + (desk.z - z) ^ 2) > reach + 0.4, true, `on the way out, at {z}: the door's`)
+	end
+	local kit = require("@lune/fs").readFile("src/kit/CommunityCenter.luau")
+	eq(kit:find('servicePoint(O, deskAt, V(-4.5, 0, 1.4), V(4.5, 6, 4.6), "Certifications")', 1, true) ~= nil, true, "the desk hasn't moved")
+end)
+-- and a level-up card closed while a call rings and a newer one waits (Gameplay, 2026-12-31)
+require("./unlockcards")({ test = test, eq = eq })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

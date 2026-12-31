@@ -35,7 +35,11 @@ local ProfessionalService = require(script.Parent.ProfessionalService)
 
 local CareerService = {}
 
-local DESK_REACH = 14 -- studs from the desk to enrol or be certified (the prompt shows at 8)
+local DESK_REACH = 14 -- studs from the desk to enrol or be certified (the prompt shows nearer)
+-- How near a player has to be for a desk's prompt: to its middle, where a customer stands. The Certification Office's
+-- side door is beside its desk, and at 8 the desk's prompt showed in place of the door's Open. 5.5 covers the desk's
+-- whole front (its far corners are 4.8 away) and stops short of the way out (QA, 2026-12-31; measured in Studio).
+local PROMPT_REACH: { [string]: number } = { Training = 8, Certification = 5.5 }
 
 type Desk = { center: CareerCenters.Center, kind: string, part: BasePart }
 local desks: { Desk } = {}
@@ -393,7 +397,7 @@ local function setUpDesks()
 					prompt.ObjectText = if kind == "Training"
 						then "Training Center"
 						else "Certification Office"
-					prompt.MaxActivationDistance = 8
+					prompt.MaxActivationDistance = PROMPT_REACH[kind] or 8
 					prompt.RequiresLineOfSight = false
 					prompt.Parent = attachment
 					prompt.Triggered:Connect(function(player)

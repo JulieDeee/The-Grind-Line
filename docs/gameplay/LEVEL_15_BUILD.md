@@ -1,7 +1,7 @@
 # Level 15: where the build stands
 
 *(Gameplay Development, 2026-12-28, overnight. The plan Julie approved is `LEVEL_15_IDEAS.md`. The 31 modules went into Studio on 2026-12-28 at 04:41 to 05:55, switched off, on top of version 152.
-**Switched on 2026-12-31 in version 170**, with rowing, on Julie's word; players have it once Julie publishes that version. The helper stays off.)*
+**Switched on 2026-12-31 in version 170**, with rowing, on Julie's word; Julie published it at 09:10 that day. The helper stays off.)*
 
 ## Built
 
@@ -124,8 +124,15 @@ again with the next one. Replayed with QA's own steps: with a call ringing, the 
 Level 15 card (the tablet), 12 times out of 12 each. (Whether a call was ringing on QA's phone just then isn't known: calls were on, and nothing QA kept shows it either way.)
 
 **A real player can meet that fault too, but not through Level 15 opening.** They'd have to gain a level, or something new, while a card is still up and a call is ringing, and
-then close the card. They'd see that card once more, with the new lines added. Nothing is lost or paid twice. The fix can wait: `shown` in `UnlockService` ticks off the lines the closed
-card had and keeps the newer ones.
+then close the card. They'd see that card once more, with the new lines added. Nothing is lost or paid twice.
+
+**Fixed for the save after version 170 (Gameplay, 2026-12-31).** `shown` in `UnlockService` now ticks off the lines the closed card had and keeps the newer ones for a card of
+their own, from the level the closed one told of. The save's format is the same. `tests/unlockcards.luau` has four tests; three of them fail on the old code. In Studio, the Maplewood
+card closed while a call rang was done at once, and after the call one card came with only Levels 11 to 13's things.
+
+**And the Certification Office's button (QA, version 166's round; `CareerService`):** its desk's "Get certified" now reaches 5.5, not 8. At 8 it showed in place of the side
+door's Open everywhere inside but the doorway itself. Tried on the simulated iPhone 17 Pro: all 81 spots and facings along the desk's front show the desk's; in front of the door,
+Open shows from about 6 studs away. Only along the desk's very end, over 5 studs from the door, does the desk's still come first. The Training Center has no side door, so its desk keeps 8.
 
 ## Tested on disk
 
@@ -350,6 +357,5 @@ chairs, bench and windows.
 
 *(2026-12-31. Department 12's pages, Mr. Langford's look, the four notices and the two big lawns are all approved and in the game.)*
 
-1. **Publishing version 170,** which opens Level 15 and rowing.
-2. **Landscaping Level 8 or 7** for the regular work. Built with 8, Julie's choice; it's one number.
-3. **The helper:** the look, and the wording for hiring one. It has its own switch and doesn't hold Level 15.
+1. **Landscaping Level 8 or 7** for the regular work. Built with 8, Julie's choice; it's one number.
+2. **The helper:** the look, and the wording for hiring one. It has its own switch and doesn't hold Level 15.

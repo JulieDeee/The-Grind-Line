@@ -3,6 +3,21 @@
 *Gameplay, 2026-12-30, for Executive Development. Nothing in the game or in Studio has changed. Sections 1 to 2.1 were worked out on paper;
 section 2.2 is the count in Studio, and where they differ, 2.2 is right.*
 
+## The short list (2026-12-31, counted again in Studio's version 170, with Level 15's rooms)
+
+Two buildings are left to fix. The Community Center's lobby, test room and classroom (Level 15) are light and open: nothing under 3 wide, and four places of 4 to 5 in the
+classroom. Star Laundry and Brightwater are done (2.3). Pictures: `captures/tight-floors-2026-12-31/` (not committed).
+
+| Floor | What's wrong | Today | What would open it |
+|---|---|---|---|
+| **1. T&L Academy** (AcademyInside 13, AcademyCare 14); pictures 3, 4, 5 | the hallway on both floors, 2.6 wide between its walls; the black carpet; the upstairs desks, 3.6 apart | hallway: 8 of 11 places under 3 wide on each floor; upstairs desks: 17 of 43 under 5; carpet lightness 35, where the next darkest floor is 46 | T&L's drawing, already with Julie: classroom downstairs, break room upstairs, a lighter floor. **It takes desks, chairs and screens out, so it waits for Julie's yes** |
+| **2. The Copper Spoon's dry store** (CopperSpoonSweep 12, CopperSpoonInside 13); pictures 1, 2 | two ways of 3.6 and 3.8 between tall shelves | 16 of 17 places under 5 wide, 3 of them under 3; 7 of the job's 49 marks lie there | **Either** the middle shelf comes out (one run, 1.4 wide and 11.6 long, with its stock): one way about 8.6 wide, and a shelf stays along each wall. **Or** nothing comes out and the dust stays out of that room |
+
+- **Both of the Copper Spoon's ways are for Julie.** Taking the shelf out is furniture. Leaving the dust out moves 7 marks to the kitchen and the dining room, and both jobs are timed
+  again; if a time doesn't fit its pay, both figures go to Executive Development first. My pick is to leave the dust out: nothing changes in how the place looks.
+- **Everything else can stay.** The Travel Center's store (picture 6), Junction, Sawyer, Economy Motors, Commercial Motors, the Auto Spa, Threads and Town Hall have a few places
+  of 3 to 5 wide each, in light rooms, and nobody has to squeeze.
+
 **Why:** Julie found the T&L Academy's sweeping cramped, and couldn't see the floor "because it is black"
 (`docs/world/APPROVALS_2026-12-30.md`, item 5). This is the same check for every other job with a broom or a vacuum. The game has
 no mopping job; the nearest is Truck Stop Cleaning's restroom scrubbing.
