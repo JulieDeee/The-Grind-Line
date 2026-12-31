@@ -1,0 +1,240 @@
+# Restaurant Row: the four insides, furnished
+
+*Interior Design, 2026-12-31. Planning only: nothing is built, generated or uploaded.*
+
+Julie approved Restaurant Row as drawn on 2026-12-31: "approve the restaurant row drawings" (APPROVALS_2026-12-31.md, item 6, picture 48). The yes covers "the insides as planned" in DOWNTOWN_SITES_17_18_22.md 1.3. This plan furnishes the four insides so World can build them. It gives every piece's place in world studs, says whether each piece exists, is built from parts or would have to be generated, and checks the walking rules.
+
+- **Picture 51:** `westbridge/51-restaurant-row-interiors.svg` (the four places from above, drawn to size, with every piece numbered as in the lists below).
+- **The plan and its checks:** `tools/westbridge-plan/restaurant-row-interiors.luau`. Run `lune run tools/westbridge-plan/restaurant-row-interiors` from the repo folder. It checks every rule below, prints the piece lists and redraws picture 51. If World's builder moves a wall or a model needs a bigger place, change the numbers there and run it again.
+- **New pieces:** three would have to be generated (an espresso machine, a pizza oven, a trattoria chair). Nothing is generated until Julie says yes. She is asked once, for all new pieces (see "New pieces for Julie" below).
+
+## The four places at a glance
+
+| | Fountain Coffee | Buttercup Bakery | Piazza Kitchen | WB Grill |
+|---|---|---|---|---|
+| Its feel | the neighbourhood coffee house | the country bakery | the family trattoria round its oven | the grill bar |
+| Seats inside | 14 (12 at three café tables, 2 soft chairs) | none (its 8 terrace tables seat the shop) | 32 (24 at six tables, 8 at the pizza bar) | 26 (8 in two booths, 8 at the window tables, 5 at the chef's counter, 5 at the bar) |
+| Lights | 8 | 10 | 12 | 12 |
+| Swept floor (studs², 5-wide ways) | 359 | 246 | 494 | 472 |
+| Guests' floor colour | honey oak boards, RGB 200,170,128 (lightness 71) | cream and powder-blue checks, RGB 238,231,214 and 178,201,218 (92 and 80) | pale cotto tiles, RGB 220,164,126 (72) | light polished concrete, RGB 186,183,177 (74) |
+| Generated pieces it needs | the espresso machine | none | the pizza oven, the trattoria chair | none |
+
+All four floors are well above the lightness of RGB 145 grey (60), so the sweeping job can see the dirt.
+
+## What was checked (all pass)
+
+| Rule (DOWNTOWN 1.3 and 1.6) | How the script checks it | Result |
+|---|---|---|
+| Aisles of 6 for guests | A 6 × 6 square slides from inside the front door, kept clear of every table, chair zone, counter, counter flap and staff area. It must come within 2 of every table with its chairs, every soft chair, the till and the washroom door. Chair zones keep 0.5 for pulling a chair out. | Every table, seat, till and washroom door is reached in all four |
+| 4 behind counters and in kitchens | A 4 × 4 square slides from the back door with the counter flaps open. It must reach all the floor behind the counters and in the kitchens and back rooms. | All reached in all four |
+| Doors 4 wide, 5 clear | Every door a job or a guest uses is 4 wide or more. Each has a clear area 5 deep and the door's width plus 1 each side, on both sides of inside doors. No piece stands in any of them. | No piece in any clear area |
+| A clear 6 × 3 inside each back door | The 6 × 3 lies inside the back door's 6 × 5 clear area, all in one room | Yes in all four (coffee: the kitchen; bakery: cake dispatch; trattoria and grill: the kitchen) |
+| No way to the tables behind a counter | The shortest way from the front door to every table, seat and counter, for a walker narrower than the counter flaps, with the flaps open. None may pass behind a counter. (A test with a block put across the coffee nook's way shows the check catching a way through the flap.) | None does |
+| Swept floors no darker than about RGB 145, ways of 5 | Lightness of each swept floor's darkest tile; a 5 × 5 square (chairs walk-through) sweeps the guests' floor and reports any floor it can't reach | All floors 71 or lighter; no floor left out in any place |
+| Washrooms | A 5 × 5 clear square in each | Yes in all four |
+| Under 16 lights | Counted per place, none casting shadows | 8, 10, 12, 12 |
+
+## Each place's own look
+
+None of the four uses anything from The Copper Spoon's dining room. That rules out its walnut table for ten, gold chairs and gold chargers, the wine runner, the rose centrepieces, the chandelier, the buffet and chafers, the sofa lounge and ivory armchair, the house plant, the slate chalkboard and the black steel pastry window. The kitchens do reuse its kitchen equipment (ovens, proofer, chiller, grill line, cold room, shelving). Customers never sit among those.
+
+### Fountain Coffee: the neighbourhood coffee house
+
+- **Walls and floor:** red brick inside, honey oak boards.
+- **The counter:** a deep green tiled front with a pale marble-look top. The glass pastry case is set into its west end, the till and the espresso machine are on top, and the pick-up end is at the east.
+- **Seats:** three of Bridge Square's café tables in the front windows (marble tops, green painted chairs with rattan seats). Two caramel leather soft chairs with a lamp table between them in the nook by the side window, facing into the café. The Morning Coffee print hangs over the lamp table.
+- **Lights:** green glass pendants over the tables and the counter, and the nook's table lamp.
+- **Menu board:** wood-framed, cream letters on deep green to match the counter (not slate).
+- **Behind:** a small kitchen and store with a dish station and shelving; one washroom, reached from the café.
+
+### Buttercup Bakery: the country bakery
+
+- **Walls and floor:** whitewashed walls, powder-blue panelling, a cream and powder-blue check floor.
+- **The shop:** tiered cakes and loaves on low displays in both front windows. A long counter across the shop, west to east: a bread rack, the cake case, a pastry case, the till counter (white beadboard front, butcher-block top), a second pastry case, the wrapping counter, a butter-yellow counter flap and a second bread rack.
+- **The bakehouse behind glass:** a glass wall right behind the counter, so customers watch the bakers at the shaping bench, the decorating bench and the mixer. The rack oven, deck oven, proofer and blast chiller stand along the back.
+- **Back rooms:** cake dispatch by the back door (a table of buttercup-yellow cake boxes and the flour store), a cold room, a staff washroom.
+- **Lights:** white enamel dome pendants.
+
+### Piazza Kitchen: the family trattoria round its oven
+
+- **Walls and floor:** warm plaster walls, a pale cotto (terracotta) tile floor.
+- **Seats:** olive-green leather banquettes along both halves of the front, under the arched doors' glass. Three tables for four on each, with cream cloths, dark bentwood chairs with rush seats, and place settings on cream ceramic chargers with green napkins.
+- **The heart of the room:** a white marble-look pass across the back of the dining room, with eight pizza-bar stools in front. Behind it the kitchen is open, with the domed wood-fired oven in the middle, so the room is gathered round the fire. Basil in small terracotta pots and olive oil stand on the pass.
+- **On the walls:** a tall wine rack on the west wall, and the Lemons and Olive Branch prints.
+- **Lights:** terracotta pendants over the tables and the bar, and a warm light in the oven's mouth.
+- **Behind:** a cold room in the kitchen's corner, the dry store by the back door, two stalls in one washroom.
+
+### WB Grill: the grill bar
+
+- **Walls and floor:** dark brick walls, light polished concrete.
+- **Seats:** two oxblood leather booths back to back along the west wall. Two butcher-block high tables for four end to end in the big steel-grid window. Five stools at the chef's counter, facing the fire.
+- **The bar:** dark oak on the east wall, inside the door, with five oxblood stools, beer taps and a back bar of oak shelves, bottles and a mirror.
+- **The open grill:** at the back, behind a dark brick counter with a thick oak ledge and a glass guard. The charcoal grill, griddle and fryers stand under one black hood.
+- **Lights:** black cage pendants.
+- **Behind:** the kitchen and cold room; two stalls in one washroom beside the booths.
+
+## Changes from World's drawn rooms
+
+Each change keeps the rooms World listed in 1.3. Each is there so the 6-wide aisles fit, or so a guest never passes behind a counter.
+
+1. **Fountain Coffee:** the counter's back wall moves from z −882 to −881 (one stud more for the café, enough for the nook and a 6-wide way to the washroom door). The kitchen and washroom split at x 58, as drawn.
+2. **Piazza Kitchen:** the kitchen is open behind the pass, so the oven is seen from the room ("round a wood-fired pizza oven at the pass"). The pass runs at z −886 to −883.5 and the kitchen behind it to the back wall. The cold room is a walk-in in the kitchen's west corner. "The store" is the dry store shelving by the back door. The washrooms take x 140 to 149.5 from z −882 (drawn from −880), so their door opens off the dining room.
+3. **WB Grill:** the back is mirrored. The washrooms go to the west (x 150.5 to 161, beside the booths) and the kitchen to the east (x 161.3 to 189). That way the bar on the east wall leads staff straight into the kitchen, and guests reach the washroom door down the booth aisle without passing the bar. In place of loose tables between the booths and the bar, the window has two high tables end to end, and the grill counter has a chef's counter of five stools. Loose tables left no 6-wide way through the room.
+4. **For World, Piazza Kitchen's front door:** the elevation in picture 48 draws the arched doors' leaves 3.3 wide (between mullions at the door's middle ± 1.65). The middle door at x 130 is the one that opens, and its leaf must be 4 wide (1.6: every door a job goes through is 4 wide). The doors at 117 and 143 stay shut, with the banquettes in front.
+
+## The piece lists
+
+Positions are world studs (x east, z north as −). "Centre" is the middle of each piece's place, and "size" is the place along x by along z. Library models are centred in their place. "Faces" is where the piece's front looks. "Have" is in the shared library, the home catalog or a builder already. "Parts" is built from parts in a builder. **New** would have to be generated (Julie's yes first). A "-" size is a piece on a counter, wall or table.
+
+### Fountain Coffee
+
+| # | Piece | Centre (x, z) | Size | Faces | From | Status |
+|---|---|---|---|---|---|---|
+| F1 | café table for four | 52, -901 | 2.6 × 2.6 | - | CafeTable, 4 CafeChair (Bridge Square) | have |
+| F2 | café table for four | 59, -901 | 2.6 × 2.6 | - | CafeTable, 4 CafeChair (Bridge Square) | have |
+| F3 | café table for four | 66, -901 | 2.6 × 2.6 | - | CafeTable, 4 CafeChair (Bridge Square) | have |
+| F4 | the counter (green tiled front, pale marble-look top) | 56.45, -890.25 | 11.1 × 2.5 | the square (north) | parts | parts |
+| F5 | pastry case, in the counter (glass front, chilled; the bakery trays and cakes inside) | 53.45, -890.25 | - | the square (north) | parts: the pastry case (see the note); BakeryRollTray, CateringCupcakes in it | parts |
+| F6 | till | 56.85, -889.9 | - | the back (south) | TCPosTerminal | have |
+| F7 | espresso machine and grinder, on the counter | 59.2, -889.9 | - | the back (south) | new: an espresso machine | **new** |
+| F8 | the counter's west end panel | 50.75, -886.33 | 0.3 × 10.35 | - | parts | parts |
+| F9 | the counter's east end | 62.15, -889.1 | 0.3 × 4.8 | - | parts | parts |
+| F10 | the counter flap (a half door, 3 wide) | 62.15, -885.2 | 0.3 × 3 | - | parts | parts |
+| F11 | back counter (batch brewer, sink, cups; the milk fridge under it) | 59, -882.17 | 6 × 2.05 | the square (north) | parts; TCCoffeeBrewer, CateringMiniFridge | parts |
+| F12 | the menu board, on the wall over the back counter (8 to 11 up) | 57, -881.22 | - | the square (north) | the shared menu board builder | parts |
+| F13 | soft chair (caramel leather) | 42.7, -883.1 | 3.4 × 3.9 | the square (north) | UrbanLivingArmchair (home catalog) | have |
+| F14 | side table and lamp (its place runs out to the chairs' fronts) | 45.8, -883.1 | 2.8 × 3.9 | the square (north) | UrbanLivingSideTable (home catalog) | have |
+| F15 | soft chair (caramel leather) | 48.9, -883.1 | 3.4 × 3.9 | the square (north) | UrbanLivingArmchair (home catalog) | have |
+| F16 | the Morning Coffee print, over the side table | 45.8, -881.22 | - | the square (north) | MorningCoffee print | have |
+| F17 | combi oven on a stand, worktable, hand-wash basin | 45.4, -879.7 | 8.8 × 2.3 | the back (south) | CateringCombi; the worktable and basin from parts | have |
+| F18 | store shelving (beans, cups, syrups, milk crates) | 45.4, -873.65 | 8.8 × 1.3 | the square (north) | Copper Spoon's shelving (code) | parts |
+| F19 | dish station (two-bowl sink, glass washer, rack shelf) | 56.92, -876.92 | 1.85 × 7.85 | west | parts | parts |
+| F20 | toilet, grab bars | 68.1, -874.3 | 2.4 × 2.6 | the square (north) | SawyerToilet, GrabBar | have |
+| F21 | vanity and mirror | 59.17, -878.2 | 2.05 × 3 | east | SawyerVanity | have |
+
+### Buttercup Bakery
+
+| # | Piece | Centre (x, z) | Size | Faces | From | Status |
+|---|---|---|---|---|---|---|
+| B1 | window display: tiered cake stands, loaves | 78.25, -903.25 | 15.5 × 1.5 | the square (north) | a low shelf from parts; CateringCake, CateringCupcakes, BakeryLoafRow on it | parts |
+| B2 | window display: tiered cake stands, loaves | 101.75, -903.25 | 15.5 × 1.5 | the square (north) | a low shelf from parts; CateringCakeSmall, CateringMacarons, BakeryRollTray on it | parts |
+| B3 | bread rack, open-backed (loaves, rolls, baguettes) | 73, -895.25 | 5 × 2.5 | the square (north) | Maple Market's wooden racks (code) with BakeryLoafRow, BakeryRollTray, BakeryBaguettes | have |
+| B4 | cake case | 77.75, -895.25 | 4.5 × 2.5 | the square (north) | CateringDisplay | have |
+| B5 | pastry case | 82.5, -895.25 | 5 × 2.5 | the square (north) | parts: the pastry case (see the note); CateringMacarons, CateringCupcakes in it | parts |
+| B6 | the counter with the till (white beadboard front, butcher-block top) | 87.25, -895.25 | 4.5 × 2.5 | the square (north) | parts; TCPosTerminal on it | parts |
+| B7 | pastry case | 92, -895.25 | 5 × 2.5 | the square (north) | parts: the pastry case; BakeryRollTray, CateringCakeSmall in it | parts |
+| B8 | wrapping counter (cake boxes, scale, paper bags) | 97.75, -895.25 | 6.5 × 2.5 | the square (north) | parts | parts |
+| B9 | the counter flap (butter-yellow half door, 3 wide) | 102.5, -895.25 | 3 × 2.5 | - | parts | parts |
+| B10 | bread rack, open-backed | 106.75, -895.25 | 5.5 × 2.5 | the square (north) | Maple Market's wooden racks (code), as B3 | have |
+| B11 | rack oven | 72.75, -881.4 | 4.5 × 4.5 | east | Copper Spoon's RackOven (parts in its builder: save it as a piece) | parts |
+| B12 | deck oven | 78, -880.65 | 6 × 3 | the square (north) | CateringDeckOven | have |
+| B13 | proofer | 82.8, -880.65 | 3.6 × 3 | the square (north) | Copper Spoon's Proofer (parts: save it as a piece) | parts |
+| B14 | hand-wash basin | 92.25, -879.88 | 1.3 × 1.45 | the square (north) | Copper Spoon's handWash (code) | parts |
+| B15 | blast chiller | 108.05, -880.65 | 2.9 × 3 | the square (north) | Copper Spoon's BlastChiller (parts: save it as a piece) | parts |
+| B16 | dough mixer | 100.3, -887.45 | 2.6 × 2.5 | the back (south) | CateringMixer | have |
+| B17 | shaping bench (oak top, flour bins under), the bakers facing the glass | 85.25, -887.45 | 11.5 × 2.5 | the back (south) | parts (Copper Spoon's worktable, an oak top) | parts |
+| B18 | decorating bench (white top; the turntable and piping station on it) | 95, -887.45 | 8 × 2.5 | the back (south) | a bench from parts; CateringDecorating on it | parts |
+| B19 | cooling rack on wheels | 102.4, -887.58 | 1.6 × 2.25 | the back (south) | Copper Spoon's SpeedRack (parts) | parts |
+| B20 | store shelving (flour, sugar, boxes) | 71.25, -875.92 | 1.5 × 5.85 | east | Copper Spoon's shelving and sacks (code) | parts |
+| B21 | cake dispatch table (buttercup-yellow cake boxes) | 75.85, -877.95 | 7.7 × 1.8 | the back (south) | parts; CateringCake, CateringCupcakes | parts |
+| B22 | cold room racks | 100.1, -875.92 | 1.5 × 5.85 | west | Copper Spoon's shelving (code) | parts |
+| B23 | toilet, grab bars | 108.15, -874.25 | 2.3 × 2.5 | the square (north) | SawyerToilet, GrabBar | have |
+| B24 | vanity and mirror | 108.55, -877.65 | 1.9 × 2.1 | west | SawyerVanity | have |
+
+### Piazza Kitchen
+
+| # | Piece | Centre (x, z) | Size | Faces | From | Status |
+|---|---|---|---|---|---|---|
+| P1 | banquette (olive-green leather, high back) | 118.4, -903 | 15.8 × 2 | the back (south) | parts | parts |
+| P2 | banquette (olive-green leather, high back) | 141.6, -903 | 15.8 × 2 | the back (south) | parts | parts |
+| P3 | table for four (cream cloth to the top's edge) | 112.75, -900.75 | 4.5 × 2.5 | - | parts | parts |
+| P4 | table for four | 117.25, -900.75 | 4.5 × 2.5 | - | parts | parts |
+| P5 | table for four | 121.75, -900.75 | 4.5 × 2.5 | - | parts | parts |
+| P6 | table for four | 138.25, -900.75 | 4.5 × 2.5 | - | parts | parts |
+| P7 | table for four | 142.75, -900.75 | 4.5 × 2.5 | - | parts | parts |
+| P8 | table for four | 147.25, -900.75 | 4.5 × 2.5 | - | parts | parts |
+| P9 | trattoria chairs, 12 (dark bentwood, woven rush seats) | - | - | - | new: a trattoria chair | **new** |
+| P10 | place settings, 24 (a cream ceramic charger, green napkins) | - | - | - | Hospitality.placeSetting, its charger not Metal | have |
+| P11 | wine rack on the west wall | 111, -891.5 | 1 × 11 | east | parts | parts |
+| P12 | the pass counter (white marble-look top, cream tiles with a terracotta band) | 113.75, -884.75 | 6.5 × 2.5 | the square (north) | parts | parts |
+| P13 | the pass flap (3 wide) | 118.5, -884.75 | 3 × 2.5 | - | parts | parts |
+| P14 | pizza bar stools, 8 (dark wood, rush seats) | 130, -887 | 18 × 2 | - | parts (the grill's stool in the trattoria's woods) | parts |
+| P15 | basil in small terracotta pots, olive oil, a stack of plates on the pass | 130, -884.75 | - | - | parts | parts |
+| P16 | wood-fired pizza oven (its mouth to the room) | 126.5, -876 | 6 × 6 | the square (north) | new: a pizza oven | **new** |
+| P17 | cold room (white panels, a door on its north face) | 113.5, -875.75 | 6 × 5.5 | the square (north) | Copper Spoon's WalkIns (parts) | parts |
+| P18 | range under a hood | 118.5, -874.5 | 4 × 3 | the square (north) | CateringRange; the hood from parts | have |
+| P19 | combi oven | 122, -874.5 | 3 × 3 | the square (north) | CateringCombi | have |
+| P20 | dish station (sink, dishwasher, racks) | 137.72, -882.35 | 4.25 × 2.3 | the back (south) | parts; EventDishCrates | parts |
+| P21 | dry store shelf (flour, tins, wine) | 139.07, -877.1 | 1.55 × 8.2 | west | Copper Spoon's shelving (code) | parts |
+| P22 | two stalls (working doors) | 147.55, -877.42 | 3.9 × 8.85 | west | TCRestroomTwoStall's stalls, along the east wall | have |
+| P23 | vanity with two basins, hand dryer | 142.78, -873.9 | 5.25 × 1.8 | the square (north) | TCRestroomTwoStall's vanity | have |
+
+### WB Grill
+
+| # | Piece | Centre (x, z) | Size | Faces | From | Status |
+|---|---|---|---|---|---|---|
+| G1 | booth bench (oxblood leather, high back) | 152.75, -903 | 4.5 × 2 | the back (south) | parts | parts |
+| G2 | booth table for four (butcher-block oak, black base) | 152.75, -900.75 | 4.5 × 2.5 | - | parts | parts |
+| G3 | booth bench (back to back with the first booth's) | 152.75, -896.5 | 4.5 × 2 | the back (south) | parts | parts |
+| G4 | booth table for four | 152.75, -894.25 | 4.5 × 2.5 | - | parts | parts |
+| G5 | two high tables for four, end to end in the window (butcher-block tops, black bases) | 167.25, -900.75 | 10.5 × 2.5 | - | parts | parts |
+| G6 | the bar (dark oak top, black panelled front, a dark foot rail) | 182.55, -891.8 | 2.5 × 11.6 | west | parts | parts |
+| G7 | the bar's north end | 182.65, -897.75 | 2.7 × 0.3 | - | parts | parts |
+| G8 | the bar flap (3 wide) | 185.5, -897.75 | 3 × 0.3 | - | parts | parts |
+| G9 | bar stools, 5 (black base, oxblood leather seat) | 180.3, -891.8 | 2 × 10.6 | - | parts: the stool (see the note) | parts |
+| G10 | back bar (oak shelves, bottles, a mirror, beer coolers under) | 188.4, -890.55 | 1.2 × 14.1 | west | parts | parts |
+| G11 | beer taps on the bar (black and oak) | 182.5, -892 | - | - | parts | parts |
+| G12 | the grill counter (dark brick front, thick oak ledge, a glass guard) | 172.4, -884.75 | 22.8 × 2.5 | the square (north) | parts | parts |
+| G13 | chef's counter stools, 5, facing the fire | 167, -887 | 11 × 2 | - | parts: the bar's stool (G9) | parts |
+| G14 | the grill line: charcoal grill, griddle, two fryers, under one black hood | 166.4, -874.5 | 10.2 × 3 | the square (north) | Copper Spoon's Charbroiler, Griddle, Fryers, Hood (parts: save them as a piece) | parts |
+| G15 | range and combi oven, side by side on the west wall | 162.8, -879.75 | 3 × 7.5 | east | CateringRange, CateringCombi | have |
+| G16 | cold room (white panels, a door on its north face) | 185.9, -875.75 | 6.2 × 5.5 | the square (north) | Copper Spoon's WalkIns (parts) | parts |
+| G17 | dish station (sink, dishwasher, glass racks) | 180.55, -874.15 | 4.5 × 2.3 | the square (north) | parts; EventGlassRacks | parts |
+| G18 | two stalls (working doors) | 152.35, -877.42 | 3.7 × 8.85 | east | TCRestroomTwoStall's stalls, along the west wall | have |
+| G19 | vanity with two basins, hand dryer | 157.5, -873.9 | 6 × 1.8 | the square (north) | TCRestroomTwoStall's vanity | have |
+
+### Walls this plan assumes
+
+The shell is World's. The plan takes the outer walls as 1 thick, so the inside faces are at z −904 (front) and −873 (back), with party walls at x 69.5 to 70.5, 109.5 to 110.5 and 149.5 to 150.5. Inside walls are 0.3 thick:
+
+- **Fountain Coffee:** the counter's back wall at z −881.15 to −880.85, with the staff door at x 51 to 55 and the washroom door at 64.5 to 68.5. The kitchen and washroom wall at x 57.85 to 58.15.
+- **Buttercup Bakery:** the glass wall at z −889 to −888.7, with a glazed door at x 104.5 to 108.5. The back rooms' wall at z −879.15 to −878.85, with doors at x 86.5 to 90.5 (dispatch), 94 to 98 (cold room) and 101.5 to 105.5 (washroom). Walls at x 91.85 to 92.15 and 100.85 to 101.15 behind it.
+- **Piazza Kitchen:** the washrooms' west wall at x 139.85 to 140.15 from z −883.5 back. Their north wall at z −882.15 to −881.85 from x 144.5 to 149.5, with the door at 140.15 to 144.5.
+- **WB Grill:** the washrooms' east wall at x 161 to 161.3 from z −883.5 back. Their north wall at z −882.15 to −881.85, with the door at x 156 to 160.
+
+### Doors and their clear areas
+
+| Place | Front door (clear inside) | Back door (its 6 × 3 inside) | Inside doors' clear areas |
+|---|---|---|---|
+| Fountain Coffee | x 41 to 46 (x 41 to 47, z −904 to −899) | x 51 to 55 (x 50 to 56, z −876 to −873) | staff door x 50.9 to 56 counter side, 50 to 56 kitchen side; washroom door x 63.5 to 69.5 both sides; each 5 deep |
+| Buttercup Bakery | x 87.5 to 92.5 (x 86.5 to 93.5, z −904 to −899) | x 81 to 85 (x 80 to 86, z −876 to −873) | glazed door x 103.5 to 109.5 both sides; dispatch, cold room and washroom doors 6 wide both sides; each 5 deep |
+| Piazza Kitchen | x 127.5 to 132.5, the middle arch (x 126.5 to 133.5, z −904 to −899) | x 133 to 137 (x 132 to 138, z −876 to −873) | washroom door x 140.15 to 145.5 both sides; the cold room's door x 110.5 to 116.5; the pass flap x 116 to 121 both sides |
+| WB Grill | x 182.5 to 187.5 (x 181.5 to 188.5, z −904 to −899) | x 173 to 177 (x 172 to 178, z −876 to −873) | washroom door x 155 to 161 both sides; the cold room's door x 182.9 to 188.9; the bar flap x 183.8 to 187.8 behind the bar |
+
+The counter flaps are 3 wide. That is narrower than the guide's 3.5 walker, so the guide's way never goes behind a counter, while a player on a job can still use the flap.
+
+## New pieces for Julie (one yes for all)
+
+These are the only pieces that would have to be generated. Each is described for a realistic look, and each sits in the place given in its list. Nothing is made until Julie says yes.
+
+1. **Espresso machine and grinder** (Fountain Coffee, F7, on the counter facing the barista): a two-group espresso machine in deep green enamel with a pale wood trim, two portafilters, a cup rail on top, and a burr grinder beside it. About 2.8 wide, 1.4 deep and 1.8 high.
+2. **Wood-fired pizza oven** (Piazza Kitchen, P16, in the open kitchen facing the room): a domed oven tiled in a warm terracotta and gold mosaic, a brick arch mouth with a glowing fire inside, a stone hearth ledge and a short flue rising to the ceiling. About 6 wide, 6 deep and 8 high with its flue.
+3. **Trattoria chair** (Piazza Kitchen, P9, 12 of them): a dark-stained bentwood chair with a woven rush seat and a curved back. About 1.6 wide, 1.8 deep and 3 high.
+
+Pieces built from parts, new to these four, with one builder each: the pastry case (a glass case on a wood or tile base with two lit shelves), the stool (round seat on a post with a foot ring, in the grill's oxblood and the trattoria's dark wood), the booth and the banquette, the restaurant tables, the counters and flaps, the wine rack, the back bar and the menu board (DOWNTOWN 5.2's shared builder). Pieces to save as library copies from The Copper Spoon's builder: the rack oven, proofer, blast chiller, the grill line (charbroiler, griddle, fryers and hood), the cold room, the speed rack and the shelving. Maple Market's wooden bread racks are in its code and get saved the same way.
+
+## For World's builder
+
+- **Positions:** each piece's place is in the lists. Centre each library model in its place, facing where the list says. If a model turns out bigger than its place, change the place in the script and run it again: it says at once whether every rule still holds.
+- **Lights:** the counts above are the most each place uses. None casts shadows.
+- **Materials:**
+  - No Metal on anything seen, because it reads brass on phones. The grill's stool bases, table bases, cage pendants and beer taps are a dark painted finish, and the till and espresso machine keep their own looks.
+  - No Fabric on the trattoria's cloths: a plain cream finish.
+  - Hospitality.placeSetting's own charger is gold Metal, so pass `opts.charger` with a cream ceramic look. It always lays a goblet and a champagne flute, so the trattoria needs it to take an option to leave the flute out.
+- **For the jobs:**
+  - a WorkEntrance just inside each front door, in its clear area;
+  - the bakery's glass wall is inside glass, so name it something other than "Glass" (only the street windows count for window washing) unless Gameplay asks for it;
+  - the swept floors are the guests' floors above: every bit of them is reached by a 5-wide way.
+- **Parts:** each place is well under 2,000. The largest is the trattoria, at about 900 with its 24 place settings (about 8 parts each), the banquettes, the wine rack and its bottles, and the kitchen. The others are about 500 to 700.
+- **Upper floors:** closed, with blinds and a lamp in the windows, as drawn.
+- **Nothing is taken from The Copper Spoon's rooms:** its kitchen pieces are saved as library copies and laid fresh here.

@@ -64,3 +64,12 @@
     - **Proposed, not approved:** which streets, levels, times, pay and XP. Executive Development's suggestion: Market Street at 16, North Avenue at 18, Westbridge Boulevard at 19, which has the fewest new jobs.
     - **Restaurant Row:** two deliveries at 18 are on the approved list (Restaurant Row Round, Meals Out). The rest (windows, terraces, sweeping, back yards, inside cleaning; DOWNTOWN_SITES_17_18_22.md section 6.2)
       are ideas. Gameplay writes them up for Julie as one list.
+
+12. **The yellow spots, watering and weeds (Julie's playtest of the live version).** Julie, verbatim: "when i was playing last night there were some issues with the yellow spot showing up for every missing weed in the
+    flower gardens / herb gardens i was cleaning. which make it hard to actually find the weeds. the yellow spot was too much i think it should only help when your almost complete and there are maybe 2 spots left. Also
+    when watering the plants they did not enlarge like in other gardening jobs so you dont know which one you watered. also the flowers/ weeds seem to take a min to go away" and "same thing happened with windows. the
+    yellow spot showed up for each window."
+    - **Decided:** the yellow spot points out single pieces only when the last two are left, in the gardens and on windows. For windows this replaces the 2026-12-28 repair (the pin on the next window from the start).
+    - **Decided:** a watered plant shows it by growing, as in the other gardening jobs.
+    - **To fix:** pulled weeds go at once.
+    - **Executive Development's detail:** the same rule for litter, dust and leaves; the trail still leads to the job, to its next stop, and to work that's far off; the counts on the job card stay.
