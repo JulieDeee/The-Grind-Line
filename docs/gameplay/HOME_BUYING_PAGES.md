@@ -110,7 +110,7 @@ Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1.
 
 | Module | Studio now | Main |
 |---|---|---|
-| `Client.Controllers.PhoneController` | 115608 / 115499158, 7097cc54d94e | 119798 / 155329202, a0267898522c |
+| `Client.Controllers.PhoneController` | 115608 / 115499158, 7097cc54d94e | 120415 / 849341743, f9f4d9a0eebc |
 | `Client.Controllers.HomeApp` | 30527 / 1244692696, fea421d8a345 | 31317 / 1465589580, 76f58b488a54 |
 | `Client.Controllers.ShopApps` | 99788 / 1299754277, 2dc20f63d426 | 101500 / 390290127, 4599b792125d |
 | `Client.Phone.ShopView` | 22339 / 404766328, 8b9f3772b767 | 22839 / 2127890169, 30d4eb3d27ea |
@@ -144,12 +144,16 @@ Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1.
 | `Shared.Config.Homes` | 7762 / 2061975989, 6224be6a2a61 |
 
 - `Phone.Kit` and `CallService`, in earlier lists, are the same in Studio and on main now. They're not part of the turn.
+- **`PhoneController` on main has one change that isn't home buying's** (2026-12-31): on the smallest phone held upright, a whole property's total of $1,000 and more fits on the call's card
+  (Level 16's field, $1,320). Calls that are in the game today look the same. **It goes into Studio with whichever turn comes first, this one or Level 16's:** the two have separate switches
+  (Executive Development, 2026-12-31). In this turn it comes with main's file. If Level 16's turn is first, Studio gets its own copy with the same change, from branch `phone/call-total-studio`
+  (439c3de8, not for main): 116225 / 1805079884, 66702b610690. That is then the "Studio now" figure in the table.
 - **`ShopApps` and `Phone.ShopView` stay out of every save before this turn** (Executive Development, 2026-12-31). Anyone syncing from main leaves all 19 as they are in Studio.
 - **A live fix to one of the 19 before this turn** starts from Studio's text and goes to main in the same commit, with both its figures in this table. Executive Development is told first;
   for `PhoneController`, Transportation & Logistics too.
-- **Interior Design's part** (branch `interior/home-buying`, 2b39272d) goes in with the turn or right after it: `InteriorService` (new), `InteriorController`, `InteriorLayout`,
-  `InteriorRecord`, and one line in `Server` (init). It needs today's main merged in first. In a trial two files clashed, both simply "keep both": `InteriorLayout` (its new
-  `models` beside main's `doorMetal`) and `FLAT_A_INTERIOR.md`.
+- **Interior Design's part** (branch `interior/home-buying`, 8ef792ab) goes in with the turn or right after it. It has main merged in and joins main without a clash (tried 2026-12-31 on 4daf7479).
+  With it in: `InteriorController` 23957 / 1942949974, 143d99de16a1; `InteriorLayout` 50070 / 439490248, 91ecb5a1fffa; `InteriorRecord` 13292 / 1476434493, 3c0ead22f5b8;
+  new `Server.Services.InteriorService` 7644 / 1253272339, b30d09bd89d2; and `Server` (init) 4162 / 1669860138, d38f4833b8bc, which is main's with its one line.
 
 **The order**
 1. In Edit: read the 19 and compare. Then write the shared modules, the server's, the phone's, and `Server` (init) and `PhoneController` last. Read everything back.
