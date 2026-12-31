@@ -49,6 +49,8 @@ usually is, the bigger phone held sideways, held upright, and on a computer. Mea
 - `Phone/CallPage`: "Show me the way" needs two lines under the green button.
 - The Wallet: the company's name under a job's payment, and a picture for the company's own payments.
 - `HudController`: the company's name on the job card (one line; Gameplay reviews it).
+- **A typed name is checked once,** when the player finishes typing (Enter, or a tap outside the box). The button says
+  "Checking the name…"; only then does the sign show the name and the button say "Use this name". Not drawn.
 - Mr. Langford's call on the two smallest phones: the longer sentence needs a little more room.
 - `Phone/PropertyView`, bigger phone held sideways: a long property's name comes close to its price (15 points left).
 - Before it opens: in Studio at all sizes, and on a real phone.
