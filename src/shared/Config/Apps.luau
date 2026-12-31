@@ -1,7 +1,9 @@
 --!strict
 -- Phone apps, in home-screen order. Locked apps still show on the home screen with the level
 -- that unlocks them, so the phone doubles as a map of what's coming.
--- This module has no requires and no Roblox APIs, so it can be unit-tested with Lune.
+-- No Roblox APIs, so it can be unit-tested with Lune.
+
+local Levels = if script then require(script.Parent.Levels) else (require :: any)("./Levels")
 
 export type AppDef = {
 	id: string,
@@ -13,6 +15,8 @@ export type AppDef = {
 	-- false: the icon is on the phone but its screen isn't built yet ("Coming soon"). The level-up
 	-- card only announces apps that are built; switch this on when the screen lands.
 	available: boolean?,
+	-- true: not on the home screen before its level (the others show there with the level they open at).
+	notBefore: boolean?,
 	-- (P12.2; Julie, 2026-12-21) a screen that lives inside another app, with no home-screen icon:
 	-- opening it opens that app there (Wallpapers: Shopping's Phone Studio). Only in Apps.HOSTED.
 	host: string?,
@@ -72,6 +76,21 @@ local LIST: { AppDef } = {
 		unlockLevel = 10, -- (Milestone 7.5) with Maplewood Professional
 	},
 }
+
+-- Business (Level 17, off; Julie, 2026-12-31): the player's own company. It isn't there before its level, and it's
+-- the twelfth: two full rows of four over the dock. Its pictures are made, one for each icon pack, and wait for
+-- Julie's yes to upload them; until then it has this chart on navy.
+-- (The switch comes to Config/Levels with the server's part; without it, it's off.)
+if (Levels :: any).COMPANIES == true then
+	table.insert(LIST, {
+		id = "Business",
+		name = "Business",
+		icon = "📈",
+		color = { 30, 58, 95 },
+		unlockLevel = 17,
+		notBefore = true,
+	})
+end
 
 -- Screens that were apps and now live inside another one: no home-screen icon, no "new app" on the
 -- level-up card. The id, its saves and every link to it stay: opening one opens its host there.

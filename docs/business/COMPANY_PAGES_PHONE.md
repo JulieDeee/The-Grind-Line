@@ -1,56 +1,76 @@
-# The company's pages on the phone: how they were drawn, and what's left to build
+# The company's pages on the phone: what's built, and what they need from the server
 
-Department 12, 2026-12-31. Drawings only: Julie hasn't seen or approved them yet, and nothing in the game uses them.
+Department 12, 2026-12-31. **Julie approved the nine sheets, the callers' lines and the ready names so far, and looks again in the
+game before it opens** (`docs/world/APPROVALS_2026-12-31.md`, item 16). They're built on the branch `phone/business-pages`,
+**switched off**: nothing shows until `Levels.COMPANIES` is true, and that switch doesn't exist yet. Nothing here has been in Studio.
 The words and the examples are Department 05's (`COMPANY_PAGES.md`); the server's steps are in `COMPANY_STEP_1.md`.
 
-**Pictures** (not in git): `captures/business-pages-phone-2026-12-31/`, nine sheets. Each is drawn on the phone as it
-usually is, the bigger phone held sideways, held upright, and on a computer. Measured there and on the two smallest phones
-(568×262 and 320×510): nothing is cut off, apart from the notes at the end.
+**Pictures** (not in git): `captures/business-pages-phone-2026-12-31/`. Sheets 1 to 9 are the approved ones, with 40% for the
+employee and 60% for the company. Sheet 10 is new: the small cards the pages needed once they worked, with words Julie hasn't seen.
+Drawn from the game's own files at five sizes: the usual phone, the bigger phone sideways and upright, a computer, and the two
+smallest phones (568×262 and 320×510).
 
-## What was there already, and is used as it is
+## What's built
 
-| Page | From |
+| File | What it does |
 |---|---|
-| Mr. Langford's call | `Phone/CallPage`, as for his first property |
-| The contract at the desk | `Phone/PropertyView`'s desk card |
-| A contract and its visits in the app | `Phone/PropertyView`'s cards |
-| On the way, a stop done | The job card, with the company's name in front of "STOP 2 OF 3" |
-| The license | The course certificate's paper (`Util/CertificateLayout`), with the medal where the seal is |
+| `Util/CompanyPages` (new) | Turns the server's view into each page's words. No price, level, pay or district name is typed in it (a test checks) |
+| `Phone/BusinessView` (new) | Draws the cards at the desks, the Business app and the license |
+| `Controllers/BusinessApp` (new) | Mr. Langford's call, the desks, typing a name, the app's taps, the license. One request at a time |
+| `Config/Apps` | The twelfth app, only with the switch on. It isn't on the home screen before its level (`notBefore`) |
+| `Controllers/PhoneController` | Starts the app and leaves it off the home screen before its level. The driving call strip is untouched |
+| `Controllers/PropertyApp` | A stop of the player's own company gets its card in the Grind Line app from `BusinessApp.stopCard` |
+| `Controllers/HudController` | The company's name on the job card and on the reward, left out where it doesn't fit; `HudController.Say` for a short notice |
+| `Phone/CallPage` | Two lines under the green button; a long call is tighter on the two smallest phones only |
+| `Phone/WalletView` | "Job, Long Lawn Company" under a job's payment; the company's own payments get 📈 and a capital |
 
-## New: `src/client/Phone/BusinessView.luau`
+Tests: `tests/companypages.luau`, on a pretend phone (`companyphone`) with a stand-in server (`companyserver`). The stand-in follows
+the refusals in `COMPANY_STEP_1.md`. **It is not the game's server**, so these tests don't show that the real one works.
 
-- **At the desks:** `desk` draws `kinds`, `name`, `pay` and, later, `hire`. Registering and the unit are one card, `pay`.
-  "Are you sure?" is asked in the card's own row of buttons, so there's no second window.
-- **The Business app:** `draw` draws `start`, `company`, `contracts`, `sign`, `books`, `customers`, `rename` and, later, `team`.
-- **The license:** `license`. **The bronze sign:** `sign`, the same on every page and over the unit's door.
-- Three tabs: Company, Contracts, Books. Team is the fourth, from Level 18. The customers open from Company.
-- No price, level, name or word is written in it: everything comes in the model.
+## What the server has to send (Gameplay)
 
-## Words shortened or added while drawing
+Beyond what `COMPANY_STEP_1.md` already lists. The pages are built for exactly this:
 
-- "$2,035 in all, before tips. You're paid at every stop." is now "You're paid at every stop, and tips are extra.", and the
-  total stands in the list: "3 visits, 8 stops · $2,035".
-- "You're ready" is now the green button "Choose" on each kind.
-- "Type or pick a name" and "Pick another name", on the amber button, so it's never just gray.
-- "Everybody you work for gets a card here." while there are no customers yet.
-- "Grounds Care. No rent and no bills." on the paying card; "Your company" on the empty sign; "Or pick one" over the names.
-- On the license: "Business License", "Westbridge", "Registered", "Owner".
-- "Somebody to work with you", the hiring card's title (Level 18). "Finished once", under a finished contract.
-- "You're open for business!" stands over the license when held upright and on a computer. Held sideways there's no room, and
-  the medal's own notice says it.
-- The smallest phone, held sideways: the kinds leave out their sentence, the note and "Not now" (the X is the way out), the
-  names leave out "Or pick one", and the contract says "Three other jobs between visits. No deadline, and ending it is free."
+- **The switch and the three remotes:** `Levels.COMPANIES`, `GetCompany`, `CompanyAct`, `CompanyUpdate`.
+- **Places:** `places = { desk = { name, at = {x, y, z}, radius }, unit = {…} }`, the unit being theirs or a free one. `unit.street`.
+- **The company:** `company.since`; `finished = { { id, name, npcId, times } }`; `kinds[i].firstName`; `ready[i].kind`.
+- **Contracts:** `visitName` and `next`; an offer's visits have a `name` only when they differ. The next stop follows by itself.
+- **Events on `CompanyUpdate`:** `("Call", view, { npcId, line })`, with nothing when it's over; `("Desk", view, { desk, unit?, says?, at?, near? })`
+  for "Registration", "Contracts" and "Unit"; `("Registered", view)`; `("Finished", view, { name, npcId, pay })`.
+- **On the job:** `company` in `JobUpdate`'s info and in `JobReward`; `JobCommand "Later"` for a visit's stop too.
+- **The Wallet's lines:** "Job, <company>: <job>", "Company: registration", "Company: the unit".
+- **The achievement** `FirstCompany`. Its medal's upload still needs Julie's own yes.
 
-## For building, once it's approved
+## Words that aren't in the approved set
 
-- `Config/Apps` gets a twelfth app, which makes two full rows of four.
-- **The app's picture:** 23 icon packs already have a Business picture. The Standard set has none; it needs
-  `Standard_Business.png`, 512×512. The pictures use a stand-in.
-- `Phone/CallPage`: "Show me the way" needs two lines under the green button.
-- The Wallet: the company's name under a job's payment, and a picture for the company's own payments.
-- `HudController`: the company's name on the job card (one line; Gameplay reviews it).
-- **A typed name is checked once,** when the player finishes typing (Enter, or a tap outside the box). The button says
-  "Checking the name…"; only then does the sign show the name and the button say "Use this name". Not drawn.
-- Mr. Langford's call on the two smallest phones: the longer sentence needs a little more room.
+Department 12's, on sheet 10 where they have a card. Julie sees them with the rest before it opens.
+
+- **Changing the kind:** "Change the kind", "It's free. Your name, your unit, your books and your customers stay.", "Your kind now",
+  "Between contracts", "Your company's kind is Property Care now".
+- **Two contracts offered:** "Two to choose from", "Which one would you like to look at?", "From", "Look at it".
+- **At the contracts desk with one open:** "Visit 1 is ready", "Visit 2 after 3 more jobs", "This visit", "Later", "OK".
+- **Before there's a company:** "Register your company first, at the registration desk", "You already have a unit".
+- **While something happens:** "Checking the name…", "One moment…", "The next stop comes up in a moment.", "Finish this job first",
+  "Signed! Ready after 3 more jobs.", "Follow the gold trail to the Enterprise Center".
+
+Shortened or added while drawing, and on the approved sheets: "You're paid at every stop, and tips are extra."; "3 visits, 8 stops · $2,035";
+"Choose"; "Type or pick a name"; "Pick another name"; "Everybody you work for gets a card here."; "Grounds Care. No rent and no bills.";
+"Your company"; "Or pick one"; "Business License", "Registered", "Owner"; "Somebody to work with you"; "Finished once".
+
+The smallest phone, held sideways, leaves out: the kinds' sentence, their note and "Not now" (the X is the way out), "Or pick one", and
+part of the contract's note. "You're open for business!" is left out over the license on every phone held sideways; the medal's notice says it.
+
+## The Business icons (item 18)
+
+- **The 23 packs:** cut to 512×512 with `tools/iconpacks/Cut-SingleIcons.ps1`; all 23 cut clean. Julie's yes covers uploading them. Not uploaded yet.
+- **Standard's:** a plain white rising chart on blue, added to `tools/iconpacks/standard-icons.js`, the same drawing the other eleven come from.
+  **Not uploaded: Julie sees it first** (`captures/business-icons-2026-12-31/the-plain-one-for-standard.png`).
+- `metallic_business.png` isn't used and isn't uploaded.
+
+## Left to do
+
+- The pictures' ids in the icon packs, after the uploads.
+- Gameplay's server, then the pages against it.
+- The team's pages (Level 18) are drawn, not wired: hiring isn't part of the first step.
 - `Phone/PropertyView`, bigger phone held sideways: a long property's name comes close to its price (15 points left).
-- Before it opens: in Studio at all sizes, and on a real phone.
+- In Studio at all sizes, then on a real phone, before it opens. In Studio, home buying's Turn 1 comes first.

@@ -52,6 +52,7 @@ local SkillsApp = require(script.Parent.SkillsApp)
 local WallpaperApp = require(script.Parent.WallpaperApp)
 local IconPackApp = require(script.Parent.IconPackApp)
 local GrindLineApp = require(script.Parent.GrindLineApp)
+local BusinessApp = require(script.Parent.BusinessApp)
 local PropertyApp = require(script.Parent.PropertyApp)
 local HomeController = require(script.Parent.HomeController)
 local Badges = require(script.Parent.Parent.Phone.Badges)
@@ -1121,6 +1122,9 @@ local function refreshHome()
 	local lv, new = level(), newThings()
 	local apps = {}
 	for _, app in Apps.LIST do
+		if app.notBefore and not Apps.isUnlocked(app, lv) then
+			continue -- (Level 17) the Business app isn't there before its level
+		end
 		table.insert(apps, {
 			id = app.id,
 			name = app.name,
@@ -3124,6 +3128,51 @@ function PhoneController.Start()
 	local function appWidth(): number
 		local L = state.layout
 		return L.w - (if L.full then 0 else BEZEL * 2) - (if L.kind == "Expanded" then RAIL else 0) - 28
+	end
+	-- (Level 17, off) The player's own company: the Business app, Mr. Langford's call about it, and its desks.
+	BusinessApp.init({
+		renderApp = renderApp,
+		scrollTop = function()
+			ui.appBody.CanvasPosition = Vector2.zero
+		end,
+		appId = function()
+			return state.appId
+		end,
+		appView = ui.appView,
+		header = setHeader,
+		card = card,
+		showToast = showToast,
+		isOpen = function(): boolean
+			return state.open
+		end,
+		close = function()
+			setOpen(false)
+		end,
+		openPhone = function(appId: string)
+			setOpen(true)
+			openApp(appId)
+		end,
+		width = appWidth,
+		calls = function()
+			return calls
+		end,
+		districtName = function(): string
+			return Places.nameOf(Districts, here())
+		end,
+		setDot = function(on: boolean)
+			dots.Business = if on then true else nil
+			refreshHome()
+		end,
+		overCall = overCall,
+	})
+	if BusinessApp.on() then
+		shell:add({
+			id = "Business",
+			show = BusinessApp.reset,
+			draw = BusinessApp.draw,
+			back = BusinessApp.back,
+			hide = BusinessApp.hide,
+		})
 	end
 	-- Shopping and Inventory (Milestone 5.2) live in their own module and draw with these helpers.
 	ShopApps.init({

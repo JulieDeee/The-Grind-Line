@@ -23,6 +23,7 @@ local PropertyPages = require(ReplicatedStorage.Shared.Util.PropertyPages)
 local CallPage = require(script.Parent.Parent.Phone.CallPage)
 local KitModule = require(script.Parent.Parent.Phone.Kit)
 local PropertyView = require(script.Parent.Parent.Phone.PropertyView)
+local BusinessApp = require(script.Parent.BusinessApp)
 local NavigationController = require(script.Parent.NavigationController)
 
 local PropertyApp = {}
@@ -34,6 +35,7 @@ local ctx: { [string]: any } = {}
 local kit: any = nil
 local view: any = nil -- how things stand (PropertyService.view)
 local stop: PropertyPages.At? = nil -- the stop under way
+local ofCompany = false -- it's on a visit for the player's own company (Level 17, off): BusinessApp has its card
 local asking = false -- a tap is with the server
 local sheet: any = nil -- "Give it up?"
 
@@ -151,7 +153,11 @@ function PropertyApp.top(body: Instance, order: number): number
 	if not PropertyApp.on() then
 		return order
 	elseif active and stop then
-		stopCard(body, order + 1, stop, active.npcId)
+		if ofCompany then
+			BusinessApp.stopCard(body, order + 1, active.npcId)
+		else
+			stopCard(body, order + 1, stop, active.npcId)
+		end
 		return order + 1
 	elseif not property or (active and not view.waiting) then
 		return order
@@ -475,6 +481,7 @@ function PropertyApp.init(context: { [string]: any })
 	Net.event("JobUpdate").OnClientEvent:Connect(function(info: any)
 		local before = stop
 		stop = if type(info) == "table" and type(info.stop) == "table" then info.stop else nil
+		ofCompany = stop ~= nil and info.company ~= nil
 		if stop or before then
 			redraw()
 		end

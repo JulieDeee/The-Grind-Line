@@ -1,14 +1,15 @@
 --!strict
--- A company's pages, drawn (Level 17, off; Department 12, 2026-12-31): DRAWINGS ONLY. Nothing in the game uses this
--- file yet. How a company works is approved (docs/world/APPROVALS_2026-12-31.md, item 13; the plan is
--- docs/business/LEVEL_17_BUSINESS_PLAN.md); these pages, and what people say on them, still need Julie's yes.
+-- (Level 17, off; Department 12) A company's pages, drawn: the Business app, the cards at the desks and at the
+-- unit's door, and the license. Julie approved the pages "so far" on 2026-12-31 (docs/world/APPROVALS_2026-12-31.md,
+-- item 16) and looks again in the game before they open. Controllers/BusinessApp says what's on each and what a tap
+-- does. `team` and `hire` are Level 18's: nothing uses them yet.
 --
 --   BusinessView.draw(kit, body, size, page, model)     a page of the Business app
 --   BusinessView.desk(kit, gui, screen, page, model)    a card over the game: registration, paying, the unit's door
 --   BusinessView.license(kit, gui, screen, model)       the license, on the course certificate's paper
 --
--- The words are Department 05's (docs/business/COMPANY_PAGES.md). Mr. Langford's call is Phone/CallPage's, and the
--- contracts desk's card Phone/PropertyView's, as they are.
+-- The words are Department 05's (Util/CompanyPages). Mr. Langford's call is Phone/CallPage's, and the contracts
+-- desk's card Phone/PropertyView's.
 -- No price, level or name is written here: every one comes in the model.
 -- Built with the kit's `env`, so Lune draws and checks it off Studio.
 
@@ -24,7 +25,7 @@ local BusinessView = {}
 
 type RGB = { number }
 export type Size = { width: number, tap: number, height: number? }
--- kind: "Main" (green), "Other" (quiet), "Need" (it can't be used, and says why)
+-- kind: "Main" (green), "Other" (quiet), "Need" (it can't be used, and says why), "Wait" (the server's answering)
 export type Button = { name: string, text: string, kind: string, onTap: (() -> ())? }
 
 BusinessView.ACCENT = { 30, 58, 95 } -- the app's navy
@@ -35,6 +36,7 @@ local GAP = 8
 local BRONZE = { { 116, 90, 56 }, { 84, 63, 38 } }
 local SIGN_INK = { 247, 237, 214 }
 local NEED = { { 255, 237, 213 }, { 154, 52, 18 } }
+local WAIT = { { 226, 232, 240 }, { 71, 85, 105 } }
 -- the course certificate's own colours
 local PAPER = {
 	Paper = { 249, 239, 220 },
@@ -45,6 +47,8 @@ local PAPER = {
 	Gold = { 199, 154, 58 },
 	Line = { 141, 134, 116 },
 }
+-- and its letters; the owner signs
+local LETTERS, PEN = "Merriweather", "Fondamento"
 
 local function nothing() end
 
@@ -127,9 +131,17 @@ local function caption(kit: any, parent: any, order: number, says: string): any
 	})
 end
 
-local function card(kit: any, parent: any, order: number, gap: number?, name: string?): any
+-- (with `onTap`, all of it is one button)
+local function card(
+	kit: any,
+	parent: any,
+	order: number,
+	gap: number?,
+	name: string?,
+	onTap: (() -> ())?
+): any
 	local E = kit.env
-	return kit.make("Frame", {
+	local root = kit.make(if onTap then "TextButton" else "Frame", {
 		Name = name or "Card",
 		Size = E.UDim2.fromScale(1, 0),
 		AutomaticSize = E.Enum.AutomaticSize.Y,
@@ -137,6 +149,12 @@ local function card(kit: any, parent: any, order: number, gap: number?, name: st
 		LayoutOrder = order,
 		Parent = parent,
 	}, { kit.corner(12), kit.padding(10, 12), kit.list(gap or 4) })
+	if onTap then
+		root.AutoButtonColor = false
+		root.Text = ""
+		E.connect(root, "Activated", onTap)
+	end
+	return root
 end
 
 local function buttons(
@@ -159,14 +177,15 @@ local function buttons(
 		-- (the main one, or its reason, has twice the other's room)
 		local share = if #list == 1 then 1 elseif b.kind == "Other" then 0.36 else 0.64
 		local width = E.UDim.new(share, if #list == 1 then 0 else -GAP / 2)
-		if b.kind == "Need" then
+		if b.kind == "Need" or b.kind == "Wait" then
+			local look = if b.kind == "Need" then NEED else WAIT
 			kit.text("Title", {
 				Name = b.name,
 				Size = E.UDim2.new(width, E.UDim.new(0, tall)),
 				AutomaticSize = E.Enum.AutomaticSize.None,
 				BackgroundTransparency = 0,
-				BackgroundColor3 = kit.color(NEED[1]),
-				TextColor3 = kit.color(NEED[2]),
+				BackgroundColor3 = kit.color(look[1]),
+				TextColor3 = kit.color(look[2]),
 				TextXAlignment = E.Enum.TextXAlignment.Center,
 				TextSize = size or 15,
 				Text = b.text,
@@ -245,7 +264,15 @@ function BusinessView.sign(kit: any, parent: any, order: number, name: string, o
 end
 
 -- A row that opens something: its words on the left, an arrow on the right. It grows with its words.
-local function opens(kit: any, parent: any, order: number, name: string, what: string, line: string?)
+local function opens(
+	kit: any,
+	parent: any,
+	order: number,
+	name: string,
+	what: string,
+	line: string?,
+	onTap: (() -> ())?
+)
 	local E = kit.env
 	local root = kit.make("TextButton", {
 		Name = name,
@@ -269,7 +296,7 @@ local function opens(kit: any, parent: any, order: number, name: string, what: s
 		TextXAlignment = E.Enum.TextXAlignment.Right,
 		TextColor3 = kit.color(kit.surface.inkMuted),
 	})
-	E.connect(root, "Activated", nothing)
+	E.connect(root, "Activated", onTap or nothing)
 	return root
 end
 
@@ -281,13 +308,21 @@ local function rows(kit: any, parent: any, order: number, list: { any })
 		if i > 1 then
 			Parts.divider(kit, panel, i * 2 - 1)
 		end
-		opens(kit, panel, i * 2, r.name, r.what, r.line)
+		opens(kit, panel, i * 2, r.name, r.what, r.line, r.onTap)
 	end
 	return panel
 end
 
 -- Two or three names in one bar, the open one white (as the Home app's).
-local function segments(kit: any, parent: any, order: number, tall: number, items: { string }, on: number)
+local function segments(
+	kit: any,
+	parent: any,
+	order: number,
+	tall: number,
+	items: { string },
+	on: number,
+	onTap: ((i: number) -> ())?
+)
 	local E = kit.env
 	local bar = kit.make("Frame", {
 		Name = "Segments",
@@ -309,7 +344,11 @@ local function segments(kit: any, parent: any, order: number, tall: number, item
 			TextSize = 13,
 			Parent = bar,
 		}, { kit.corner(10) })
-		E.connect(b, "Activated", nothing)
+		E.connect(b, "Activated", function()
+			if onTap and i ~= on then
+				onTap(i)
+			end
+		end)
 	end
 	return bar
 end
@@ -342,7 +381,7 @@ end
 local PAGES: { [string]: (kit: any, body: any, size: Size, m: any) -> () } = {}
 
 local function tabs(kit: any, body: any, size: Size, m: any)
-	segments(kit, body, 0, math.max(36, size.tap - 8), m.tabs, m.on)
+	segments(kit, body, 0, math.max(36, size.tap - 8), m.tabs, m.on, m.onTab)
 end
 
 -- A navy card like PropertyView's, for a step that has nobody's picture.
@@ -359,6 +398,9 @@ local function step(kit: any, parent: any, order: number, m: any): any
 	words(kit, root, 1, "Title", m.title, { TextColor3 = kit.color(C.White) })
 	if m.line then
 		words(kit, root, 2, "Body", m.line, { TextColor3 = kit.color(C.InkOnDark) })
+	end
+	if m.note then
+		words(kit, root, 3, "Body", m.note, { Name = "Note", TextColor3 = kit.color(C.InkOnDark) })
 	end
 	return root
 end
@@ -386,7 +428,7 @@ local function contract(kit: any, parent: any, order: number, c: any)
 		box:FindFirstChild("Dots").Size = E.UDim2.fromScale(1, 1)
 		box:FindFirstChild("Dots").AutomaticSize = E.Enum.AutomaticSize.None
 	end
-	if c.buttons then
+	if c.buttons and #c.buttons > 0 then
 		local list = {}
 		for _, b in c.buttons do
 			table.insert(
@@ -425,7 +467,7 @@ local function person(kit: any, parent: any, order: number, p: any)
 			TextColor3 = kit.color(kit.surface.inkMuted),
 		})
 	end
-	E.connect(c, "Activated", nothing)
+	E.connect(c, "Activated", p.onTap or nothing)
 	return c
 end
 
@@ -529,15 +571,21 @@ PAGES.company = function(kit, body, size, m)
 	if m.unit or m.week then
 		local list = {}
 		if m.unit then
-			table.insert(list, { name = "Unit", what = m.unit.name, line = m.unit.line })
+			table.insert(
+				list,
+				{ name = "Unit", what = m.unit.name, line = m.unit.line, onTap = m.unit.onTap }
+			)
 		end
 		if m.week then
-			table.insert(list, { name = "Week", what = m.week.name, line = m.week.line })
+			table.insert(
+				list,
+				{ name = "Week", what = m.week.name, line = m.week.line, onTap = m.week.onTap }
+			)
 		end
 		rows(kit, cells[2], 1, list)
 	end
 	-- the customers, as on the wall in the unit
-	local wall = card(kit, cells[2], 2, 8, "Wall")
+	local wall = card(kit, cells[2], 2, 8, "Wall", if #m.wall.list > 0 then m.wall.onTap else nil)
 	local head = side(kit, wall, 1, 0)
 	words(kit, head, 1, "Title", m.wall.says, { Size = E.UDim2.new(1, -12, 0, 0) })
 	if #m.wall.list > 0 then
@@ -561,54 +609,59 @@ PAGES.company = function(kit, body, size, m)
 	rows(kit, cells[2], 3, m.settings)
 end
 
--- The contract that's open, or what's offered; and those that are done.
-PAGES.contracts = function(kit, body, size, m)
+-- One contract that's open: its card, then what else can be done with it.
+local function openContract(kit: any, body: any, order: number, wide: boolean, open: any, small: { any }?)
 	local E = kit.env
+	if not (small and wide) then
+		contract(kit, body, order, open)
+		if small and #small > 0 then
+			rows(kit, body, order + 1, small)
+		end
+		return
+	end
+	-- held sideways: the big button on the left, the visit's stops on the right
+	local cells = columns(kit, body, order, 2, true)
+	local short = table.clone(open)
+	short.rows = nil
+	contract(kit, cells[1], 1, short)
+	local c = card(kit, cells[2], 1, 0, "Stops")
+	for i, r in open.rows do
+		local row = side(kit, c, i, 6, true)
+		words(kit, row, 1, "Body", if r.done then `✓  {r.name}` else r.name, {
+			Size = E.UDim2.new(1, -52, 0, 0),
+			TextColor3 = kit.color(if r.done then kit.tokens.COLORS.MoneyInk else kit.surface.inkMuted),
+		})
+		words(kit, row, 2, "Title", r.pay or "", {
+			Name = "Pay",
+			Size = E.UDim2.fromOffset(46, 0),
+			TextSize = 13,
+			TextXAlignment = E.Enum.TextXAlignment.Right,
+		})
+	end
+	if #small > 0 then
+		rows(kit, cells[2], 2, small)
+	end
+end
+
+-- The contract that's open (two from a later level), or what's offered; and those that are done.
+PAGES.contracts = function(kit, body, size, m)
 	tabs(kit, body, size, m)
 	local wide = size.width >= BusinessView.WIDE
+	for i, one in m.opens or {} do
+		openContract(kit, body, 10 + i * 2, wide, one.open, one.small)
+	end
 	if m.none then
 		words(kit, body, 1, "Body", m.none, { TextColor3 = kit.color(kit.surface.inkMuted) })
 	end
-	if m.offers then
-		local cells = columns(kit, body, 2, #m.offers, wide)
+	if m.offers and #m.offers > 0 then
+		local cells = columns(kit, body, 20, #m.offers, wide)
 		for i, one in m.offers do
 			person(kit, cells[i], 1, one)
 		end
 	end
-	if m.open then
-		if m.small and wide then
-			-- held sideways: the big button on the left, the visit's stops on the right
-			local cells = columns(kit, body, 3, 2, true)
-			local short = table.clone(m.open)
-			short.rows = nil
-			contract(kit, cells[1], 1, short)
-			local c = card(kit, cells[2], 1, 0, "Stops")
-			for i, r in m.open.rows do
-				local row = side(kit, c, i, 6, true)
-				words(kit, row, 1, "Body", if r.done then `✓  {r.name}` else r.name, {
-					Size = E.UDim2.new(1, -52, 0, 0),
-					TextColor3 = kit.color(
-						if r.done then kit.tokens.COLORS.MoneyInk else kit.surface.inkMuted
-					),
-				})
-				words(kit, row, 2, "Title", r.pay or "", {
-					Name = "Pay",
-					Size = E.UDim2.fromOffset(46, 0),
-					TextSize = 13,
-					TextXAlignment = E.Enum.TextXAlignment.Right,
-				})
-			end
-			rows(kit, cells[2], 2, m.small)
-		else
-			contract(kit, body, 3, m.open)
-			if m.small then
-				rows(kit, body, 4, m.small)
-			end
-		end
-	end
 	if m.finished then
-		caption(kit, body, 5, m.finished.title)
-		local cells = columns(kit, body, 6, if wide then 2 else 1, wide)
+		caption(kit, body, 30, m.finished.title)
+		local cells = columns(kit, body, 31, if wide then 2 else 1, wide)
 		for i, one in m.finished.list do
 			person(kit, cells[(i - 1) % #cells + 1], i, one)
 		end
@@ -640,7 +693,7 @@ PAGES.books = function(kit, body, size, m)
 	local E, C = kit.env, kit.tokens.COLORS
 	tabs(kit, body, size, m)
 	local cells = columns(kit, body, 1, 2, size.width >= BusinessView.WIDE)
-	segments(kit, cells[1], 1, 36, m.spans, m.span)
+	segments(kit, cells[1], 1, 36, m.spans, m.span, m.onSpan)
 	local hero = kit.make("Frame", {
 		Name = "Money",
 		Size = E.UDim2.fromScale(1, 0),
@@ -767,18 +820,22 @@ function BusinessView.deskSize(screen: Screen, widest: number?): any
 end
 
 local DESKS: { [string]: (kit: any, body: any, size: any, m: any) -> () } = {}
-local WIDEST: { [string]: number } = { name = 620, pay = 560, hire = 620 }
+local WIDEST: { [string]: number } = { name = 620, pay = 560, note = 420, hire = 620 }
 
--- A name's box: what's typed, and how long it may be. `width` is the box's own.
+-- How big a typed name's letters are in a box this wide: a very wide name goes on two lines.
+function BusinessView.nameSize(typed: string, width: number): number
+	local room = width - 82
+	return if roughly(typed, 17) <= room then 17 elseif roughly(typed, 15) <= room then 15 else 13
+end
+
+-- A name's box: what's typed, and how long it may be. `width` is the box's own. `m.onBox` gets the box and the
+-- count beside it: whoever listens to the typing keeps both right without drawing the page again.
 local function nameBox(kit: any, parent: any, order: number, m: any, tall: number, width: number)
 	local E = kit.env
-	local room = width - 82
-	local box = kit.make("TextButton", { -- (a TextBox in the game)
+	local box = kit.make("Frame", {
 		Name = "Box",
 		Size = E.UDim2.new(1, 0, 0, tall),
 		BackgroundColor3 = kit.color(kit.surface.card),
-		AutoButtonColor = false,
-		Text = "",
 		LayoutOrder = order,
 		Parent = parent,
 	}, {
@@ -789,19 +846,27 @@ local function nameBox(kit: any, parent: any, order: number, m: any, tall: numbe
 			Thickness = 2,
 		}),
 	})
-	kit.text("Heading", {
+	local heading = kit.tokens.TEXT.Heading
+	local typed = kit.make("TextBox", {
 		Name = "Typed",
 		Position = E.UDim2.fromOffset(12, 0),
 		Size = E.UDim2.new(1, -70, 1, 0),
-		AutomaticSize = E.Enum.AutomaticSize.None,
+		BackgroundTransparency = 1,
+		BorderSizePixel = 0,
+		ClearTextOnFocus = false,
+		Font = E.Enum.Font[heading.font],
+		TextSize = BusinessView.nameSize(m.typed, width),
+		TextWrapped = true,
+		TextXAlignment = E.Enum.TextXAlignment.Left,
 		TextYAlignment = E.Enum.TextYAlignment.Center,
-		-- (a very wide name goes on two lines)
-		TextSize = if roughly(m.typed, 17) <= room then 17 elseif roughly(m.typed, 15) <= room then 15 else 13,
-		TextColor3 = kit.color(if m.typed == "" then kit.surface.inkMuted else kit.surface.ink),
-		Text = if m.typed == "" then m.hint else m.typed,
+		TextColor3 = kit.color(kit.surface.ink),
+		PlaceholderColor3 = kit.color(kit.surface.inkMuted),
+		PlaceholderText = m.hint,
+		Text = m.typed,
+		TextEditable = m.checking == nil,
 		Parent = box,
 	})
-	kit.text("Min", {
+	local count = kit.text("Min", {
 		Name = "Count",
 		AnchorPoint = E.Vector2.new(1, 0),
 		Position = E.UDim2.new(1, -10, 0, 0),
@@ -813,6 +878,9 @@ local function nameBox(kit: any, parent: any, order: number, m: any, tall: numbe
 		Text = m.count,
 		Parent = box,
 	})
+	if m.onBox then
+		m.onBox(typed, count, width)
+	end
 end
 
 -- Ready names to tap, two across; the one that's picked is navy.
@@ -839,7 +907,11 @@ local function readyNames(kit: any, parent: any, order: number, m: any, tall: nu
 				if not on then
 					kit.edge(b)
 				end
-				E.connect(b, "Activated", nothing)
+				E.connect(b, "Activated", function()
+					if m.onReady then
+						m.onReady(name)
+					end
+				end)
 			end
 		end
 	end
@@ -864,10 +936,21 @@ DESKS.kinds = function(kit, body, size, m)
 			Parent = cells[i],
 		}, { kit.corner(12), kit.padding(if short then 9 else 10, 11), kit.list(6) })
 		kit.edge(c)
-		E.connect(c, "Activated", nothing)
+		if k.onTap and not k.need then
+			E.connect(c, "Activated", k.onTap)
+		end
 		local head = side(kit, c, 1, 8)
-		kit.glyph(head, k.icon, 24).LayoutOrder = 1
-		words(kit, head, 2, "Title", k.name, { Size = E.UDim2.new(1, -32, 0, 0), TextSize = 17 })
+		if k.icon then
+			kit.glyph(head, k.icon, 24).LayoutOrder = 1
+		end
+		words(
+			kit,
+			head,
+			2,
+			"Title",
+			k.name,
+			{ Size = E.UDim2.new(1, if k.icon then -32 else 0, 0, 0), TextSize = 17 }
+		)
 		local about = words(kit, c, 2, "Body", k.line, { TextColor3 = kit.color(kit.surface.inkMuted) })
 		if size.wide and size.low then
 			about.AutomaticSize = E.Enum.AutomaticSize.None -- (two lines in each, so the buttons stand level)
@@ -912,9 +995,19 @@ DESKS.kinds = function(kit, body, size, m)
 	foot.Name = "Later"
 	local lines = stack(kit, foot, 1, 1)
 	lines.Size = E.UDim2.new(1, -130, 0, 0)
-	muted(kit, lines, 1, m.soon)
-	muted(kit, lines, 2, m.note)
-	local out = buttons(kit, foot, 2, size.tall, { { name = "NotNow", text = m.notNow, kind = "Other" } }, 15)
+	for i, says in { m.soon or false, m.note or false } :: { any } do
+		if says then
+			muted(kit, lines, i, says)
+		end
+	end
+	local out = buttons(
+		kit,
+		foot,
+		2,
+		size.tall,
+		{ { name = "NotNow", text = m.notNow, kind = "Other", onTap = m.onClose } },
+		15
+	)
 	out.Size = E.UDim2.fromOffset(120, size.tall)
 end
 
@@ -958,6 +1051,11 @@ DESKS.pay = function(kit, body, size, m)
 	local box = card(kit, cells[2], 1, 0, "Sums")
 	kit.edge(box)
 	sums(kit, box, 1, m.sums, 15, if short then 23 else 26)
+end
+
+-- Why there's nothing to do here just now, and what to do about it.
+DESKS.note = function(kit, body, size, m)
+	words(kit, body, 1, "Heading", m.says, { TextSize = if size.tall < 48 then 16 else 18 })
 end
 
 -- (Level 18) Somebody to work for the company.
@@ -1091,7 +1189,7 @@ function BusinessView.desk(kit: any, gui: any, screen: Screen, page: string, m: 
 		TextColor3 = kit.color(C.White),
 		Parent = head,
 	}, { kit.corner(nil) })
-	E.connect(x, "Activated", nothing)
+	E.connect(x, "Activated", m.onClose or nothing)
 	local body = kit.make("Frame", {
 		Name = "Body",
 		Size = E.UDim2.fromScale(1, 0),
@@ -1192,6 +1290,7 @@ function BusinessView.license(kit: any, gui: any, screen: Screen, m: any): any
 			TextXAlignment = E.Enum.TextXAlignment.Center,
 			TextYAlignment = E.Enum.TextYAlignment.Center,
 			TextWrapped = two,
+			Font = E.Enum.Font[if name == "Signature" then PEN else LETTERS],
 			TextSize = size,
 			TextColor3 = kit.color(ink),
 			Text = says,
@@ -1228,6 +1327,7 @@ function BusinessView.license(kit: any, gui: any, screen: Screen, m: any): any
 		TextXAlignment = E.Enum.TextXAlignment.Center,
 		TextYAlignment = E.Enum.TextYAlignment.Center,
 		TextWrapped = false,
+		Font = E.Enum.Font[LETTERS],
 		TextSize = math.max(12, math.floor(12 * fit.scale)),
 		TextColor3 = kit.color(PAPER.Soft),
 		Text = m.registered,

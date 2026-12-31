@@ -203,6 +203,11 @@ return function(world: any, me: any, options: { [string]: any }): any
 		},
 		Theme = THEME,
 		Net = net,
+		BusinessApp = {
+			stopCard = function(_, _, npcId) -- (a stop of the player's own company: tests/companypages.luau)
+				p.companyStop = npcId
+			end,
+		},
 		NavigationController = {
 			setDirections = function(at, name)
 				p.directions = { at = at, name = name }

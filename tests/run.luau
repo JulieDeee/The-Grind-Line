@@ -36721,6 +36721,8 @@ end)
 require("./unlockcards")({ test = test, eq = eq })
 -- and the condos' doors, for their owner and a visitor (Residential, 2026-12-31)
 require("./homedoors")({ test = test, eq = eq })
+-- and the player's own company on their screen (Department 12, 2026-12-31)
+require("./companypages")({ test = test, eq = eq, measure = _G.builderSans })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

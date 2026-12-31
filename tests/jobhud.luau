@@ -248,6 +248,7 @@ return function(o: { [string]: any }): any
 	})()
 	module.Start()
 	p.playerGui = playerGui
+	p.say = module.Say
 	function p.words(root: any?): { string }
 		local out = {}
 		local function look(at: any)

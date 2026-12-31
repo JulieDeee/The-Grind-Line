@@ -66,6 +66,8 @@ local TITLE_SIZE = 16
 -- can come out a little wider than measured.
 local TITLE_FIT = 0.9
 local QUIT_WIDTH, LATER_WIDTH = 78, 128 -- Quit's, and "Carry on later"'s in its place
+local REWARD_WIDTH, REWARD_PAD = 300, 18
+local REWARD_ROOM = REWARD_WIDTH - 2 * REWARD_PAD
 
 -- (Julie's playtest of 2026-12-20, section 7) "Job · Customer" on one line when it fits the card,
 -- else the customer on the next line, so a name is never cut off or split; a long title wraps.
@@ -142,6 +144,20 @@ end
 local function barText(text: string, size: number, heavy: boolean): number
 	local font = if heavy then Theme.Fonts.Heavy else Theme.Fonts.Bold
 	return math.ceil(TextService:GetTextSize(text, size, font, Vector2.new(math.huge, math.huge)).X * 1.02)
+end
+
+-- (Level 17, off; Department 12) On a visit of the player's own company its name stands before the stop: "LONG LAWN
+-- COMPANY  ·  STOP 2 OF 3". One too wide for the line is left out on the job card; the reward gives it its own line.
+local function withCompany(company: unknown, says: string, room: number, heavy: boolean): (string, boolean)
+	if type(company) ~= "string" or company == "" then
+		return says, false
+	end
+	local name = string.upper(company)
+	local both = `{name}  ·  {says}`
+	if barText(both, if heavy then 13 else 11, heavy) <= room then
+		return both, false
+	end
+	return if heavy then `{name}\n{says}` else says, heavy
 end
 
 -- The bar itself, inside the job card: the card's only part while it's folded. `draw` puts the words
@@ -825,13 +841,13 @@ local function buildHud()
 	reward.Name = "JobReward"
 	reward.AnchorPoint = Vector2.new(0.5, 0.5)
 	reward.Position = UDim2.fromScale(0.5, 0.36)
-	reward.Size = UDim2.fromOffset(300, 0)
+	reward.Size = UDim2.fromOffset(REWARD_WIDTH, 0)
 	reward.AutomaticSize = Enum.AutomaticSize.Y
 	reward.BackgroundColor3 = C.Navy
 	reward.BackgroundTransparency = 0.04
 	reward.Visible = false
 	corner(reward, UDim.new(0, 18))
-	padding(reward, 18, 16)
+	padding(reward, REWARD_PAD, 16)
 	local rewardStroke = Instance.new("UIStroke")
 	rewardStroke.Color = C.Gold
 	rewardStroke.Thickness = 2
@@ -1103,6 +1119,14 @@ local function workWords(current: any): string
 	return `  ·  {current.work}{if current.inside == true then ", inside" else ""}`
 end
 
+-- (Level 17, off; Department 12) A short message under the job card, as the server's own (BusinessApp's).
+local sayHere: ((message: string) -> ())? = nil
+function HudController.Say(message: string)
+	if sayHere then
+		sayHere(message)
+	end
+end
+
 function HudController.Start()
 	local hud = buildHud()
 
@@ -1217,6 +1241,7 @@ function HudController.Start()
 			end
 		end)
 	end
+	sayHere = showToast
 	-- The toast needs a Pop scale like the pills
 	local toastPop = Instance.new("UIScale")
 	toastPop.Name = "Pop"
@@ -1518,7 +1543,14 @@ function HudController.Start()
 		-- storefront windows", "Mr. Brooks's fence painting".
 		-- (Level 15) A stop has a place's name, so it stays as it's written; over it, how many are done.
 		local stop: PropertyPages.At? = if type(r.stop) == "table" then r.stop else nil
-		hud.rewardKind.Text = if stop then string.upper(PropertyPages.done(stop)) else "JOB COMPLETE"
+		local kind, two = withCompany(
+			if stop then r.company else nil,
+			if stop then string.upper(PropertyPages.done(stop)) else "JOB COMPLETE",
+			REWARD_ROOM,
+			true
+		)
+		hud.rewardKind.Text = kind
+		hud.rewardKind.Size = UDim2.new(1, 0, 0, if two then 32 else 16)
 		hud.rewardTitle.Text = if npc and not stop
 			then `{npc.displayName}'s {string.lower(def.displayName)}`
 			else def.displayName
@@ -1631,15 +1663,19 @@ function HudController.Start()
 			local def, npc = Jobs[current.jobId], NPCs[current.npcId]
 			local stop: PropertyPages.At? = if type(current.stop) == "table" then current.stop else nil
 			current.stop = stop
-			hud.trackerKind.Text = if stop then string.upper(PropertyPages.at(stop)) else "ACTIVE ASSIGNMENT"
+			local pay = if def then Format.cash((DogWalks.terms(def, tonumber(current.dogs)))) else ""
+			hud.trackerKind.Text = withCompany(
+				if stop then current.company else nil,
+				if stop then string.upper(PropertyPages.at(stop)) else "ACTIVE ASSIGNMENT",
+				TRACKER_WIDTH - 2 * TRACKER_PAD - barText(pay, 16, true) - 8,
+				false
+			)
 			if stop and stop.free then
 				hud.nameQuit(PropertyPages.LATER, true)
 			else
 				hud.nameQuit("Quit", false)
 			end
-			hud.trackerPay.Text = if def
-				then Format.cash((DogWalks.terms(def, tonumber(current.dogs))))
-				else ""
+			hud.trackerPay.Text = pay
 			hud.trackerName.Text =
 				titleLine(if def then def.displayName else "Job", if npc then npc.displayName else "")
 			local working = current.phase == "Working"
