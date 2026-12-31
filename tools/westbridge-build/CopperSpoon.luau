@@ -942,8 +942,10 @@ local SACKS = {
 local SACK_WORDS = { "FLOUR  ·  25 LB", "SUGAR  ·  25 LB", "BREAD FLOUR  ·  25 LB" }
 local SACK_INK = rgb(28, 44, 88) -- Harvest Foods' navy
 local DUNNAGE = { color = rgb(70, 74, 78), finish = { material = Enum.Material.Plastic } }
--- the three shelvings (u0, v0, u1, v1) and the aisle side each is seen from: +1 east, -1 west, 0 both
-local DRY = { { 34.3, 38.5, 35.6, 52.6, 1 }, { 39.4, 39, 40.8, 50.6, 0 }, { 44.4, 38.5, 45.7, 52.6, -1 } }
+-- the shelvings (u0, v0, u1, v1) and the aisle side each is seen from: +1 east, -1 west, 0 both. Two,
+-- on the walls: the middle one (u 39.4..40.8, v 39..50.6) came out (Julie, 2026-12-31: "take out the
+-- middle shelf in copper spoons dry storage"), leaving one way about 8.8 wide.
+local DRY = { { 34.3, 38.5, 35.6, 52.6, 1 }, { 44.4, 38.5, 45.7, 52.6, -1 } }
 -- what stands on each board, bottom to top, from the north (door) end, 0.15 apart:
 -- { "c", kind, n } printed carton(s) n high; { "p", 1|2, n } a plain carton(s); { "t", n } a row of
 -- tins (n layers); { "j" } a row of jars; { "s", n } paper sacks n high
@@ -952,11 +954,6 @@ local DRY_STOCK = {
 		{ { "s", 3 }, { "s", 2 }, { "c", "flour", 2 }, { "c", "flour", 1 }, { "s", 3 }, { "c", "rice", 2 }, { "c", "rice", 2 }, { "s", 2 } },
 		{ { "t", 2 }, { "t", 1 }, { "t", 2 }, { "c", "tomatoes", 2 }, { "j" }, { "j" }, { "c", "oil", 1 }, { "t", 1 }, { "t", 2 }, { "p", 2, 1 } },
 		{ { "c", "pasta", 2 }, { "p", 1, 1 }, { "c", "flour", 1 }, { "c", "rice", 2 }, { "p", 2, 2 }, { "c", "oil", 2 }, { "c", "pasta", 1 }, { "p", 1, 1 }, { "c", "tomatoes", 1 } },
-	},
-	{ -- the middle shelving (seen from both ways)
-		{ { "s", 3 }, { "c", "flour", 2 }, { "c", "rice", 2 }, { "s", 2 }, { "c", "tomatoes", 2 }, { "s", 3 } },
-		{ { "t", 2 }, { "t", 2 }, { "j" }, { "c", "oil", 2 }, { "t", 1 }, { "t", 1 }, { "j" }, { "p", 2, 1 } },
-		{ { "c", "pasta", 2 }, { "p", 1, 1 }, { "c", "flour", 1 }, { "c", "rice", 1 }, { "p", 2, 2 }, { "c", "tomatoes", 1 } },
 	},
 	{ -- the east wall's shelving
 		{ { "c", "oil", 2 }, { "c", "oil", 2 }, { "s", 3 }, { "s", 3 }, { "c", "tomatoes", 2 }, { "c", "tomatoes", 1 }, { "s", 2 }, { "p", 1, 2 } },
@@ -1706,7 +1703,8 @@ function CS.kitchen()
 	R(sf, "Toilet", 32.2, 50.6, 33.4, 52.2, FLOOR, FLOOR + 1.5, CHINA)
 	R(sf, "Cistern", 33.3, 50.4, 33.85, 52.4, FLOOR + 1.5, FLOOR + 3.0, CHINA)
 
-	-- the dry store: shelving of Harvest Foods cartons, tins, jars and paper sacks (dryStock), sacks on the floor
+	-- the dry store: two wall shelvings of Harvest Foods cartons, tins, jars and paper sacks (dryStock), sacks
+	-- on the floor; no middle shelving (Julie, 2026-12-31)
 	local ds = station(WB.model(m, "DryStore"), "DryStore", 1, "DryStore")
 	for i, s in DRY do
 		local sh = shelving(ds, s[1], s[2], s[3], s[4], STAIND, nil)
@@ -1898,8 +1896,8 @@ end
 
 -- (Gameplay's find, 2026-12-31) In the place, without rebuilding the kitchen: the dry store's old stock
 -- blocks (and the one block of floor sacks) go to ServerStorage.GreyboxReplaced.CopperSpoonDryStore
--- and the new stock goes in. `which`: "walls" (the two wall shelvings), "middle", "floor", or nil for
--- all. A shelving that already has its Stock model (not the old Stock parts) is skipped.
+-- and the new stock goes in. `which`: "walls" (the two wall shelvings), "floor", or nil for both. A
+-- shelving that already has its Stock model (not the old Stock parts) is skipped.
 function CS.dryStock(which)
 	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
 	local ds = workspace.Westbridge.CommercePark.CopperSpoon.Kitchen.DryStore
@@ -1911,7 +1909,7 @@ function CS.dryStock(which)
 				if p:IsA("BasePart") then x = math.min(x, p.Position.X - p.Size.X / 2) end
 			end
 			for i, s in DRY do
-				local want = which == nil or (which == "walls" and i ~= 2) or (which == "middle" and i == 2)
+				local want = which == nil or which == "walls"
 				if want and math.abs(x - X(s[1])) < 0.05 and not sh:FindFirstChildWhichIsA("Model") then
 					for _, p in sh:GetChildren() do
 						if p:IsA("BasePart") and p.Name == "Stock" then WB.setAside(p, "CopperSpoonDryStore") end
@@ -1931,6 +1929,31 @@ function CS.dryStock(which)
 		end
 	end
 	return "the dry store's stock: " .. (#done > 0 and table.concat(done, ", ") or "nothing to do")
+end
+
+-- (Julie, 2026-12-31) In the place: the dry store's middle shelving (its ends at u 39.4..40.8), with
+-- whatever stock it has, goes to ServerStorage.GreyboxReplaced.CopperSpoonDryStore. Run once; it skips
+-- if the middle shelving is already gone.
+function CS.dryMiddleOut()
+	assert(game.PlaceId == 120349618372230, "Westbridge builders: Grind Line Test only")
+	local ds = workspace.Westbridge.CommercePark.CopperSpoon.Kitchen.DryStore
+	for _, sh in ds:GetChildren() do
+		if sh:IsA("Model") and sh.Name == "Shelving" then
+			local x = math.huge
+			for _, p in sh:GetChildren() do
+				if p:IsA("BasePart") then x = math.min(x, p.Position.X - p.Size.X / 2) end
+			end
+			if math.abs(x - X(39.4)) < 0.05 then
+				local n = 0
+				for _, d in sh:GetDescendants() do
+					if d:IsA("BasePart") then n += 1 end
+				end
+				WB.setAside(sh, "CopperSpoonDryStore")
+				return string.format("the dry store's middle shelving set aside (%d parts)", n)
+			end
+		end
+	end
+	return "the dry store's middle shelving: already gone"
 end
 
 local SECTIONS = {
