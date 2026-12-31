@@ -30,7 +30,7 @@ There are three designs, in this order:
 - six units of 30, clear of the offices' west walk;
 - (Gameplay's list) each back yard's van bay, door, bins and bike stop sit side by side, so no van stands in front of a door; the bays take the van with 2 to spare; the clear 6 × 3 inside each back door lies in one room;
 - the terrace rows are 8.8 apart and the café sets stay on the terrace; each terrace is one job of 6 to 8 tables;
-- site 18's delivery bay fits a van or a pickup beside the drive, the daycare's staff door faces it and the bank's courier door opens off the turning space;
+- site 18's delivery bay fits a van or a pickup at the car park's end, about 10 from the daycare's staff door, and the bank's courier door opens off the car park's end;
 - the dogs' gate and path are 6 wide, their 6 × 6 waiting place is in the yard, the paved pad goes round the splash pool and each bowl has 3 clear;
 - the units' maples keep their leaves 2 above a van in row B.
 
@@ -171,7 +171,7 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
   - three teller windows behind glass screens;
   - two advisers' glass offices;
   - the strongroom door (closed, to look at), the back office, a staff room and a washroom;
-  - the courier's door on the west side, by the strongroom, off the car park's turning space. It stays 3 wide (the wall ends there); the parcel is handed over on a clear spot just outside;
+  - the courier's door on the west side, by the strongroom, off the car park's end. It stays 3 wide (the wall ends there); the parcel is handed over on a clear spot just outside;
   - the queue posts walk-through (the banking hall is swept).
 - **Money stays in the phone's Wallet:** the bank is a place to walk into, not a new system.
 - **Behind:** a garden strip of 7.
@@ -188,7 +188,7 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
   - a room for small dogs;
   - the nap room with low kennels;
   - grooming and a bath;
-  - the staff room and washroom, its door (4 wide) on the east side, 8 from the car park's delivery bay.
+  - the staff room and washroom, its door (4 wide) on the east side, about 10 from the car park's delivery bay.
 - **The yard:**
   - fenced 5 high (the dog run's black railing);
   - two gates in a row from the building, so no dog slips out;
@@ -198,7 +198,7 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
 
 ### 2.4 The dogs' way in and out (Julie's choice)
 
-- **Dogs arrive at the front door:** owners use the two drop-off stalls by the door.
+- **Dogs arrive at the front door:** owners use the drop-off space along the daycare's walk.
 - **The walk to the Commons:**
   - **A (recommended):** a walk-out gate at the yard's south-east corner, then a path across the grass to the Commons Loop and the lake path. The gate and the path are 6 wide, the path 23 long. It's new on the Commons, so it needs Julie's yes.
   - **B:** out of the front door, along Commerce Way's and the boulevard's sidewalks to the Loop (about 200). Nothing new.
@@ -206,21 +206,23 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
 
 ### 2.5 The car park, shared
 
-- **6 stalls**, 15 deep, **and a delivery bay of 11 × 22**:
-  - two for the daycare's drop-off, by its door;
-  - one accessible, by the bank;
-  - the delivery bay beside the drive, behind the drop-off stalls (two stalls give way to it): a van (19.65) or a pickup (21.1) with the daycare's food and bedding, 8 from its staff door, or the bank's courier, across the turning space to its side door;
-  - a turning space of 10 at the end (the car park reaches z −696). T&L checks a van's turn there.
-- **One two-way drive of 12** from Commerce Way (a dropped kerb on the south sidewalk), clear of both lamps.
+Julie, verbatim (2026-12-31, `APPROVALS_2026-12-31.md` item 15): **"Yes, five spaces"**. It's plan A of Transportation & Logistics' check ([BANK_AND_DAYCARE_VANS.md](BANK_AND_DAYCARE_VANS.md)). As first drawn, parked cars stood in the drive of 12 and the cargo van couldn't reach the bay.
+
+- **5 spaces and a delivery bay of 11 × 22:**
+  - **one drop-off space** for the daycare, parallel to the drive along the daycare's walk (x −137 to −129, z −742 to −725);
+  - **the east row's four**, 15 deep, the first accessible, by the bank, as before;
+  - **the delivery bay at the car park's end** (x −132 to −121, z −718 to −696): a van (19.65) or a pickup (21.1) with the daycare's food and bedding, about 10 from its staff door (9.4 from the bay's corner), or the bank's courier, across the end to its side door.
+- **Deliveries back in from Commerce Way and drive out forwards**, in one go each way. The car park's end is too short to turn a van round. A drop-off car gets in and out while a van stands in the bay.
+- **One two-way drive of 16** (x −125 to −109) from Commerce Way, its two corners at the road cut back 4. Commerce Way's south sidewalk runs straight across it in its own material and at its height, its kerb sloped. Both lamps stay clear: the one at x −132 is 2.4 from the cut corner where it stands now, and further once it moves into the strip.
 - **A bin store** at the car park's end.
+- **The front strip's bed west of the drive** is 12 long (x −137 to −125). It was 16 before the drive widened; nothing built is touched.
+- When Commerce Way has traffic, the drive becomes a junction, both ways, giving way to the sidewalk and the bike lane.
 
 ### 2.6 Agreed with
 
-- **Nobody yet:** designs only.
-- **Before building:**
-  - Gameplay, for the dogs and the walk (`DOG_WALKING_PLAN.md`: the dogs are Gameplay's);
-  - T&L, for the drive and a van's turn at the delivery bay;
-  - Interior Design, for the insides.
+- **Transportation & Logistics:** the deliveries, plan A (2.5; [BANK_AND_DAYCARE_VANS.md](BANK_AND_DAYCARE_VANS.md)).
+- **Interior Design:** the insides ([BANK_AND_DAYCARE_INTERIORS.md](BANK_AND_DAYCARE_INTERIORS.md)).
+- **Before building:** Gameplay, for the dogs and the walk (`DOG_WALKING_PLAN.md`: the dogs are Gameplay's).
 
 ## 3. The small business premises (site 22)
 
@@ -389,7 +391,7 @@ Room is left for these in the plans (the orange markers on each sheet). They com
 | 3 | The terrace rows 7 apart: a table can't be reached from both sides | The rows 8.8 apart (they still fit the 14.5); chairs walk-through. |
 | 4 | The bank's windows: glass to 17, and the game has no ladder | A bronze bar at 11.6 in each: the panes below are washed, the arch above is its own piece and stays clean. |
 | 5 | The daycare's long windows: the strip in front was a bed | The strip before the daycare paved, 6 deep; the panes' middles are at 4.2 and 8.2. |
-| 6 | Site 18's stalls are 15 deep: no van or work pickup fits | A delivery bay of 11 × 22 beside the drive (two stalls give way: 6 stalls and the bay). |
+| 6 | Site 18's stalls are 15 deep: no van or work pickup fits | A delivery bay of 11 × 22, now at the car park's end, with 5 spaces (Julie, item 15; 2.5). |
 
 ### 6.2 The jobs, site by site
 
@@ -404,11 +406,11 @@ Room is left for these in the plans (the orange markers on each sheet). They com
 | | **Inside** (new: sweep, wipe the tables, as at The Copper Spoon and the Travel Center) | aisles of 6, doors of 4, in by the front door (a WorkEntrance), never behind a counter |
 | **The bank** | **Windows** | the lower panes, to 11.6 under the bronze bar, from the walk |
 | | **Sweeping** | the forecourt and the corner; inside, the banking hall (its queue posts walk-through) |
-| | **A courier** | the car park's delivery bay, then its side door off the turning space |
+| | **A courier** | the car park's delivery bay, then its side door off the car park's end |
 | **The daycare** | **Dogs** (Gameplay's "Pet Shop Dogs", now the daycare's) | two dogs wait on a clear 6 × 6, by the walk-out gate (A) or beside the front door (B); for A, the gate and the path 6 wide |
 | | **Bowls** | 3 clear before each, in the yard and inside |
 | | **The yard** | the washer on the paved pad round the splash pool (it doesn't work on artificial grass); leaves in the yard |
-| | **Deliveries** | the delivery bay, 8 from its staff door |
+| | **Deliveries** | the delivery bay, about 10 from its staff door |
 | | **Windows** | the long low windows, from the paved front |
 | | **Sweeping** | the front strip |
 | **The units** | **Windows** | six shopfronts from the front walk of 6 |
