@@ -285,6 +285,25 @@ Drawn to Julie's decision (item 4, "Yes, share units"), with Executive Developme
 
 ## 4. Names: two each, checked against real companies
 
+### 4.1 Julie's names (2026-12-30, `APPROVALS_2026-12-30.md` item 8)
+
+**Julie, verbatim:** "Piazza Kitchen, Westbridge Grill, Doggie Daycare, First Bank, Fountain coffee"
+
+| Place | Name | Where it stands |
+|---|---|---|
+| The coffee shop | **Fountain Coffee** | named |
+| The bakery | — | not named yet: the two ideas below (Morning Loaf Bakery, Bridge Square Bakery) stay |
+| The trattoria (Italian) | **Piazza Kitchen** | named |
+| The grill | **Westbridge Grill** | named |
+| The bank | — | **asked back:** Julie wrote "First Bank", but several real US banks use that name or FirstBank and hold trademarks on it. Executive Development suggested First Westbridge Bank. No sign, drawing or phone page carries a bank name until Julie answers. |
+| The pet daycare | **Doggie Daycare** | named |
+
+- **Checked (Executive Development, on the web, 2026-12-30):** "Doggie Daycare" is a plain description that many kennels use; Mattel's registered "Doggy Daycare" is for dolls and toy figures, not games. No coffee company called just "Fountain Coffee" was found, and an old "Fountain Coffee Co." trademark is cancelled.
+- **Naming the places isn't a yes to the drawings:** sites 17, 18 and 22 are still designs, and nothing is built.
+- **The pictures (48 to 50) aren't redrawn for the names.** They still show only the kind of place ("COFFEE", "BAKERY", "BANK"). The names go onto the signs when the places are built.
+
+### 4.2 The ideas offered, two each
+
 Each was searched on the web on 2026-12-30. "Near" means a different name close to it that a player might think of.
 
 | Place | First idea | Second idea | What the search found |
@@ -305,7 +324,7 @@ Each was searched on the web on 2026-12-30. "Near" means a different name close 
 - "Paws on the Commons" (Paw Commons, a pet resort chain);
 - "Muddy Paws" (a dog wash franchise).
 
-The fronts in the pictures show only the kind of place ("COFFEE", "BAKERY", "BANK") until Julie picks.
+Julie took Piazza Kitchen and Westbridge Grill from these, and gave her own names for the coffee shop and the daycare (section 4.1).
 
 ## 5. The shared-library pieces each site needs
 
@@ -406,5 +425,5 @@ Room is left for these in the plans (the orange markers on each sheet). They com
    - six of them on Commerce Way, the car park behind with a loading bay for each and 14 stalls for work vehicles;
    - shared as homes: the same outside for everyone except the sign, frosted glass, one empty room serving all six;
    - the car park's east end: a turning head (drawn), or a short link through to the offices' drive and Market Street (it touches the approved office park).
-7. **A name for each place:** two each in section 4, or her own.
+7. **The two names still open** (section 4.1): the bakery's (Morning Loaf Bakery, Bridge Square Bakery, or her own) and the bank's (asked back; First Westbridge Bank suggested). Fountain Coffee, Piazza Kitchen, Westbridge Grill and Doggie Daycare are named.
 8. **The missing pieces in section 5.2:** made when she says yes to the sites. Each one new and generated needs her yes.
