@@ -2,6 +2,7 @@
 -- on a phone would. For the tests (tests/rowing.luau) and tools/westbridge-plan/rowing-check.luau.
 local Boats = require("../src/shared/Config/Boats")
 local BoatDrive = require("../src/shared/Util/BoatDrive")
+local BoatGuide = require("../src/shared/Util/BoatGuide")
 
 local LAKE, H = Boats.LAKE, Boats.HANDLING
 local Rower = {}
@@ -115,6 +116,65 @@ function Rower.step(r, dt)
 		r.missed += 1
 		r.back = true
 		r.at = math.max(1, 20 * r.gate - 10)
+	end
+	r.time += dt
+end
+
+----------------------------------------------------------------------------------------------------
+-- A rower who doesn't know the course: they follow the gold arrows on the water (Util/BoatGuide) and nothing else, the
+-- way BoatController keeps them. `trouble`: { turn = which buoy it happens at, seconds = how long they look away and
+-- row on, steer = the way they lean on the thumb meanwhile }.
+----------------------------------------------------------------------------------------------------
+function Rower.led(course, style, seed, trouble)
+	local r = Rower.new(course, style, seed)
+	r.trouble = trouble
+	r.redrawn = 0
+	r.since = 0
+	r.longest = 0 -- between two buoys
+	r.passedAt = 0
+	r.way = BoatGuide.way(LAKE, r.gates, 1, Boats.PASS, LAKE.start, r.state)
+	r.at = 1
+	return r
+end
+
+function Rower.follow(r, dt)
+	if r.done then
+		return
+	end
+	local s, style = r.state, r.style
+	table.insert(r.seen, { x = s.x, z = s.z, heading = s.heading })
+	local v = r.seen[math.max(1, #r.seen - math.floor(style.late / dt))]
+	local off
+	r.at, off = BoatGuide.follow(r.way, r.at, s)
+	r.since += dt
+	if off and r.since > 0.35 then
+		r.way = BoatGuide.way(LAKE, r.gates, r.gate, Boats.PASS, LAKE.start, s)
+		assert(r.way, `no way to buoy {r.gate} from {s.x}, {s.z}, {s.heading}`)
+		r.at, r.since = 1, 0
+		r.redrawn += 1
+	end
+	local to = r.way.points[math.min(#r.way.points, r.at + style.ahead)]
+	r.wobble += (dice(r) * 2 - 1) * style.wobble * math.sqrt(dt) * 3 - r.wobble * dt * 1.5
+	local a = math.clamp(wrap(math.atan2(to.z - v.z, to.x - v.x) - v.heading) * 1.6 + r.wobble, -1.45, 1.45)
+	local row, steer = BoatDrive.stick(math.sin(a), math.cos(a))
+	local t = r.trouble
+	if t and r.gate == t.turn and r.time - r.passedAt > (t.after or 0) and (t.done or 0) < t.seconds then
+		t.done = (t.done or 0) + dt
+		row, steer = 1, t.steer
+	end
+	local x0, z0 = s.x, s.z
+	BoatDrive.step(H, s, { row = row, steer = steer }, LAKE, dt)
+	r.studs += math.sqrt((s.x - x0) ^ 2 + (s.z - z0) ^ 2)
+	if BoatDrive.passed(r.gates[r.gate], x0, z0, s.x, s.z) then
+		r.gate += 1
+		r.done = r.gate > #r.gates
+		r.longest = math.max(r.longest, r.time - r.passedAt)
+		r.passedAt = r.time
+		if not r.done then
+			r.way = BoatGuide.way(LAKE, r.gates, r.gate, Boats.PASS, LAKE.start, s)
+			assert(r.way, `no way to buoy {r.gate}`)
+			r.at, r.since = 1, 0
+		end
 	end
 	r.time += dt
 end

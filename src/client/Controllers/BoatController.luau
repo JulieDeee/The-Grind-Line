@@ -4,7 +4,8 @@
 --     right thumb looks round; keys and a controller's sticks do the same;
 --   * the rowing itself (Util/BoatDrive), checked by the server's BoatService;
 --   * the camera: behind the boat, looking the way it goes, over the rower who faces it;
---   * the buoys, and which one is next.
+--   * the buoys, which one is next, and the way to it: gold arrows on the water and, when the buoy is out of view, a
+--     pointer beside the boat (Util/BoatGuide; Julie, 2026-12-31).
 -- And for everyone: every boat near this screen, its oars, its rocking and its rower's back moving with the stroke.
 --
 -- The bikes (VehicleController), the pickup (DrivingController) and the forklift are separate and unchanged.
@@ -19,6 +20,7 @@ local Workspace = game:GetService("Workspace")
 local Boats = require(ReplicatedStorage.Shared.Config.Boats)
 local Net = require(ReplicatedStorage.Shared.Net)
 local BoatDrive = require(ReplicatedStorage.Shared.Util.BoatDrive)
+local BoatGuide = require(ReplicatedStorage.Shared.Util.BoatGuide)
 
 local BoatController = {}
 
@@ -44,6 +46,13 @@ type Row = {
 	buoys: { Model },
 	arrow: BillboardGui,
 	label: TextLabel,
+	words: TextLabel, -- over the middle buoy
+	-- the way to the next one
+	gates: { BoatGuide.Gate },
+	way: BoatGuide.Way?,
+	at: number, -- how far along it the boat is
+	drawn: number, -- when it was last worked out
+	marks: { Model },
 }
 local row: Row? = nil
 
@@ -62,6 +71,9 @@ local ring: Frame
 local knob: Frame
 local keysHint: TextLabel
 local count: TextLabel
+local pointer: Frame
+local pointerArrow: Frame
+local pointerWords: TextLabel
 
 -- A pose on the water, looking the way the bow points.
 local function frame(p: BoatDrive.Pose): CFrame
@@ -110,6 +122,8 @@ local function mark(r: Row)
 	end
 	r.arrow.Enabled = turn ~= nil
 	count.Visible = #r.turns > 0
+	r.words.Text = if turn and turn.side == "Any" then `Row past it, then {BoatGuide.after(r.gates, r.next, Boats.PASS, LAKE.start)}` else ""
+	r.way = nil -- (the next frame works out the new one)
 	local passed = if turn then `Buoy {r.next} of {#r.turns}` else "Finished"
 	count.Text = if r.course then `{r.course}\n{passed}` else passed
 	if turn then
@@ -133,6 +147,109 @@ local function pointArrow(r: Row)
 			r.label.Text = if across > 0 then "▼ ›" else "‹ ▼"
 		end
 	end
+end
+
+----------------------------------------------------------------------------------------------------
+-- The way to the next buoy
+----------------------------------------------------------------------------------------------------
+local MARK_EVERY = 4 -- studs between the arrows on the water
+local MARKS = 14 -- at most this many at once
+local BOW = 8 -- the first is this far ahead of the boat's middle, clear of its bow
+local REDRAW = 0.35 -- seconds: a new way no more often than this
+
+-- One arrow lying on the water, its point the way it's going (its front, -z).
+local function chevron(parent: Instance): Model
+	local m = Instance.new("Model")
+	m.Name = "Way"
+	for _, s in { -1, 1 } do
+		local p = Instance.new("Part")
+		p.Name = "Arm"
+		p.Size = Vector3.new(0.65, 0.08, 2.1)
+		p.CFrame = CFrame.Angles(0, math.rad(42) * s, 0) * CFrame.new(0, 0, 0.9)
+		p.Color = GOLD
+		p.Material = Enum.Material.Neon
+		p.Transparency = 1
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanTouch = false
+		p.CanQuery = false
+		p.CastShadow = false
+		p.Parent = m
+	end
+	m.WorldPivot = CFrame.identity
+	m.Parent = parent
+	return m
+end
+
+-- The arrows stay where they are on the water as the boat comes along them; it gets a new way when it passes a buoy,
+-- or has left this one.
+local function drawWay(r: Row)
+	local s, now = r.state, os.clock()
+	local way = r.way
+	if way and r.turns[r.next] then
+		local at, off = BoatGuide.follow(way, r.at, s)
+		r.at = at
+		if off and now - r.drawn > REDRAW then
+			way = nil
+		end
+	end
+	if not way and r.turns[r.next] then
+		way = BoatGuide.way(LAKE, r.gates, r.next, Boats.PASS, LAKE.start, s)
+		r.way, r.at, r.drawn = way, 1, now
+	end
+	local shown = 0
+	if way then
+		for k = MARK_EVERY, #way.points, MARK_EVERY do
+			if k >= r.at + BOW and shown < MARKS then
+				shown += 1
+				local m, p = r.marks[shown], way.points[k]
+				m:PivotTo(frame(p) + Vector3.new(0, 0.12, 0))
+				-- a brighter wave runs along them, the way to go; past the buoy they're fainter
+				local wave = 0.5 + 0.5 * math.cos((k / 20 - now * 0.9) * 2 * math.pi)
+				local clear = 0.22 - 0.2 * wave + (if k > way.gate then 0.35 else 0) -- (any fainter and gold looks green on the water)
+				for _, arm in m:GetChildren() do
+					(arm :: BasePart).Transparency = clear
+				end
+			end
+		end
+	end
+	for k = shown + 1, #r.marks do
+		for _, arm in r.marks[k]:GetChildren() do
+			(arm :: BasePart).Transparency = 1
+		end
+	end
+end
+
+-- The next buoy out of view: a pointer over the boat, moved toward the buoy's side. Its place is Department 12's: clear
+-- of the boat, the thumb's stick, "Stop rowing", the buoys' count, the phone and the level and cash.
+local function pointOff(r: Row)
+	local turn = r.turns[r.next]
+	local cam = Workspace.CurrentCamera
+	if not turn or not cam then
+		pointer.Visible = false
+		return
+	end
+	local b = Boats.BUOYS[turn.buoy]
+	local seenAt = cam:WorldToViewportPoint(Vector3.new(b.x, LAKE.surface + 1.5, b.z))
+	local size = cam.ViewportSize
+	-- (a little margin either way, so it doesn't blink at the edge)
+	local edge = size.X * (if pointer.Visible then 0.1 else 0.04)
+	pointer.Visible = seenAt.Z <= 0 or seenAt.X < edge or seenAt.X > size.X - edge or seenAt.Y < 0 or seenAt.Y > size.Y
+	if not pointer.Visible then
+		return
+	end
+	local ahead = cam.CFrame.LookVector
+	local by = BoatGuide.bearing(r.state.x, r.state.z, math.atan2(ahead.Z, ahead.X), b.x, b.z)
+	local room = gui.AbsoluteSize
+	local a = math.rad(by)
+	pointer.Position = UDim2.new(
+		0.5,
+		math.sin(a) * math.max(0, math.min(room.X * 0.26, 300, room.X / 2 - 250)),
+		0.27,
+		-math.cos(a) * math.min(room.Y * 0.1, 75)
+	)
+	pointerArrow.Rotation = by
+	pointerWords.Text = if turn.buoy == Boats.MIDDLE then "Yellow buoy" else "Next buoy"
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -269,6 +386,46 @@ local function setupGui()
 	count.Parent = gui
 	corner(count, UDim.new(0, 8))
 
+	pointer = Instance.new("Frame")
+	pointer.Name = "Pointer"
+	pointer.AnchorPoint = Vector2.new(0.5, 0.5)
+	pointer.Size = UDim2.fromOffset(58, 58)
+	pointer.BackgroundColor3 = Color3.fromRGB(28, 30, 34)
+	pointer.BackgroundTransparency = 0.3
+	pointer.Visible = false
+	pointer.Parent = gui
+	corner(pointer, UDim.new(0.5, 0))
+	-- (drawn, a shaft and two arms: a "▲" is small and off its middle on a phone, and the same on all three sides)
+	pointerArrow = Instance.new("Frame")
+	pointerArrow.Name = "Arrow"
+	pointerArrow.Size = UDim2.fromScale(1, 1)
+	pointerArrow.BackgroundTransparency = 1
+	pointerArrow.Parent = pointer
+	for _, bar in { { x = 0, y = 30, long = 32, turn = 0 }, { x = -5.5, y = 19.5, long = 20, turn = 45 }, { x = 5.5, y = 19.5, long = 20, turn = -45 } } do
+		local f = Instance.new("Frame")
+		f.Name = "Bar"
+		f.AnchorPoint = Vector2.new(0.5, 0.5)
+		f.Position = UDim2.new(0.5, bar.x, 0, bar.y)
+		f.Size = UDim2.fromOffset(7, bar.long)
+		f.Rotation = bar.turn
+		f.BackgroundColor3 = GOLD
+		f.BorderSizePixel = 0
+		f.Parent = pointerArrow
+		corner(f, UDim.new(0.5, 0))
+	end
+	pointerWords = Instance.new("TextLabel")
+	pointerWords.Name = "Words"
+	pointerWords.AnchorPoint = Vector2.new(0.5, 0)
+	pointerWords.Position = UDim2.new(0.5, 0, 1, 4)
+	pointerWords.Size = UDim2.fromOffset(104, 22)
+	pointerWords.BackgroundColor3 = Color3.fromRGB(28, 30, 34)
+	pointerWords.BackgroundTransparency = 0.3
+	pointerWords.TextColor3 = Color3.new(1, 1, 1)
+	pointerWords.Font = Enum.Font.GothamBold
+	pointerWords.TextSize = 14
+	pointerWords.Parent = pointer
+	corner(pointerWords, UDim.new(0, 8))
+
 	keysHint = Instance.new("TextLabel")
 	keysHint.Name = "Keys"
 	keysHint.AnchorPoint = Vector2.new(0.5, 1)
@@ -392,13 +549,16 @@ local function begin(data: any)
 	props.Parent = Workspace
 	local arrow = Instance.new("BillboardGui")
 	arrow.Name = "NextBuoy"
-	arrow.Size = UDim2.fromOffset(64, 38)
+	arrow.Size = UDim2.fromOffset(260, 64) -- (the arrow at the bottom, the middle buoy's words over it)
+	arrow.SizeOffset = Vector2.new(0, 13 / 64)
 	arrow.StudsOffset = Vector3.new(0, 3.2, 0) -- (up the screen: the other offset goes by the part's own way up, and a buoy's body lies on its side)
 	arrow.AlwaysOnTop = true
 	arrow.ResetOnSpawn = false
 	arrow.Parent = player:WaitForChild("PlayerGui")
 	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
+	label.AnchorPoint = Vector2.new(0.5, 1)
+	label.Position = UDim2.fromScale(0.5, 1)
+	label.Size = UDim2.fromOffset(64, 38)
 	label.BackgroundTransparency = 1
 	label.TextColor3 = GOLD
 	label.TextStrokeTransparency = 0.35
@@ -406,6 +566,25 @@ local function begin(data: any)
 	label.TextScaled = true
 	label.Text = "▼"
 	label.Parent = arrow
+	local words = Instance.new("TextLabel")
+	words.Name = "Words"
+	words.Size = UDim2.new(1, 0, 0, 24)
+	words.BackgroundTransparency = 1
+	words.TextColor3 = Color3.new(1, 1, 1)
+	words.TextStrokeTransparency = 0.3
+	words.Font = Enum.Font.GothamBold
+	words.TextSize = 16
+	words.Text = ""
+	words.Parent = arrow
+	local gates: { BoatGuide.Gate }, marks: { Model } = {}, {}
+	for i, turn in turns do
+		gates[i] = Boats.gate(turn, turns[i - 1], turns[i + 1])
+	end
+	if #turns > 0 then
+		for i = 1, MARKS do
+			marks[i] = chevron(props)
+		end
+	end
 	local r: Row = {
 		model = if typeof(data.model) == "Instance" and data.model:IsA("Model") then data.model else nil,
 		name = data.name,
@@ -417,6 +596,12 @@ local function begin(data: any)
 		buoys = buoys,
 		arrow = arrow,
 		label = label,
+		words = words,
+		gates = gates,
+		way = nil,
+		at = 1,
+		drawn = 0,
+		marks = marks,
 	}
 	row = r
 	cameraYaw = nil
@@ -765,7 +950,9 @@ function BoatController.Start()
 			r.model = if model and model:IsA("Model") then model else nil
 		end
 		pointArrow(r)
+		drawWay(r)
 		look(r, dt)
+		pointOff(r)
 	end)
 end
 

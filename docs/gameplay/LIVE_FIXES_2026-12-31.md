@@ -31,15 +31,15 @@
 
 - **How they were timed:** the same test walker before and now, less any time it lost. It never stops to look, so a player takes longer.
 - **Commerce Way Beds is reckoned,** not timed to the end: the walker got stuck at the birches both times. 111 s is its time from 29 December.
-- **Pay and XP haven't changed.** What to do about them is Julie's decision (below).
+- **Pay, XP and the work stay as they are.** Julie, 2026-12-31: "keep the pay for the flower jobs" (`docs/world/APPROVALS_2026-12-31.md`, item 17).
 - **The shortest time each of the seven may take went down too,** to 25 to 35 s (it was 40 to 60). Otherwise a quick player would finish and then have to wait.
 - **The rest didn't get shorter by these fixes.** Now, against the time on record: Willow Yard One 102 s (83), Willow Yard Two 78 s (73), Community Center Grounds 239 s (222), Junction office windows 106 s (89), Academy Inside 76 s (78). Today's walker takes a longer way than the one on record, on the mowing and the windows: the windows took it 114 s before the fixes. Sawyer's litter went from 35 to 31 s, and Maplewood's gardening takes 37 to 44 s (32 before, when pieces came back).
 
-**What can be done about the time**
+**The choices Julie had: A was chosen**
 
 | | Choice | What it means |
 |---|---|---|
-| **A** | **Leave pay and work as they are** (my recommendation) | Nothing Julie approved is cut. These seven pay the best for their time at Levels 13 to 15 |
+| **A, chosen** | **Leave pay and work as they are** | Nothing Julie approved is cut. These seven pay the best for their time at Levels 13 to 15 |
 | B | Give the beds more to plant and water | The time comes back without waiting. 15 to 33 more new flowers in each garden, for Julie to see first, and a new timing |
 | C | Pay by the new times | $125 or $155 each. A cut to live jobs |
 
