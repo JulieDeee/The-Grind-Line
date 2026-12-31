@@ -44,7 +44,11 @@ There is no product, no product id and no purchase prompt. `HelperService.bought
 `ProcessReceipt` (`WallpaperService`) calls it for the helper's receipts and answers `PurchaseGranted` only when it returns
 true. It grants whatever the player's level is by then.
 
-## Tried in Studio (2026-12-30, Level 15 switched on inside each Play only)
+## Tried in Studio (2026-12-30, Level 15 switched on for each Play)
+
+How the switch was put on: `LEVEL_15` was set to true **in Edit**, the Play started, and the line put back to false in Edit while the Play
+ran: about 25 seconds each time, read back at 6596 / 2143036722, nothing saved in between. (These notes first said "inside each Play
+only"; that wasn't exact.) `Boats.OPEN` stayed off.
 
 Every whole property was played with and without the helper by the same test player. **Pay, XP and tip were as approved every
 time.** The helper takes 11 to 38% off a stop's time.
