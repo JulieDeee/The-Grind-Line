@@ -109,3 +109,7 @@
 18. **The Business icons.** Asked: "Upload all 24 Business icons, with your blue one on the standard phone?", with "Match the plain ones" as the other choice. Julie: **"yes upload all and match the plain one"**.
     - **Upload now:** the Business picture of each of the 23 packs, cut as shown in `captures/business-icons-2026-12-31/the-business-icons.png`.
     - **Standard's:** Department 12 draws a plain white rising chart on blue in the Standard set's own style. Julie sees it before it's uploaded, as offered. The blue metal one (`metallic_business.png`) isn't needed then, so it isn't uploaded; the file stays.
+
+19. **The terracotta pizza oven: change the top.** Asked: "Use this terracotta oven at the Piazza Kitchen?" Julie: **"i like this but the whole top needs to be terracota i dont like the look with the white in it"**.
+    - **Confirmed:** the oven's look otherwise, and a top that is all terracotta with no white in it.
+    - **Executive Development's reading, told to Julie:** the top is the dome and the arch round the opening; the brick base, the pale stone shelf and the black flue stay. World makes it; Julie sees the pictures before it's placed.
