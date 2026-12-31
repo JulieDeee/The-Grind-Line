@@ -134,7 +134,7 @@ local VINYL = { color = rgb(204, 206, 206), finish = { material = Enum.Material.
 -- (2026-12-30) the two open rooms' floors: mid-light, so the broom's dark dust (70, 66, 62) and the gold
 -- marks both show (the dark carpet read almost black). The offices keep the carpet.
 local ROOM_FLOORS = {
-	wood = { name = "Oak", look = { color = rgb(176, 142, 102), finish = Build.Finish.Hardwood } },
+	wood = { name = "Oak", look = { color = rgb(212, 176, 132), finish = Build.Finish.Hardwood } }, -- (the planks darken it: in the game it reads as the approved picture's oak)
 	vinyl = { name = "Vinyl", look = { color = rgb(152, 159, 163), finish = { material = Enum.Material.SmoothPlastic } } },
 }
 AC.ROOM_FLOOR = "wood" -- or "vinyl"
@@ -1335,10 +1335,10 @@ end
 
 -- A ceiling light panel: a glow, and with `range` a light (no shadows; 2026-12-17, as the rooms read
 -- too dark with only the lobby's and the lounge's).
-local function panel(parent, x, z, y, range)
+local function panel(parent, x, z, y, range, bright)
 	local p = WB.rect(parent, "LightPanel", x - 1.0, z - 2.0, x + 1.0, z + 2.0, y - 0.06, y, NEON)
 	p.CanCollide = false
-	if range then lamp(p, nil, 0.6, range) end
+	if range then lamp(p, nil, bright or 0.6, range) end
 	return p
 end
 
@@ -1393,12 +1393,15 @@ function AC.academy()
 		local lp = WB.model(p, "LightPanels")
 		-- lit: four in the open room; upstairs the two offices; two
 		-- more in the reception; and over the stair (which lights the landing with the lounge's light; a
-		-- third there washed it out). 15 lights in the rooms on both floors, none casting a shadow.
+		-- third there washed it out). 15 lights in the rooms on both floors, none casting a shadow. The open
+		-- rooms' reach 24, so the floor and its dust read into the corners; upstairs is dimmer, as the
+		-- downstairs lights reach it too (2026-12-31, set by eye in Play).
+		local lit = lvl == 1 and 0.9 or 0.6
 		for _, x in { -688, -680, -672 } do
-			panel(lp, x, -868, y1, x == -680 and 18 or nil)
-			panel(lp, x, -855.2, y1, x ~= -680 and 18 or nil)
+			panel(lp, x, -868, y1, x == -680 and 24 or nil, lit)
+			panel(lp, x, -855.2, y1, x ~= -680 and 24 or nil, lit)
 		end
-		for _, x in { -689, -683 } do panel(lp, x, -841, y1, x == -683 and 18 or nil) end
+		for _, x in { -689, -683 } do panel(lp, x, -841, y1, x == -683 and 24 or nil, lit) end
 		panel(lp, -672.5, -846, y1, lvl == 2 and 11 or nil)
 		panel(lp, -672.5, -837, y1, lvl == 2 and 11 or nil)
 		for _, z in { -859, -848, -838 } do panel(lp, -657, z, y1, lvl == 1 and z ~= -848 and 18 or nil) end
@@ -1496,7 +1499,7 @@ function AC.academy()
 	servicePoint(gf, IN.x0 + 1, -849, -679, -834, "DrivingClass", Y0)
 	-- the forklift wall, on the restrooms' west wall: the safety screen between its two posters
 	local fc = WB.model(cr, "ForkliftWall")
-	screen(fc, -678.45, -846.4, -678.25, -838.5, Y0 + 4.2, Y0 + 8.8, "W", { { "FORKLIFT SAFETY", WHITE_T, 0.08, 0.28 }, { "The load centre and the stability triangle", WHITE_T, 0.36, 0.56 }, { "Forks low, tilt back, look where you travel", WHITE_T, 0.64, 0.84 } })
+	screen(fc, -678.45, -846.4, -678.25, -838.5, Y0 + 4.2, Y0 + 8.8, "W", { { "FORKLIFT SAFETY", WHITE_T, 0.08, 0.28 }, { "The load center and the stability triangle", WHITE_T, 0.36, 0.56 }, { "Forks low, tilt back, look where you travel", WHITE_T, 0.64, 0.84 } })
 	poster(fc, -678.25, -848.3, Y0 + 6.4, rgb(196, 30, 40), "FORKLIFT SAFETY", "Certified operators only", {
 		"Inspect the truck before each shift", "Seat belt on, every time", "Forks low, mast tilted back", "Horn at doors and blind corners", "No passengers, no riders" })
 	poster(fc, -678.25, -836.6, Y0 + 6.4, rgb(196, 120, 20), "LOAD CAPACITY", "Know the limit before you lift", {
