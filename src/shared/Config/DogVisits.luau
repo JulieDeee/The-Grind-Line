@@ -5,7 +5,8 @@
 -- in Util/DogVisitRules, the same for the server and the screen.
 --
 -- The places are from the homes' builders (tools/westbridge-build/Residential.luau; the porches as Config/Porches has
--- them), in studs. (To check in Studio before Level 16 opens.) Pure data, no Roblox APIs.
+-- them), in studs; read from the map in Studio on 2026-12-31, clear of the trees, the lamp and the walls. Pure data, no
+-- Roblox APIs.
 
 local Porches = require("./Porches")
 
@@ -16,7 +17,7 @@ export type Home = {
 	faces: { number }, -- which way it looks there { x, z }
 	food: { number }, -- its two bowls { x, y, z }
 	water: { number },
-	by: { number }?, -- the way out, off the porch { x, z }
+	by: { number }?, -- the way out, off the porch or round what's in the way { x, z }
 	grass: { number }, -- where it goes when it's let out { x, z }
 	ball: { number }, -- where the ball lands { x, z }
 	stand: { number }, -- where the guide leads, and the work begins { x, y, z }
@@ -50,11 +51,11 @@ local function crescent(npcId: string, number: number, side: number): Home
 		return Porches.place(porch, along, out)
 	end
 	local dx, dz = at(door, 2.2)
-	local fx, fz = at(door + 3, 1.1)
-	local wx, wz = at(door + 4.3, 1.1)
+	local fx, fz = at(door + 3, 1.5) -- (clear of the door's and the window's trim)
+	local wx, wz = at(door + 4.3, 1.5)
 	local bx, bz = at(door, porch.shape.foot + 1)
 	local gx, gz = at(7 * side, 15)
-	local tx, tz = at(13 * side, 18)
+	local tx, tz = at(10 * side, 20)
 	return {
 		npcId = npcId,
 		at = `{number} Willow Crescent`,
@@ -78,12 +79,13 @@ DogVisits.HOMES = {
 	{
 		npcId = "Ellis",
 		at = "7 Linden Court",
-		dog = { -431.2, 0.3, -975.9 },
-		faces = { 1, 0 },
-		food = { -427, 0.3, -976.4 },
-		water = { -425.6, 0.3, -976.4 },
-		grass = { -436, -969.5 },
-		ball = { -446, -970 },
+		dog = { -431.2, 0.32, -975.9 },
+		faces = { 0, 1 },
+		food = { -427, 0.32, -976.4 },
+		water = { -425.6, 0.32, -976.4 },
+		by = { -433.5, -972.5 },
+		grass = { -437, -968.6 },
+		ball = { -446.5, -967.5 }, -- (between the street lamp and the bench)
 		stand = { -431.4, 0.3, -973.6 },
 	},
 	-- Skip waits on the landing before block A's entrance, and plays on the courtyard's lawn.
