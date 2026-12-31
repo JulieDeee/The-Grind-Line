@@ -62,14 +62,15 @@ part of the contract's note. "You're open for business!" is left out over the li
 
 ## The Business icons (item 18)
 
-- **The 23 packs:** cut to 512×512 with `tools/iconpacks/Cut-SingleIcons.ps1`; all 23 cut clean. Julie's yes covers uploading them. Not uploaded yet.
+- **The 23 packs:** cut to 512×512 with `tools/iconpacks/Cut-SingleIcons.ps1`; all 23 cut clean. Uploaded on 2026-12-31 with Julie's yes,
+  all approved by Roblox. Their ids are in `Config/IconPacks` and `docs/gameplay/ICON_PACKS.md`. The packs' pages in Shopping show them only once the switch is on.
 - **Standard's:** a plain white rising chart on blue, added to `tools/iconpacks/standard-icons.js`, the same drawing the other eleven come from.
   **Not uploaded: Julie sees it first** (`captures/business-icons-2026-12-31/the-plain-one-for-standard.png`).
 - `metallic_business.png` isn't used and isn't uploaded.
 
 ## Left to do
 
-- The pictures' ids in the icon packs, after the uploads.
+- Standard's own icon: Julie's yes, the upload, its id.
 - Gameplay's server, then the pages against it.
 - The team's pages (Level 18) are drawn, not wired: hiring isn't part of the first step.
 - `Phone/PropertyView`, bigger phone held sideways: a long property's name comes close to its price (15 points left).

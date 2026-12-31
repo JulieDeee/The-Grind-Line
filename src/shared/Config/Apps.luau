@@ -78,8 +78,8 @@ local LIST: { AppDef } = {
 }
 
 -- Business (Level 17, off; Julie, 2026-12-31): the player's own company. It isn't there before its level, and it's
--- the twelfth: two full rows of four over the dock. Its pictures are made, one for each icon pack, and wait for
--- Julie's yes to upload them; until then it has this chart on navy.
+-- the twelfth: two full rows of four over the dock. Each icon pack has its picture (Config/IconPacks). Standard's
+-- waits for Julie's yes; until then it has this chart on navy.
 -- (The switch comes to Config/Levels with the server's part; without it, it's off.)
 if (Levels :: any).COMPANIES == true then
 	table.insert(LIST, {

@@ -14,15 +14,18 @@
 -- Level 1 once the Shopping redesign moves Shopping there. No level is set here.
 --
 -- Each pack has its 11 app icons, uploaded to Roblox on 2026-12-20 (the first 13 in slot 12a, the
--- 10 newer ones in slot 12q; all approved by moderation). An app a pack has no icon for (one added
+-- 10 newer ones in slot 12q; all approved by moderation), and the Business app's, uploaded on 2026-12-31
+-- (Julie: "yes upload all and match the plain one"). Standard's own Business icon isn't uploaded yet: Julie sees
+-- it first, and until then the app draws its emoji. An app a pack has no icon for (one added
 -- to the game later) shows its Standard icon: IconPacks.icon is the one lookup the phone uses. Pack
 -- ids never change once shipped (they're keys in saves).
--- No Roblox APIs (it requires only Util/Format), so it can be unit-tested with Lune.
+-- No Roblox APIs (it requires only Util/Format and Config/Levels), so it can be unit-tested with Lune.
 
 -- (in Roblox by instance; in Lune, which has no `script`, by path)
 local Format = if script
 	then require(script.Parent.Parent.Util.Format)
 	else (require :: any)("../Util/Format")
+local Levels = if script then require(script.Parent.Levels) else (require :: any)("./Levels")
 
 export type Kind = "Free" | "Cash" | "Robux"
 
@@ -64,6 +67,9 @@ IconPacks.APPS = {
 	"Garage",
 	"Skills",
 }
+if (Levels :: any).COMPANIES == true then
+	table.insert(IconPacks.APPS, "Business") -- (Level 17, off) not shown in the shop before the app is in the game
+end
 
 -- Each Robux pack's developer product, at the pack's price. They're made before publishing, in
 -- whichever experience is published (Julie, 2026-12-20), and Julie approves each first. A Robux
@@ -117,6 +123,7 @@ local LIST: { Pack } = {
 		Messages = 95503550405686,
 		Garage = 84657220973621,
 		Skills = 137342841081762,
+		Business = 97786717630909,
 	}),
 	pack("RetroRemix", "Retro Remix", "Free", 0, {
 		GrindLine = 112848397931086,
@@ -130,6 +137,7 @@ local LIST: { Pack } = {
 		Messages = 125180281198298,
 		Garage = 133956126197881,
 		Skills = 101783984422421,
+		Business = 115134440189317,
 	}),
 	pack("WildTerrain", "Wild Terrain", "Free", 0, {
 		GrindLine = 119160929273329,
@@ -143,6 +151,7 @@ local LIST: { Pack } = {
 		Messages = 107692026997649,
 		Garage = 83361189744316,
 		Skills = 95825540657941,
+		Business = 126533859953202,
 	}),
 	pack("ComicRush", "Comic Rush", "Free", 0, {
 		GrindLine = 81177506663094,
@@ -156,6 +165,7 @@ local LIST: { Pack } = {
 		Messages = 115502607998294,
 		Garage = 139075930555695,
 		Skills = 88205637612846,
+		Business = 80861290957838,
 	}),
 	pack("MatchaMood", "Matcha Mood", "Free", 0, {
 		GrindLine = 134160426152044,
@@ -169,6 +179,7 @@ local LIST: { Pack } = {
 		Messages = 80726719242070,
 		Garage = 74958525434577,
 		Skills = 131382860635153,
+		Business = 98099112799928,
 	}),
 	pack("CoastalEscape", "Coastal Escape", "Cash", 300, {
 		GrindLine = 92046730211573,
@@ -182,6 +193,7 @@ local LIST: { Pack } = {
 		Messages = 140058971197288,
 		Garage = 71603328851736,
 		Skills = 93607141787633,
+		Business = 110344529102891,
 	}),
 	pack("BotanicalBliss", "Botanical Bliss", "Cash", 300, {
 		GrindLine = 134111827716040,
@@ -195,6 +207,7 @@ local LIST: { Pack } = {
 		Messages = 99385004690282,
 		Garage = 104708569185561,
 		Skills = 85030377512937,
+		Business = 136387282074755,
 	}),
 	pack("SunsetBoulevard", "Sunset Boulevard", "Cash", 300, {
 		GrindLine = 88594355018084,
@@ -208,6 +221,7 @@ local LIST: { Pack } = {
 		Messages = 126801676367489,
 		Garage = 111588913676654,
 		Skills = 82099324494109,
+		Business = 137823735111500,
 	}),
 	pack("StreetEdition", "Street Edition", "Cash", 400, {
 		GrindLine = 100834454446404,
@@ -221,6 +235,7 @@ local LIST: { Pack } = {
 		Messages = 111341405771851,
 		Garage = 78346444058191,
 		Skills = 117012937976547,
+		Business = 86725141846695,
 	}),
 	pack("ArcticFrost", "Arctic Frost", "Cash", 400, {
 		GrindLine = 123962711362136,
@@ -234,6 +249,7 @@ local LIST: { Pack } = {
 		Messages = 81036233236390,
 		Garage = 116243714582608,
 		Skills = 106642501267137,
+		Business = 90646246828912,
 	}),
 	pack("PixelOverdrive", "Pixel Overdrive", "Cash", 500, {
 		GrindLine = 126012451964721,
@@ -247,6 +263,7 @@ local LIST: { Pack } = {
 		Messages = 139745857024978,
 		Garage = 100916519279328,
 		Skills = 91736936848267,
+		Business = 114196503280154,
 	}),
 	pack("HeavyDuty", "Heavy Duty", "Cash", 500, {
 		GrindLine = 110502055923878,
@@ -260,6 +277,7 @@ local LIST: { Pack } = {
 		Messages = 97129468272044,
 		Garage = 126758429475279,
 		Skills = 85036819342763,
+		Business = 116811096484709,
 	}),
 	pack("Blueprint", "Blueprint", "Cash", 500, {
 		GrindLine = 102432793749045,
@@ -273,6 +291,7 @@ local LIST: { Pack } = {
 		Messages = 131128707933133,
 		Garage = 110223566152168,
 		Skills = 101530527132641,
+		Business = 134116763814074,
 	}),
 	pack("TurboX", "Turbo X", "Cash", 750, {
 		GrindLine = 76439684721332,
@@ -286,6 +305,7 @@ local LIST: { Pack } = {
 		Messages = 84865587201009,
 		Garage = 88928565649471,
 		Skills = 130035640794015,
+		Business = 81143403243913,
 	}),
 	pack("NeonNights", "Neon Nights", "Robux", 10, {
 		GrindLine = 136950228258991,
@@ -299,6 +319,7 @@ local LIST: { Pack } = {
 		Messages = 90837377017147,
 		Garage = 91068557417735,
 		Skills = 93285973744783,
+		Business = 137616456388683,
 	}),
 	pack("CosmicDreams", "Cosmic Dreams", "Robux", 10, {
 		GrindLine = 85462660392298,
@@ -312,6 +333,7 @@ local LIST: { Pack } = {
 		Messages = 106335358406440,
 		Garage = 128483088606280,
 		Skills = 95165874276779,
+		Business = 76629100051999,
 	}),
 	pack("MidnightCarbon", "Midnight Carbon", "Robux", 10, {
 		GrindLine = 105730654865421,
@@ -325,6 +347,7 @@ local LIST: { Pack } = {
 		Messages = 91347818636098,
 		Garage = 134888238717721,
 		Skills = 100340917512082,
+		Business = 124986892380313,
 	}),
 	pack("HoloWave", "Holo Wave", "Robux", 10, {
 		GrindLine = 89677229114222,
@@ -338,6 +361,7 @@ local LIST: { Pack } = {
 		Messages = 76453023061719,
 		Garage = 133529726870237,
 		Skills = 76318886429379,
+		Business = 75984929079142,
 	}),
 	pack("MoonlightClub", "Moonlight Club", "Robux", 10, {
 		GrindLine = 109523004232724,
@@ -351,6 +375,7 @@ local LIST: { Pack } = {
 		Messages = 90213675210913,
 		Garage = 85329458987153,
 		Skills = 124189254032035,
+		Business = 89690338383948,
 	}),
 	pack("RoseGoldSociety", "Rose Gold Society", "Robux", 15, {
 		GrindLine = 117700983106988,
@@ -364,6 +389,7 @@ local LIST: { Pack } = {
 		Messages = 103999305940420,
 		Garage = 78207106837700,
 		Skills = 104380569179012,
+		Business = 124039125131837,
 	}),
 	pack("HeritageClub", "Heritage Club", "Robux", 15, {
 		GrindLine = 117733372905508,
@@ -377,6 +403,7 @@ local LIST: { Pack } = {
 		Messages = 93931183724022,
 		Garage = 139298035591086,
 		Skills = 117846295336046,
+		Business = 114386896691163,
 	}),
 	pack("RoyalPrestige", "Royal Prestige", "Robux", 20, {
 		GrindLine = 97550825930452,
@@ -390,6 +417,7 @@ local LIST: { Pack } = {
 		Messages = 75792268945171,
 		Garage = 92015730586502,
 		Skills = 115017705475468,
+		Business = 137704708600984,
 	}),
 	pack("EmeraldEmpire", "Emerald Empire", "Robux", 20, {
 		GrindLine = 125533140354147,
@@ -403,6 +431,7 @@ local LIST: { Pack } = {
 		Messages = 131607745539955,
 		Garage = 107749470989898,
 		Skills = 93820605653883,
+		Business = 87088744518077,
 	}),
 }
 

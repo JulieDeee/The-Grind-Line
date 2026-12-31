@@ -113,6 +113,27 @@ return function(T: { test: any, eq: any, measure: any })
 		for i, one in Apps.LIST do
 			eq(on.LIST[i].id, one.id, "the others are where they were")
 		end
+		-- and the icon packs show its picture in the shop from then on
+		local packs = luau.load(fs.readFile("src/shared/Config/IconPacks.luau"), {
+			debugName = "IconPacks",
+			environment = {
+				script = {
+					Parent = {
+						Levels = setmetatable({ COMPANIES = true }, { __index = Levels }),
+						Parent = { Util = { Format = require("../src/shared/Util/Format") } },
+					},
+				},
+				require = function(module)
+					return module
+				end,
+			},
+		})()
+		eq(#packs.APPS, 12, "twelve in a pack")
+		eq(packs.APPS[12], "Business")
+		for _, p in packs.LIST do
+			eq(p.icons.Business ~= nil, p.id ~= "Standard", `{p.id}'s Business picture`)
+		end
+		eq(packs.icon("Standard", "Business"), nil, "Standard: the app's emoji until its picture is up")
 		local source = fs.readFile("src/client/Controllers/PhoneController.luau")
 		eq(
 			source:find("if app.notBefore and not Apps.isUnlocked(app, lv) then", 1, true) ~= nil,

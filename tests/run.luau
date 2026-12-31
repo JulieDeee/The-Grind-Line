@@ -18129,7 +18129,7 @@ local function packLookup(id: string)
 	return IconPacks.get(id)
 end
 
-test("icon packs: Standard and Julie's 23 packs, their prices, and the 253 uploaded icons", function()
+test("icon packs: Standard and Julie's 23 packs, their prices, and the 276 uploaded icons", function()
 	eq(#IconPacks.LIST, 24, "Standard and 23 packs")
 	local standard = IconPacks.LIST[1]
 	eq(standard.id == IconPacks.DEFAULT and standard.kind == "Free" and standard.price == 0, true, "Standard first, free")
@@ -18167,10 +18167,11 @@ test("icon packs: Standard and Julie's 23 packs, their prices, and the 253 uploa
 		local count = 0
 		for app, image in p.icons do
 			count += 1
-			eq(table.find(IconPacks.APPS, app) ~= nil, true, `{p.id}: {app} is one of the 11`)
+			-- (Business, 2026-12-31: uploaded, and not one of the shop's until the app is in the game)
+			eq(table.find(IconPacks.APPS, app) ~= nil, app ~= "Business", `{p.id}: {app} is one of the 11`)
 			eq(image:match("^rbxassetid://%d+$") ~= nil, true, `{p.id}: {app}'s picture`)
 		end
-		eq(count, 11, `{p.id}: 11 icons`)
+		eq(count, 12, `{p.id}: 11 icons, and Business`)
 		eq(p.name:find("Champagne", 1, true), nil, `{p.id}: Julie's rename`)
 	end
 	for id in PRICES do
@@ -18209,6 +18210,7 @@ test("icon packs: Standard and Julie's 23 packs, their prices, and the 253 uploa
 		Messages = "Messages",
 		Garage = "Garage",
 		Skills = "Skills",
+		Business = "Business",
 	}
 	local all, checked = {}, 0
 	for id, rest in doc:gmatch("\n%- %*%*[^*]+%*%* %(`(%w+)`[^)]*%): ([^\n]+)") do
@@ -18222,7 +18224,9 @@ test("icon packs: Standard and Julie's 23 packs, their prices, and the 253 uploa
 			checked += 1
 		end
 	end
-	eq(checked, 253, "all 253 checked against the doc")
+	eq(checked, 276, "all 276 checked against the doc")
+	eq(#IconPacks.APPS, 11, "the shop shows the 11 apps in the game")
+	eq(standard.icons.Business, nil, "Standard's Business icon waits for Julie's yes")
 	-- the one lookup the phone uses: the pack's own, else Standard's, else nil (built-in)
 	eq(IconPacks.icon("NeonNights", "Garage"), IconPacks.get("NeonNights").icons.Garage, "the pack's own")
 	eq(IconPacks.icon("NeonNights", "Wallpapers"), standard.icons.Wallpapers, "an app the pack lacks: Standard's")
