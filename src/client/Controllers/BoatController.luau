@@ -72,7 +72,7 @@ local knob: Frame
 local keysHint: TextLabel
 local count: TextLabel
 local pointer: Frame
-local pointerArrow: TextLabel
+local pointerArrow: Frame
 local pointerWords: TextLabel
 
 -- A pose on the water, looking the way the bow points.
@@ -164,7 +164,7 @@ local function chevron(parent: Instance): Model
 	for _, s in { -1, 1 } do
 		local p = Instance.new("Part")
 		p.Name = "Arm"
-		p.Size = Vector3.new(0.5, 0.08, 2)
+		p.Size = Vector3.new(0.65, 0.08, 2.1)
 		p.CFrame = CFrame.Angles(0, math.rad(42) * s, 0) * CFrame.new(0, 0, 0.9)
 		p.Color = GOLD
 		p.Material = Enum.Material.Neon
@@ -206,7 +206,7 @@ local function drawWay(r: Row)
 				m:PivotTo(frame(p) + Vector3.new(0, 0.12, 0))
 				-- a brighter wave runs along them, the way to go; past the buoy they're fainter
 				local wave = 0.5 + 0.5 * math.cos((k / 20 - now * 0.9) * 2 * math.pi)
-				local clear = 0.45 - 0.4 * wave + (if k > way.gate then 0.25 else 0)
+				local clear = 0.22 - 0.2 * wave + (if k > way.gate then 0.35 else 0) -- (any fainter and gold looks green on the water)
 				for _, arm in m:GetChildren() do
 					(arm :: BasePart).Transparency = clear
 				end
@@ -395,15 +395,24 @@ local function setupGui()
 	pointer.Visible = false
 	pointer.Parent = gui
 	corner(pointer, UDim.new(0.5, 0))
-	pointerArrow = Instance.new("TextLabel")
+	-- (drawn, a shaft and two arms: a "▲" is small and off its middle on a phone, and the same on all three sides)
+	pointerArrow = Instance.new("Frame")
 	pointerArrow.Name = "Arrow"
 	pointerArrow.Size = UDim2.fromScale(1, 1)
 	pointerArrow.BackgroundTransparency = 1
-	pointerArrow.TextColor3 = GOLD
-	pointerArrow.Font = Enum.Font.GothamBold
-	pointerArrow.TextSize = 34
-	pointerArrow.Text = "▲"
 	pointerArrow.Parent = pointer
+	for _, bar in { { x = 0, y = 30, long = 32, turn = 0 }, { x = -5.5, y = 19.5, long = 20, turn = 45 }, { x = 5.5, y = 19.5, long = 20, turn = -45 } } do
+		local f = Instance.new("Frame")
+		f.Name = "Bar"
+		f.AnchorPoint = Vector2.new(0.5, 0.5)
+		f.Position = UDim2.new(0.5, bar.x, 0, bar.y)
+		f.Size = UDim2.fromOffset(7, bar.long)
+		f.Rotation = bar.turn
+		f.BackgroundColor3 = GOLD
+		f.BorderSizePixel = 0
+		f.Parent = pointerArrow
+		corner(f, UDim.new(0.5, 0))
+	end
 	pointerWords = Instance.new("TextLabel")
 	pointerWords.Name = "Words"
 	pointerWords.AnchorPoint = Vector2.new(0.5, 0)
