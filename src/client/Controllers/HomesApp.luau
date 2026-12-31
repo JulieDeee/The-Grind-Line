@@ -28,6 +28,7 @@ local Lifestyle = require(ReplicatedStorage.Shared.Config.Lifestyle)
 local Realty = require(ReplicatedStorage.Shared.Config.Realty)
 local Format = require(ReplicatedStorage.Shared.Util.Format)
 local HomeBuying = require(ReplicatedStorage.Shared.Util.HomeBuying)
+local HomeLayout = require(ReplicatedStorage.Shared.Util.HomeLayout)
 local HomeView = require(ReplicatedStorage.Shared.Util.HomeView)
 local InteriorRecord = require(ReplicatedStorage.Shared.Util.InteriorRecord)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -46,6 +47,7 @@ local HomesApp = {}
 local player = Players.LocalPlayer
 local TABS = { "Rooms", "Decorations", "My Homes" }
 local STUDIO = Lifestyle.FIRST_HOME
+local NEAR, AWAY = 40, 100 -- studs: at a home's door, and well away from it
 
 -- Gameplay's list of homes and Residential's rooms, each in the game from its own Studio turn on.
 local function config(name: string): any
@@ -69,8 +71,10 @@ type Walk = {
 
 -- What the home itself does for the pages; each is optional (see setWorld).
 export type World = {
-	visit: ((homeId: string) -> boolean)?, -- goes to look round a home for sale
-	leave: (() -> ())?, -- back from that
+	-- They may go and look round a home for sale: its doors open for them from now on. Also where the gold
+	-- trail leads (its front door; without it, the home itself). False: not now.
+	visit: ((homeId: string) -> (boolean, Vector3?))?,
+	leave: (() -> ())?, -- that's over, or they turned back on the way, or bought it (and may be standing in it)
 	desk: (() -> Vector3?)?, -- where Mr. Lockwood sits
 	at: ((homeId: string) -> Vector3?)?, -- where to walk to get to a home
 	inside: ((homeId: string) -> boolean)?, -- is the player standing in it?
@@ -98,6 +102,7 @@ local state = {
 	spent = {} :: { { label: string, price: number } }, -- on this design visit
 	sheet = nil :: any,
 	walk = nil :: Walk?,
+	going = nil :: { home: string, at: Vector3, there: boolean }?, -- on the way to look round a home for sale
 }
 
 local drawWalk: () -> ()
@@ -464,20 +469,116 @@ local function endWalk()
 	drawWalk()
 end
 
-local function startWalk(walk: Walk)
+-- How far the player is from a place; 0 when that can't be told.
+local function awayFrom(at: Vector3?): number
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	return if at and root then (root.Position - at).Magnitude else 0
+end
+
+-- `keepUp`: the phone stays as it is (they walked in; the bar shows once it's down).
+local function startWalk(walk: Walk, keepUp: boolean?)
 	local before = state.walk
 	state.walk = walk
-	if before and before.is ~= "View" and before.home ~= walk.home then
-		stopTrying(before.home) -- (off to visit another home, while something was being tried at theirs)
+	if before and before.is == "View" then
+		if world.leave then
+			world.leave() -- (from a home for sale to their own next door)
+		end
+	elseif before and before.home ~= walk.home then
+		stopTrying(before.home) -- (something was being tried at another home of theirs)
 	end
-	ctx.close()
+	if not keepUp then
+		ctx.close()
+	end
 	drawWalk()
 	task.spawn(function()
-		-- walking out of the home ends it: nothing was paid, and the walls are as they were
+		-- Walking out of the home ends it: nothing was paid, and the walls are as they were. A home for sale
+		-- may be left for its balcony or its stairs: only walking well away ends that.
 		while state.walk == walk do
 			task.wait(1)
-			if state.walk == walk and walk.is ~= "View" and not inside(walk.home) then
+			if state.walk ~= walk or inside(walk.home) then
+				continue
+			end
+			if walk.is ~= "View" or awayFrom(world.at and world.at(walk.home)) > AWAY then
 				endWalk()
+			end
+		end
+	end)
+end
+
+-- They won't look round that home after all, or they've bought it on the way.
+local function stopGoing()
+	local going = state.going
+	if not going then
+		return
+	end
+	state.going = nil
+	if NavigationController.directionsTo() == lookOf(going.home).name then
+		NavigationController.setDirections(nil)
+	end
+	if world.leave then
+		world.leave()
+	end
+end
+
+-- "Visit": the gold trail leads to a home for sale, and the bar waits until they're inside.
+local function goVisit(homeId: string)
+	local walk = state.walk
+	if walk and walk.is == "View" and walk.home == homeId then
+		ctx.close() -- (they're looking round it already)
+		return
+	end
+	endWalk()
+	stopGoing()
+	local visit = world.visit
+	if not visit then
+		return
+	end
+	local ok, door = visit(homeId)
+	local at = door or (world.at and world.at(homeId))
+	if not (ok and at) then
+		if ok and world.leave then
+			world.leave()
+		end
+		ctx.showToast("You can't visit just now")
+		render()
+		return
+	end
+	local view: Walk = { is = "View", home = homeId, room = 1, group = "Walls", place = 1 }
+	if inside(homeId) then
+		startWalk(view)
+		return
+	end
+	local name = lookOf(homeId).name
+	local going = { home = homeId, at = at :: Vector3, there = false }
+	state.going = going
+	NavigationController.setDirections(at, name, 8)
+	ctx.showToast(`Follow the gold trail to {name}`)
+	task.delay(0.6, ctx.close)
+	render()
+	task.spawn(function()
+		while state.going == going do
+			task.wait(0.5)
+			if state.going ~= going then
+				return
+			elseif inside(homeId) then
+				state.going = nil
+				if NavigationController.directionsTo() == name then
+					NavigationController.setDirections(nil)
+				end
+				startWalk(view, true)
+				render()
+				return
+			end
+			-- The trail stops at the door by itself. Stopped anywhere else, they turned back: they said so, or
+			-- a job took its place. So does walking away again from the door.
+			if NavigationController.directionsTo() ~= name then
+				local away = awayFrom(going.at)
+				going.there = going.there or away <= NEAR
+				if not going.there or away > AWAY then
+					stopGoing()
+					render()
+				end
 			end
 		end
 	end)
@@ -1000,13 +1101,15 @@ BUILD.home = function(page)
 	end
 	if world.visit and not sale.owned then
 		table.insert(foot, {
-			text = "Visit",
+			text = if state.going and state.going.home == sale.id then "Stop directions" else "Visit",
 			kind = "Main",
 			onTap = function()
-				if (world.visit :: any)(sale.id) then
-					startWalk({ is = "View", home = sale.id, room = 1, group = "Walls", place = 1 })
+				if state.going and state.going.home == sale.id then
+					stopGoing()
+					ctx.showToast("Directions off")
+					render()
 				else
-					ctx.showToast("You can't visit just now")
+					goVisit(sale.id)
 				end
 			end,
 		})
@@ -1129,6 +1232,7 @@ BUILD.buy = function(page)
 								end
 								deal("Buy", request, function(result)
 									endWalk()
+									stopGoing()
 									state.bought = {
 										home = sale.id,
 										from = if type(result.from) == "string" then result.from else nil,
@@ -2089,13 +2193,32 @@ function HomesApp.phoneMoved()
 	end
 end
 
+-- The home Ms. Costa's desk is about when nobody says which: the bought one they live in, else the newest.
+-- Nil: they haven't bought one.
+local function toDesign(): string?
+	local living, newest, at = current(), nil :: string?, -1
+	for id, own in owned() do
+		if id ~= STUDIO and homeOf(id) then
+			if id == living then
+				return id
+			elseif (own.boughtAt or 0) > at then
+				newest, at = id, own.boughtAt or 0
+			end
+		end
+	end
+	return newest
+end
+
 -- Opens the phone at one of the pages, for the talks at Lakewalk Realty's desks: "find", "home",
--- "designer" or "looks" (with the home), "mine", "rooms".
+-- "designer" or "looks" (`homeId`, or the home they'd mean; without one, Find a Home), "mine", "rooms".
 function HomesApp.open(page: string, homeId: string?)
 	if not HomesApp.on() then
 		return
 	end
 	state.stack, state.try, state.sheet = {}, nil, nil
+	if not homeId and (page == "designer" or page == "looks") then
+		homeId = toDesign()
+	end
 	if page == "mine" or page == "rooms" then
 		state.tab, state.home = if page == "mine" then 3 else 1, homeId
 	elseif homeId and (page == "designer" or page == "looks") then
@@ -2140,6 +2263,34 @@ local function homeWorld(): World
 	}
 end
 
+-- For Shopping: the home they live in, if it has no place for a piece, and a preview there. (The studio has
+-- a place for every piece on sale; a condo doesn't.)
+local function atHome(): ShopApps.AtHome
+	return {
+		without = function(item)
+			local id = current()
+			local home, listed = homeOf(id), Lifestyle.get(item.id)
+			if not (snapshot() and home and listed) or #HomeLayout.placesFor(home, listed) > 0 then
+				return nil
+			end
+			return home.name
+		end,
+		preview = function(itemId)
+			if not HomeController.preview(itemId) then
+				return
+			end
+			local id = current()
+			if inside(id) then
+				ctx.showToast("Previewing it in your home for a minute")
+				task.delay(0.6, ctx.close)
+			else
+				local where = if id == STUDIO then "your studio" else lookOf(id).name
+				ctx.showToast(`Previewing in {where} for a minute: head home to see it`)
+			end
+		end,
+	}
+end
+
 function HomesApp.init(context: { [string]: any })
 	ctx = context
 	if not HomesApp.on() then
@@ -2156,6 +2307,7 @@ function HomesApp.init(context: { [string]: any })
 	for name, fn in homeWorld() :: any do
 		(world :: any)[name] = (world :: any)[name] or fn
 	end
+	ShopApps.setHome(atHome())
 	gui = Instance.new("ScreenGui")
 	local g = gui :: ScreenGui
 	g.Name = "HomeBars"

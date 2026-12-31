@@ -1,11 +1,25 @@
 # Department 05, Business & Economy: status and framework plan
 
-**State: Proposed, for Julie's review.**
-- **Who wrote it:** Executive Development, 2026-12-19, because Department 05 has no session of its own.
-- **Nothing is built from this document.**
-- **What's confirmed:** business ownership is a requirement for the Level 30 launch (Julie,
-  2026-12-19).
-- **Not yet approved:** every design detail, cost, automation rule and unlock level below.
+**State: the long-term framework, Proposed. Corrected 2026-12-31 by Department 05, which now keeps it.**
+- **For how a business starts and grows from 17 to 20, read [LEVEL_17_BUSINESS_PLAN.md](LEVEL_17_BUSINESS_PLAN.md).** It has the prices, the sums and
+  Julie's eight decisions. Where this page differs, that one wins.
+- **This page keeps** Julie's directions (section 0), what already stands (1), and the framework that also has to carry Cedarbrook (2).
+- **First written** by Executive Development, 2026-12-19. **Nothing is built from it.**
+- **What's confirmed:** business ownership is a requirement for the Level 30 launch (Julie, 2026-12-19), and section 0.
+- **Not yet approved:** every design detail, cost, automation rule and unlock level.
+
+**What newer decisions replaced**
+
+| The outline of 2026-12-19 | Now | Why |
+|---|---|---|
+| A business starts at 15 | **17,** the working target | Julie, 2026-12-26 |
+| Registration costs $39,000 to $52,000 | **$5,000 in all** (proposed) | A player has about $21,000 to $31,000 at 17 after the first condo, and the helper costs $15,000 from 17 |
+| Income of $6,500 an hour at 15, $9,000 at 20 | **$4,000 to $5,100** from Level 15 on | Pay is $125 a measured minute at every level (Gameplay, 2026-12-27) |
+| First employee at 16 | **18** (proposed) | One new thing a level |
+| A second business at 18 | **Cedarbrook** (proposed) | The first one comes later |
+| Bids of 80 to 120% | **None** (proposed) | They would go round the approved pay |
+| A separate business account | **One Wallet, with the company's books** (proposed) | Simpler on a phone |
+| Premises in the Business District or Commerce Park | **The small business premises (site 22),** six shared units | Julie, 2026-12-30 |
 
 ## 0. Julie's direction: Level 15 plants the idea of a business (2026-12-26)
 
@@ -19,7 +33,8 @@ start planting the idea of a business".
 - Level 15 plants the idea, through bigger calls: one customer, such as a homeowners' association (HOA), asks for every yard,
   the whole apartment complex, or the townhomes' gardening and mowing together.
 
-**Proposed (Executive Development), nothing approved or built:**
+**What was proposed that day (Executive Development). Since then Julie approved whole properties and the lines about a company (2026-12-26 and 27), and they're live since
+version 170 (2026-12-31):**
 1. **Whole-property calls:** one call for a whole property, made of several short stops.
 2. **Each stop is a normal job:** 70 seconds to 5 minutes, by the approved pay and XP framework, and paid when it's done.
 3. **Progress is kept.** A player can stop after any yard and come back later.
@@ -59,23 +74,32 @@ calls  6. yes i like this idea".
 - **Fernway Property Care is the go-to for property work** (Julie, 2026-12-27: "langford and fernway can be the go to for mowing,
   landscaping, painting pretty much anything property mgmnt related"). So Mr. Langford is the natural first contract at Level 17.
 
+**The premises (Julie, 2026-12-30).** Asked whether several players can share a unit: "Yes, share units". Site 22 is one building of six units for players' businesses. Each
+player sees their own business inside and their own name on the sign, and only the owner and their guests go in. The drawing (picture 50) still waits for Julie. Site 25 isn't needed
+for Level 17.
+
+**Homes (Julie, 2026-12-27).** From Level 16, $20,000 to $80,000 in game cash. The first condo comes just before the business, so both ask for the same cash.
+
+**The helper (2026-12-29 to 31).** Built and switched off. The look and the 199 Robux product are still Julie's to decide.
+
+**This department (Julie, 2026-12-31).** It has its own session, with the Level 17 design as its first job.
+
 ## 1. Where Department 05 stands today
 
-**Who works on it:** Julie is starting a Department 05 session (2026-12-19), with design work first.
-Its starting brief is [DEPARTMENT_05_STARTING_BRIEF.md](DEPARTMENT_05_STARTING_BRIEF.md). Until it starts,
-Executive Development keeps this plan.
+**Who works on it:** Department 05's own session, since 2026-12-31, on paper only. Its starting brief is
+[DEPARTMENT_05_STARTING_BRIEF.md](DEPARTMENT_05_STARTING_BRIEF.md), from 2026-12-19; anything newer wins over it.
 
 **What already exists:**
 
 | What | Where | State |
 |---|---|---|
 | The economic guidelines | [MILESTONE_10_PLAN.md](../gameplay/MILESTONE_10_PLAN.md), section 4 of the approved revisions | **Approved** 2026-12-13 |
-| The framework's rules and starting numbers | `src/shared/Config/Economy.luau` (Milestone 10.5) | **Proposed** numbers; no game code reads it yet; the offline tests check its rules |
+| The framework's rules and starting numbers | `src/shared/Config/Economy.luau` (Milestone 10.5) | **Proposed** numbers, **out of date** (the table above); no game code reads it; the offline tests check its rules. Gameplay changes it after Julie's answers |
 | The Enterprise Center's business desks | Desk 4: registration and licensing; desk 5: recruitment; desk 6: commercial contracts ([ENTERPRISE_CENTER_PLAN.md](../world/ENTERPRISE_CENTER_PLAN.md)) | **Built** (version 87); the desks have no function yet |
-| The business bank and co-working | Westbridge site 25 | **Approved** location; not built |
+| The business bank and co-working | Westbridge site 25 | **Approved** location; not built. Not needed for Level 17 |
 | Registration and licensing as Career Center services | `src/shared/Config/CareerCenters.luau` | Listed; no function yet |
 | Commercial vehicles | `src/shared/Config/Vehicles.luau` (the "Commercial" class) and T&L's vehicle library | Who owns a vehicle, the player or their business, is left to this plan |
-| The Westbridge level outline | [MASTER_DEVELOPMENT_ROADMAP.md](../world/MASTER_DEVELOPMENT_ROADMAP.md): 15 start a business, 16 first employee, 17 multi-stop contracts, 18 more vehicle capacity, 19 recurring contracts, 20 the business milestone | **Proposed** |
+| The Westbridge level outline | [MASTER_DEVELOPMENT_ROADMAP.md](../world/MASTER_DEVELOPMENT_ROADMAP.md): 15 start a business, 16 first employee, 17 multi-stop contracts, 18 more vehicle capacity, 19 recurring contracts, 20 the business milestone | **Replaced** by the Level 17 plan's steps, 17 to 20 (proposed) |
 | The long-term career steps | [MAPLEWOOD_ROADMAP.md](../world/MAPLEWOOD_ROADMAP.md): C5 advanced contracts, C6 business ownership, C7 employees | Direction only |
 
 **The approved guidelines (2026-12-13), which this plan keeps:**
@@ -92,21 +116,19 @@ Executive Development keeps this plan.
 - any phone screen for them;
 - employees, contracts, managers or business premises.
 
-**What today's directive changes for this plan:**
+**What the directive of 2026-12-19 changed for this plan:**
 - **Regular XP and cash are set independently.** `Config/Economy.luau` sets only cash, which fits,
   but no business payment may be used to work out XP.
 - **No travel allowance and no new-customer bonus** in business work either.
 - **Contract jobs have fixed payments,** with travel counted in the pay. The quality tips stay.
 - **The rolling six-level window applies:** contracts and employee work come only from the owner's
   level and the five below it (proposed below).
-- **The unlock levels in the outline are Proposed,** to be reviewed after Levels 11 and 12 are
-  played.
 - **Brookhaven is now Cedarbrook,** and its levels, 21–30, cover business expansion.
 
 ## 2. The reusable framework (Proposed)
 
 There's **one business system, and each profession is a configuration entry.** Adding a profession
-(cleaning, grounds care, vehicle care, logistics, catering, events and later ones) means adding its
+(grounds care, cleaning and property care first, then vehicle care, deliveries, pet care and later ones) means adding its
 entry, not building another ownership system.
 
 **A profession's entry says:**
@@ -119,7 +141,7 @@ entry, not building another ownership system.
 **A business, in the player's save:**
 - its name (filtered by Roblox's text filter) and its profession;
 - its licences;
-- its own bank account;
+- its own books (what came in, wages, what it kept);
 - its premises;
 - its staff;
 - its assigned equipment and vehicles;
@@ -130,33 +152,30 @@ The eight parts Julie listed:
 
 1. **Registration and licensing** (Enterprise Center, desk 4).
    - Registering creates the business: the player names it and picks its profession.
-   - Each profession's licence is a separate fee, and needs that profession's existing
-     qualifications.
+   - The licence comes with registration (proposed). It asks for finished work of that kind, and later kinds may ask
+     for a qualification, for example Class B for freight.
 2. **Startup costs and finances.**
-   - **Startup cost:** registration, plus the licence, plus the minimum equipment the profession
-     needs.
-   - **The business account:** separate from the player's Wallet. Moving money between them is
-     free both ways, with no interest or fees, and private (already in `Config/Economy.luau`).
-   - **The ledger:** a simple record of income, wages and purchases, shown as a business tab in the
-     Wallet app.
-   - **Running costs** (rent, fuel, maintenance, insurance) stay at $0 until Julie turns them on
-     (decision 5).
+   - **Startup cost:** registration, and then a unit. The player's own tools do the work, so there's no equipment to buy.
+   - **One Wallet** (proposed): the company's pay goes into the player's Wallet.
+   - **The books:** a simple record of income, wages and what the company kept, in the Business app.
+   - **Running costs** (rent, fuel, maintenance, insurance) stay at $0 until Julie turns them on.
 3. **Customer contracts.**
    - A contract is a set number of jobs for one customer, for a total, paid as each job is
      finished.
    - There's no deposit, and leaving a contract simply ends it.
-   - Bids must be 80–120% of the standard pay, so nobody can undercut or overcharge.
+   - No bids (proposed): each job pays its approved pay.
 4. **Recurring commercial contracts.**
-   - Scheduled visits, for example weekly window cleaning at Harvest Foods.
+   - A customer who signs again and again, for example for Harvest Foods' windows. No fixed days and no deadlines (proposed).
    - A missed visit is simply unpaid, and never blocks the customer (Westbridge's rule for missed
      calls).
 5. **Employees and wages** (Enterprise Center, desk 5).
-   - An employee is hired once and takes the business's jobs.
+   - An employee is hired once and takes one extra stop on each contract visit, only while the owner works (proposed).
    - They're paid a share of each job **they finish** (proposed 60%) and nothing while idle, so
      hiring can never lose money.
    - The owner's income from staff can't grow past the work available, so it can't compound.
 6. **Equipment and vehicle assignments.**
-   - Equipment and vehicles are owned either by the player or by the business.
+   - Equipment and vehicles are owned either by the player or by the business. At 17 the tools are the player's.
+     No motor vehicle is sold to players yet.
    - A business's equipment and vehicles can be assigned to an employee.
    - Business vehicles come from T&L's library, with the business's livery, and are kept in its
      fleet storage.
@@ -166,67 +185,55 @@ The eight parts Julie listed:
      business runs without the owner arranging every job.
    - Proposed for Cedarbrook's levels.
 8. **Multiple locations and expansion.**
-   - A business can take premises in the Business District or Commerce Park, then a second
-     location in another district.
+   - A business starts in a shared unit of the small business premises, then takes a second location in
+     another district.
    - A player can also own a second business in another profession.
-   - Each business keeps its own account.
+   - Each business keeps its own books.
 
 **How it reuses what's built:**
-- The jobs employees and contracts use are Level 11 and 12's job types.
-- The pay rules are `Config/Economy.luau`'s.
+- Contracts are made from the whole-property system, live since Level 15, with jobs already approved.
+- The pay is the approved framework's: $125 a measured minute.
 - The desks are the Enterprise Center's.
 - The vehicles and fleet are T&L's.
-- The phone screens are the Wallet and Grind Line apps.
+- The phone gets the Business app (Julie, 2026-12-22), beside the Wallet and Grind Line apps.
 
-## 3. Economy (Proposed starting numbers)
+## 3. Economy
 
-The prices are **hours of play at the level each opens**, from `Config/Economy.luau`. They'll be
-re-measured from real Level 11 and 12 play before anything is approved.
+**The table of hours and prices that stood here is withdrawn.** It priced registration at $39,000 to $52,000, from income the game never reached. The new prices and
+their sums are in [LEVEL_17_BUSINESS_PLAN.md](LEVEL_17_BUSINESS_PLAN.md), sections 5, 6 and 9.
 
-| Entry | Opens (Proposed) | Hours of play | Price range |
-|---|---:|---:|---:|
-| Business registration, with a free business account | 15 | 6–8 h | $39,000–52,000 |
-| Recruiting an employee | 16 | 2–3 h | $14,000–21,000 |
-| Commercial contracts and bids | 17 | free | paid per job |
-| A second business | 18 | 6–8 h | $48,000–64,000 |
-| Recurring service agreements | 19 | free | paid per visit done |
-| Business expansion | 20 | 10–15 h | $90,000–135,000 |
+**The rules that stay (Proposed, unless marked):**
+- **Employees** get 60% of each job they finish, and the owner keeps 40%. Nothing is paid while idle.
+- **Contracts:** no deposits, and a missed or unfinished visit is simply unpaid.
+- **Running costs and offline income** stay off until Julie decides. (**Approved** guideline, 2026-12-13.)
+- **No XP is worked out from pay.** (**Approved,** 2026-12-19.)
 
-The rules that go with them:
-- **Employees** get 60% of each job they finish, and the owner keeps 40%.
-- **Contracts:** no deposits, bids within 80–120%, and a missed visit is unpaid.
-- **Running costs and offline income** are off ($0) until Julie decides (decisions 1 and 5).
-- **Contract and employee jobs have fixed payments,** set per job like Level 11's.
+## 4. The seven decisions of 2026-12-19, and where they went
 
-## 4. Decisions for Julie when she reviews this plan
-
-None of these blocks Level 11 or 12.
-
-| # | Decision | Options | Recommendation |
-|---|---|---|---|
-| 1 | When employees work | **A:** only while the owner is in the game. **B:** offline too (offline income) | **A** (the approved guideline defers offline income) |
-| 2 | Whether the owner gets XP from employees' jobs | **A:** none; the owner earns business reputation instead. **B:** a small share, set on its own | **A**: levels can't be bought by hiring |
-| 3 | How employees appear | **A:** they work out of sight, and a summary shows their finished jobs. **B:** they're visible characters at the jobs | **A** first; B where phones can afford it |
-| 4 | Players hiring other players | Later, after the multiplayer tests, or never | Later |
-| 5 | Running costs (rent, fuel, maintenance, insurance) | Stay off until the housing and vehicle economies are set, or design them now | Stay off |
-| 6 | The unlock levels | Keep 15–20 as outlined, or review them after Levels 11 and 12 are played | Review after |
-| 7 | Who takes Department 05 | A Business & Economy session for design work only (no Studio), now; or Executive Development keeps it until Level 12 is playable | **Decided 2026-12-19:** Julie is starting a Department 05 session |
+| # | Decision | Where it stands |
+|---|---|---|
+| 1 | When employees work | Level 17 plan, decision 4: only while the player works |
+| 2 | Owner's XP from employees | The same decision: none |
+| 3 | How employees appear | The same plan, section 9: in the unit and at the start of a visit. Julie sees the looks first |
+| 4 | Players hiring other players | Later, after tests with several real players |
+| 5 | Running costs | Stay off |
+| 6 | The unlock levels | Level 17 plan, decision 5 |
+| 7 | Who takes Department 05 | **Done:** its own session, 2026-12-31 |
 
 ## 5. Build order (Proposed; completion-based)
 
-1. **The business record in the save.** This needs a later save format. Julie's player-data
-   safeguards apply before it's published, as they do for version 6.
-2. **Registration and licensing** at desk 4, and the business account in the Wallet app.
-3. **One-off contracts,** using Level 11 and 12's job types.
-4. **Employees.**
-5. **Recurring contracts.**
-6. **Equipment and vehicle assignments,** with T&L's fleet storage.
-7. **Managers.**
-8. **Several locations and expansion.**
+**Levels 17 to 20:** the Level 17 plan, section 14.
+
+**After that, for Cedarbrook:**
+1. **A second business,** in another kind of work.
+2. **Managers.**
+3. **More employees, and vehicles assigned to them,** with T&L's fleet storage.
+4. **Several locations and expansion.**
 
 **Which departments it needs:**
 - **Gameplay:** the job system and the rolling eligibility.
-- **UI/UX & Phone:** the Wallet's business tab and the business screens.
+- **UI/UX & Phone:** the Business app and the cards at the desks.
 - **T&L:** the fleet, liveries and qualifications.
-- **World:** the Business District's premises and site 25.
+- **World:** the small business premises (site 22).
+- **Interior Design:** the inside of a unit.
 - **QA:** the save and duplicate-reward checks.
