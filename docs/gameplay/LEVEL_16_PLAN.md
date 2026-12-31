@@ -1,0 +1,125 @@
+# Level 16: the plan
+
+*(Gameplay Development, 2026-12-31. The seven jobs are approved: Julie, 2026-12-28, `JOB_LIST_BY_LEVEL.md`, all nine questions. They're built on disk behind their own switch,
+`Levels.LEVEL_16`, off, like Level 15's. Nothing here goes into Studio before Executive Development names a turn, and nothing opens without Julie's word.)*
+
+**In short**
+- **Five of the seven are written already.** Two are left to build: the field beside the Community Center, and Dog Visits.
+- **Nothing is missing on the map for Level 16.** No department has to build anything first.
+- **One thing had to move, on paper only:** the wedding stood round a tree (section 2).
+- **Julie's list is in section 4.** None of it stops the building.
+
+## 1. The seven jobs
+
+| Job | Who calls | Where | Pay | XP | On disk |
+|---|---|---|---|---|---|
+| **Classroom and Forecourt** | Mr. Collins | the Community Center's classroom, and the bricks before its front doors | $315 | 180 | written 2026-12-28 |
+| **Wedding Setup** | Ms. Parker | the field beside the Community Center, its middle | $315 | 225 | written 2026-12-28, moved now |
+| **Party Linens** | Ms. Vasquez | from Brightwater Linen's counter to the event lawn on the Commons | $220 | 165 | written 2026-12-28 |
+| **Trail Grounds** | Ms. Tran | Maple Creek Trail, west of the bridge | $405 | 280 | written 2026-12-28 |
+| **The Green** | Mrs. Foster | the green at the end of Main Street | $530 | 290 | written 2026-12-28 |
+| **The field beside the Community Center** | Mr. Collins | x 94 to 230, z −226 to −66, in three stops | by the time: about $440 a stop | about 245 a stop | to build |
+| **Dog Visits** | Mr. Ellis, Ms. Young, Mr. Langford | five homes on Willow Crescent and Linden Court | $315 | 225 | to build |
+
+**What each needs from another department**
+
+| Job | World | Interior Design | T&L | Department 12 | Residential |
+|---|---|---|---|---|---|
+| The five written ones | nothing | nothing | nothing | nothing | nothing |
+| The field | nothing: its four trees stay | nothing | nothing | a look at the whole-property page with a fifth property on it | nothing |
+| Dog Visits | nothing | nothing | nothing | a look at the bar with "Dogs 2 of 5" and the four buttons on a phone | a yes to the five porches and front lawns (section 3) |
+
+## 2. The field beside the Community Center
+
+- **A whole property of its own** (Julie: "level 16 works"): one call from Mr. Collins, three stops in any order, with "Carry on later" between them. It takes turns with Level 15's four.
+- **The stops are strips across the field:** north (z −226 to −172.7), middle (−172.7 to −119.3), south (−119.3 to −66). About 1,800 marks each.
+- **The pay follows the time.** At the speed the yards were timed at (8 to 9 marks a second) a stop takes about 210 seconds: **$440 and 245 XP**, the same as Oak Lane. The XP is held back, as all of
+  Maplewood's. In all about $1,320 and 735 XP. Timed in Studio first; until then these are placeholders.
+- **Four trees stand on it,** at (140, −120), (140, −180), (170, −160) and (185, −90). They stay, and the mower goes round their trunks.
+- **The wedding moves.** It was drawn at x 113 to 147, z −154 to −115, and the tree at (140, −120) stood among its tables: a chair 1.4 from the trunk. It now stands in the clearing between three of the trees,
+  x 122 to 158, z −167 to −131, at least 12 from every trunk. The same pieces in the same order. It's all inside the middle stop, so while a wedding is set up only that stop waits.
+- **To see in Studio:** the field's real edges (the shops' backs on the south side), the trunks, and whether anything else stands on it.
+
+## 3. Dog Visits
+
+**One job, five visits, in any order.** At each home, on the player's own screen only:
+1. **The dog waits on the porch,** tail wagging. One tap lets it out onto the grass, where it sniffs about for some six seconds. Nothing messy is ever shown.
+2. **Fill the food bowl, then the water bowl.** One tap each, while the dog is out.
+3. **It comes back, and wants to play.** One tap throws a ball across the front lawn, and the dog fetches it.
+
+The dog then settles by its bowl, the marker goes, and the bar says "Dogs 2 of 5". No door opens.
+
+| Home | Dog | Owner |
+|---|---|---|
+| 1 Willow Crescent | Pearl, cream retriever | Mrs. Chen |
+| 2 Willow Crescent | Rusty, red retriever | Ms. Vasquez |
+| 3 Willow Crescent | Maggie, golden retriever | Mrs. Bennett |
+| 7 Linden Court | Duke, black Labrador | Mr. Ellis |
+| Linden Court Apartments, block A | Skip, border collie | Ms. Young |
+
+- **The townhomes' front gardens are railed off,** so Duke waits outside the gate and plays on the long lawn across the walk. Skip waits beside block A's entrance and plays on the courtyard's lawn.
+- **The two bowls** are the pair made on 2026-12-27, hidden in the place since. **The ball** is a plain round part, nothing to upload.
+- **Two players at once** is fine: each sees their own dogs. A dog out on a walk with somebody else is no problem either.
+- **To see on a phone:** the three dogs in view together on Willow Crescent.
+
+## 4. What Julie decides
+
+| # | Question | My recommendation |
+|---|---|---|
+| 1 | **The callers' lines for Level 16,** nine in all (`CALLERS_LINES_LEVELS_15_TO_19.md`, "Level 16"). Four of them are new | **Yes, as written** |
+| 2 | **The XP from Level 15 to 16** | **8,000** (below) |
+| 3 | **The two dog bowls,** which Julie wants to see in pictures first, with a dog on a porch and the ball in the same pictures | pictures at the first Studio turn |
+| 4 | **Any job whose measured time doesn't fit its approved pay,** with the old and new figures. The field's pay is one of these from the start | after the timings |
+
+**The four new lines** (the other five are on that page since 2026-12-28):
+
+| Caller | Job | What they say |
+|---|---|---|
+| Mr. Collins | The field, in three stops | "The field beside the center has grown up to my knees! It's a big one, so mow it in three parts, whenever suits you." |
+| Mr. Ellis | Dog Visits | "Five of us are at work till late, and our dogs are at home. Let each one out, fill the two bowls, and throw the ball." |
+| Ms. Young | Dog Visits | "Skip's at home all day, and so are four friends of his! Let each one out, fill the bowls, and throw the ball a bit." |
+| Mr. Langford | Dog Visits | "Five of our residents are at work all day, and their dogs are at home. Let them out, fill their bowls, and play a little." |
+
+**No new customer and no new look.** All seven jobs use people the player knows. The dogs and their owners were approved on 2026-12-27 ("9 that works").
+
+**The XP, worked out like the earlier levels.** The game's own calls at Level 15, 120 runs of 50 calls each, with the whole properties ringing one call in ten:
+
+| XP from 15 to 16 | Jobs | Time | Money earned on the way |
+|---|---|---|---|
+| 7,000 | 34 | 2 h 08 | about $10,000 |
+| 7,500 | 37 | 2 h 17 | about $10,700 |
+| **8,000** | **39** | **2 h 26** | **about $11,400** |
+| 8,500 | 41 | 2 h 35 | about $12,100 |
+
+- **The levels before it:** 4,000 (12 to 13), 5,000 (13 to 14), 6,500 (14 to 15, 33 jobs and 2 h 06). So 8,000 is the same step up of 1,500, and about 20 minutes longer than the last level, as each one has been.
+- A slower player takes about 2 h 43.
+- **Until Julie answers,** the 8,000 stands in the code behind the switch, marked as a proposal.
+
+**Carried on without asking, as Level 15 has it:** about 9 of 10 calls from Westbridge.
+
+## 5. Home buying opens at Level 16 too
+
+- **Its own switch,** `Levels.HOMES_FOR_SALE`, off. Residential makes that plan. Either can open first or alone, but **homes never before Level 16 is on:** the first condo needs Level 16, and a test fails if the
+  switch is on while the top level is under 16.
+- **A player earns about $11,400 on the way from 15 to 16,** and the first condo costs $20,000. So most will buy it during Level 16, not on its first day, unless they've saved up.
+
+## 6. The jobs at 17 and 18 that wait for a building
+
+| Waits for | Jobs | Level | Where it stands |
+|---|---|---|---|
+| **Restaurant Row** (site 17) | Restaurant Row Round, Meals Out | 18 | approved as drawn 2026-12-31, to be built first |
+| **The bank and the pet daycare** (site 18) | the daycare's two dog jobs, ideas so far | 17 or 18 | approved as drawn 2026-12-31, after Restaurant Row. The jobs aren't approved |
+| **The hotel and the office towers** | Hotel and Office Round | 18 | not started; outside only, a door or a lobby |
+| **A painted crossing over Commerce Way** (not a building) | Office Dog Walk | 17 | World adds it. There's a way round without it |
+
+- **Those three deliveries aren't in the count of jobs,** and no pay is approved for them ("about 105 s, $220 and 165 XP each").
+- **Everything else at 17 and 18 has its place already.** The park, the corner shop and Bridge Square are built.
+- **New customers those levels need:** Ms. Pham (the corner shop, 17).
+
+## 7. The order
+
+1. **Level 16 on disk, switched off,** with tests that prove nothing changes while it's off.
+2. **First Studio turn, still switched off:** the field's edges and trees, the wedding's place, the dogs' five spots, the bowls' pictures.
+3. **The timings,** each job at least twice with the free tools.
+4. **Julie's answers in, then QA with the switch on,** then a save of its own to open it.
+5. **Then the plans for 17, 18 and 19,** in that order.
