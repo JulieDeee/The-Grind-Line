@@ -27,3 +27,9 @@ Julie, in one message: **"callers lines and dog bowls approved. go ahead and fin
    - The same 25% for the second employee, on every visit, whether it has two stops or three.
    - Unchanged: one extra stop a visit, only while the player works, no XP, $2,500 to hire, two at the most, jobs of $220 to $315.
    - The helper: still no share of the pay. The price to hire (199 Robux at 15 and 16, $15,000 from 17) is all they cost.
+
+7. **The helper is for Robux only; the $15,000 is out.** Julie: **"i was getting helper and employee wrong. i dont want them to pay $15k for a helper at all. only robux"**. This replaces the $15,000 cash from Level 17 (2026-12-26, and APPROVALS_2026-12-29).
+   - How Executive Development carries it out: 199 Robux from Level 15 on, at every level, with no cash way and no end to the offer at 17. Hired once and for good, as before. The hire card's price line stays "Hire one now for (Robux icon) 199."
+   - Unchanged: a third of the work, whole-property jobs only, the same pay and XP. Players without a helper earn the same for each job.
+   - Still Julie's, each with its own yes: making the Robux product in Creator Hub, the helper's look, and opening it. It's tried on a real phone first.
+   - Employees are unaffected: $2,500 of game cash each, at 18 and 20, never Robux.
