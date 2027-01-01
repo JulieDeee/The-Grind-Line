@@ -324,6 +324,10 @@ counts a contract's job as an ordinary one; only the wait and the books stand st
 **Not there yet**
 
 - **The units.** Until they're built `places.unit` is missing. World adds a service point at each door: `PlaceId = "BusinessUnits"`, `Service = "Unit1"` to `"Unit6"`.
+  - **Names agreed with World (2026-12-31), for its builder plan.** One point at each front door, none at the staff door. Door leaves: Models tagged `UnitDoor` (`Unit`, `Door` = "Front" or "Staff", `OpenAngle`;
+    a `Hinge` and a `Slab` in each), swinging in. The sign: a part `UnitSign`, tagged so too, with SurfaceGui `Sign` and TextLabel `Name`. The unit's Model is tagged `BusinessUnit`, its floor `UnitFloor`.
+  - **Not `HomeDoor`:** `InteriorDraw` looks for that tag. **Not `Door`:** `DoorService` opens those for everybody.
+  - **Still to write:** the owner's door, the sign's name and the unit's own inside. "Look at this unit" must then go for that unit's owner, on their own screen: it stands beside the door's own "Open", and Roblox shows one of the two.
 - **Hiring (Level 18).** Only the 40% and 60%, the $315 limit a stop and the place in the save. The steps wait for a design.
 - **Car Care (Level 18)** has no contracts and no ready names. It shows as "Opens at Level 18" before that, and isn't offered from 18 on until it has them.
 - **Contracts waiting for jobs:** the new park, the trail and the square, and Town Hall and Bridge Square have jobs that aren't built; the Community Center's two wait for Level 17's and 18's jobs. Each one is offered by
