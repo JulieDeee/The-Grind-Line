@@ -17829,12 +17829,13 @@ test("economic framework 10.5: hours-of-play prices, no compounding, deferred co
 		eq(wage + owner, pay, "the split adds up")
 		eq(owner >= 0 and wage >= 0, true, "never negative")
 	end
-	-- (Julie, 2026-12-31) 40% to the employee and 60% to the company, on a stop of $315 at the most
-	local wage, owner = Economy.splitPay(220)
-	eq(wage == 88 and owner, 132, "of $220")
+	-- (Julie, 2027-01-01) 25% to the employee and 75% to the company, on a stop of $315 at the most
+	local wage, owner = Economy.splitPay(280)
+	eq(wage == 70 and owner, 210, "of $280")
 	for pay = 5, Economy.EMPLOYEE_MAX_STOP, 5 do
 		local theirs, company = Economy.splitPay(pay)
-		eq(theirs / pay == 0.4 and company / pay == 0.6, true, `of ${pay}`)
+		eq(math.abs(theirs - pay * 0.25) <= 0.5 and theirs % 1 == 0, true, `of ${pay}, to the nearest dollar`)
+		eq(theirs + company, pay, `of ${pay}: all of it`)
 		eq(Economy.employeeMay(pay), true, `${pay}: an employee may`)
 	end
 	for _, pay in { 0, 320, 375, 530 } do

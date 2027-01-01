@@ -188,11 +188,12 @@ function Economy.assignmentPay(level: number, minutes: number, cargo: string?): 
 end
 
 -- Employees: paid a share of each assignment THEY finish, nothing while idle, so a business can
--- never lose money by hiring and wages are always tied to revenue. (Julie, 2026-12-31) An employee keeps 40% of
--- what their stop pays, the company 60%: of $220, $88 and $132.
-Economy.EMPLOYEE_SHARE = 0.4
--- An employee's stop is an ordinary-size job: never one that pays more than this. Without the limit, two
--- employees on the dearest jobs would bring their owner over $2,700 an hour, instead of $1,610.
+-- never lose money by hiring and wages are always tied to revenue. (Julie, 2027-01-01) An employee gets 25% of what
+-- the one stop they finish pays, never of the whole visit, and the company keeps 75%: of $280, $70 and $210. The same
+-- for a second employee.
+Economy.EMPLOYEE_SHARE = 0.25
+-- An employee's stop is an ordinary-size job: never one that pays more than this, so that two employees on the dearest
+-- jobs can't bring their owner too much (docs/business/CONTRACT_SUMS.md has the sums).
 Economy.EMPLOYEE_MAX_STOP = 315
 function Economy.employeeMay(pay: number): boolean
 	return pay > 0 and pay <= Economy.EMPLOYEE_MAX_STOP
