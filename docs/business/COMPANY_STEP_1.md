@@ -62,7 +62,7 @@ Companies = {
 | **Everything's saved by name, never by number** (stops, contracts, customers, units) | A changed list can't mark the wrong one done |
 | **The full price is saved with each purchase** | Anything decided later about giving money back can use it |
 | **The books only record. They never pay** | The job pays, as it does today. If the books were ever wrong, no money would be |
-| **The books count each job's pay, without tips** | A contract's total does too, and wages are 40% of the pay (Julie, 2026-12-31; the company keeps 60%). The Wallet lists tips on a line of their own already |
+| **The books count each job's pay, without tips** | A contract's total does too, and wages are 25% of the pay (Julie, 2027-01-01; the company keeps 75%). The Wallet lists tips on a line of their own already |
 | **"Kept" is worked out, not saved** | Two numbers can't disagree |
 | **Nothing goes on the player's attributes** | They're full, and other players could read them |
 
@@ -336,7 +336,7 @@ counts a contract's job as an ordinary one; only the wait and the books stand st
     a `Hinge` and a `Slab` in each), swinging in. The sign: a part `UnitSign`, tagged so too, with SurfaceGui `Sign` and TextLabel `Name`. The unit's Model is tagged `BusinessUnit`, its floor `UnitFloor`.
   - **Not `HomeDoor`:** `InteriorDraw` looks for that tag. **Not `Door`:** `DoorService` opens those for everybody.
   - **Still to write:** the owner's door, the sign's name and the unit's own inside. "Look at this unit" must then go for that unit's owner, on their own screen: it stands beside the door's own "Open", and Roblox shows one of the two.
-- **Hiring (Level 18).** Only the 40% and 60%, the $315 limit a stop and the place in the save. The design is `COMPANY_HIRING.md`. Gameplay has read it: it can be built, with changes sent to Department 05.
+- **Hiring (Level 18).** Only the employee's share (25%, the company 75%, since 2027-01-01), the $315 limit a stop and the place in the save. The design is `COMPANY_HIRING.md`. Gameplay has read it: it can be built, with changes sent to Department 05.
 - **Car Care (Level 18)** has no contracts and no ready names. It shows as "Opens at Level 18" before that, and isn't offered from 18 on until it has them.
 - **Contracts waiting for jobs:** the new park, the trail and the square, and Town Hall and Bridge Square have jobs that aren't built; the Community Center's two wait for Level 17's and 18's jobs. Each one is offered by
   itself once its jobs can ring. Ready with Level 16 open: Fernway's, the city's parks, the Travel Center, Town Hall and the lanes.

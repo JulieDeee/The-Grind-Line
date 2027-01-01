@@ -434,8 +434,8 @@ local function hour(logs, t, employees: number, pays: number, keep: number)
 	}
 end
 
-local KEEP = 0.6 -- the company's part of an employee's stop (Julie, 2026-12-31; it was 0.4)
-local BEFORE = 0.4
+local KEEP = 0.75 -- the company's part of an employee's stop (Julie, 2027-01-01; it was 0.6)
+local BEFORE = 0.6
 
 local function money(x: number): string
 	local s = tostring(math.floor(x + 0.5))
@@ -626,10 +626,10 @@ end
 local LARGEST = 315 -- the proposed limit on what an employee's stop pays
 print("\n## Employees\n")
 print(
-	"Best: the dearest job of that kind the level has. Limit: a stop that pays $315. The company keeps 60% (Julie, 2026-12-31); the last two columns are the 40% it was before.\n"
+	"Best: the dearest job of that kind the level has. Limit: a stop that pays $315. The company keeps 75% (Julie, 2027-01-01); the last two columns are the 60% it was before.\n"
 )
 print(
-	"| Level | Owner | Player | Today, no company | Owner, none | One | Two | Two, all at the limit | Two, all at $250 | Two, all at the best, no limit | $2,500 back in | Two, at 40% | $2,500 back in, at 40% |"
+	"| Level | Owner | Player | Today, no company | Owner, none | One | Two | Two, all at the limit | Two, all at $250 | Two, all at the best, no limit | $2,500 back in | Two, at 60% | $2,500 back in, at 60% |"
 )
 print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
 local notes = {}

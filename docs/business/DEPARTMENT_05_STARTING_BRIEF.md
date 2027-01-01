@@ -144,7 +144,7 @@ until she does.
   - **Catalog entries** priced in hours of play: `BusinessRegistration` (15), `BusinessAccount`,
     `EmployeeHire` (16), `FixedContract` and `BidContract` (17), `SecondBusiness` (18),
     `ServiceAgreement` (19), `BusinessUpgrade` (20).
-  - **Rules:** a 60% employee share (40% since 2026-12-31, Julie; the code still has 0.6); the owner's income capped by the work available; contracts
+  - **Rules:** a 60% employee share (25% since 2027-01-01, Julie); the owner's income capped by the work available; contracts
     with no deposit and bids within 80–120%; a separate, private business account with free
     transfers; several professions and businesses allowed.
   - **Its state:** no game code reads it yet, and the offline tests in `tests/run.luau` check its
@@ -347,7 +347,7 @@ The eight parts Julie listed:
      calls).
 5. **Employees and wages** (Enterprise Center, desk 5).
    - An employee is hired once and takes the business's jobs.
-   - They're paid a share of each job **they finish** (40% since 2026-12-31, Julie) and nothing while idle, so
+   - They're paid a share of each job **they finish** (25% since 2027-01-01, Julie) and nothing while idle, so
      hiring can never lose money.
    - The owner's income from staff can't grow past the work available, so it can't compound.
 6. **Equipment and vehicle assignments.**
@@ -388,7 +388,7 @@ re-measured from real Level 11 and 12 play before anything is approved.
 | Business expansion | 20 | 10–15 h | $90,000–135,000 |
 
 The rules that go with them:
-- **Employees** get 40% of each job they finish, and the owner keeps 60% (Julie, 2026-12-31).
+- **Employees** get 25% of each job they finish, and the owner keeps 75% (Julie, 2027-01-01).
 - **Contracts:** no deposits, bids within 80–120%, and a missed visit is unpaid.
 - **Running costs and offline income** are off ($0) until Julie decides (decisions 1 and 5).
 - **Contract and employee jobs have fixed payments,** set per job like Level 11's.

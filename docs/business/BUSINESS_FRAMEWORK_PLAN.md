@@ -170,7 +170,7 @@ The eight parts Julie listed:
      calls).
 5. **Employees and wages** (Enterprise Center, desk 5).
    - An employee is hired once and takes one extra stop on each contract visit, only while the owner works (proposed).
-   - They're paid a share of each job **they finish** (40%, approved 2026-12-31; the company keeps 60%) and nothing while idle, so
+   - They're paid a share of each job **they finish** (25%, Julie, 2027-01-01; the company keeps 75%) and nothing while idle, so
      hiring can never lose money.
    - The owner's income from staff can't grow past the work available, so it can't compound.
 6. **Equipment and vehicle assignments.**
@@ -203,7 +203,7 @@ The eight parts Julie listed:
 their sums are in [LEVEL_17_BUSINESS_PLAN.md](LEVEL_17_BUSINESS_PLAN.md), sections 5, 6 and 9.
 
 **The rules that stay (Proposed, unless marked):**
-- **Employees** get 40% of each job they finish, and the owner keeps 60% (**Approved,** 2026-12-31). Nothing is paid while idle.
+- **Employees** get 25% of each job they finish, and the owner keeps 75% (**Approved,** 2027-01-01). Nothing is paid while idle.
 - **Contracts:** no deposits, and a missed or unfinished visit is simply unpaid.
 - **Running costs and offline income** stay off until Julie decides. (**Approved** guideline, 2026-12-13.)
 - **No XP is worked out from pay.** (**Approved,** 2026-12-19.)
