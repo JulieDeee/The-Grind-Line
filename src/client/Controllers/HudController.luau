@@ -1539,8 +1539,9 @@ function HudController.Start()
 			return
 		end
 		hud.tracker.Visible = false
-		-- Under "JOB COMPLETE", so the job's own name reads right whatever it is: "Mrs. Becker's
-		-- storefront windows", "Mr. Brooks's fence painting".
+		-- Under "JOB COMPLETE", so the job's own name reads right whatever it is: "Mr. Brooks's Fence Painting". As it's
+		-- written, since many have a street or a shop in them ("Bike Lane Painting: Market Street"), but for a "The" in
+		-- front ("Mrs. Foster's Green").
 		-- (Level 15) A stop has a place's name, so it stays as it's written; over it, how many are done.
 		local stop: PropertyPages.At? = if type(r.stop) == "table" then r.stop else nil
 		local kind, two = withCompany(
@@ -1552,7 +1553,7 @@ function HudController.Start()
 		hud.rewardKind.Text = kind
 		hud.rewardKind.Size = UDim2.new(1, 0, 0, if two then 32 else 16)
 		hud.rewardTitle.Text = if npc and not stop
-			then `{npc.displayName}'s {string.lower(def.displayName)}`
+			then `{npc.displayName}'s {(string.gsub(def.displayName, "^The ", ""))}`
 			else def.displayName
 		local allName, all = nil, nil
 		if stop then

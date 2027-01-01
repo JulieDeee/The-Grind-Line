@@ -872,6 +872,52 @@ return function(T: { test: any, eq: any, bench: any, measure: any, activated: { 
 		eq(s.sent[#s.sent], "PropertyAct Close", "and the server knows")
 	end)
 
+	-- (Gameplay, 2027-01-01: the card said "Mrs. Bennett's bike lane painting: market street")
+	test("the finished card: each job's name as it's written, streets and shops included", function()
+		local world = bench.town()
+		local hud = jobHud({
+			screen = { width = 667, height = 317 },
+			measure = measure,
+			config = function(folder: string, name: string): any
+				return world.require(`src/Shared/{folder}/{name}`)
+			end,
+		})
+		local function title(jobId: string, npcId: string): string
+			hud.fire("JobReward", {
+				jobId = jobId,
+				npcId = npcId,
+				pay = 120,
+				total = 120,
+				tip = 0,
+				tipShare = 0,
+				xp = 40,
+				stars = 1,
+				quality = 1,
+			})
+			local words = hud.words()
+			local at = table.find(words, "JOB COMPLETE")
+			assert(at, jobId)
+			hud.pass(12)
+			return words[at + 1]
+		end
+		eq(title("FencePainting", "Brooks"), "Mr. Brooks's Fence Painting")
+		-- every customer with each job they call about, the ones that aren't open yet too
+		local jobs = world.config("Jobs")
+		local count, the = 0, 0
+		for npcId, npc in world.config("NPCs") do
+			for _, jobId in npc.jobs or {} do
+				local name = jobs[jobId].displayName
+				if string.sub(name, 1, 4) == "The " then
+					the += 1
+					name = string.sub(name, 5)
+				end
+				count += 1
+				eq(title(jobId, npcId), `{npc.displayName}'s {name}`, jobId)
+			end
+		end
+		eq(count > 250 and the > 0, true, `{count} of them, {the} with "The" in front`)
+	end)
+
 	test(
 		"whole properties: the job card, the slim bar and the reward say which stop it is, on the real server",
 		function()
