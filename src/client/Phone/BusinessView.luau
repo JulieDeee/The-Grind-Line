@@ -290,12 +290,14 @@ local function opens(
 	if line then
 		muted(kit, lines, 2, line)
 	end
-	words(kit, root, 2, "Heading", "›", {
-		Name = "Arrow",
-		Size = E.UDim2.fromOffset(12, 0),
-		TextXAlignment = E.Enum.TextXAlignment.Right,
-		TextColor3 = kit.color(kit.surface.inkMuted),
-	})
+	if onTap then
+		words(kit, root, 2, "Heading", "›", {
+			Name = "Arrow",
+			Size = E.UDim2.fromOffset(12, 0),
+			TextXAlignment = E.Enum.TextXAlignment.Right,
+			TextColor3 = kit.color(kit.surface.inkMuted),
+		})
+	end
 	E.connect(root, "Activated", onTap or nothing)
 	return root
 end

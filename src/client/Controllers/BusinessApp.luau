@@ -141,7 +141,7 @@ local function ask(
 	action: string,
 	request: { [string]: any }?,
 	done: (result: any) -> (),
-	no: ((message: string) -> ())?
+	no: ((message: string, reason: string?) -> ())?
 )
 	if asking then
 		return
@@ -156,7 +156,7 @@ local function ask(
 		else
 			local message: string = if type(result.message) == "string" then result.message else FAILED
 			if no then
-				no(message)
+				no(message, result.reason)
 			else
 				say(message)
 			end
@@ -171,9 +171,13 @@ end
 
 type Place = { name: string, at: { number }, radius: number? }
 
--- `place`: view.places' "desk" (registration), "unit" (theirs, or one that's free), "contracts".
+-- `which`: view.places' "desk" (registration), "unit" (theirs, or one that's free), "contracts". nil: it isn't there.
+local function placeOf(which: string): Place?
+	return view and view.places and view.places[which]
+end
+
 local function goTo(which: string)
-	local place: Place? = view and view.places and view.places[which]
+	local place: Place? = placeOf(which)
 	if not place then
 		say(FAILED)
 		return
@@ -230,8 +234,10 @@ local function checkName(typed: string)
 	mine.checking = true
 	ask("CheckName", { name = typed }, function()
 		mine.checking, mine.sign = nil, typed
-	end, function(message)
+	end, function(message, reason)
 		mine.checking, mine.wrong = nil, message
+		-- (nothing's wrong with the name itself: too soon after the last one, or the answer never came)
+		mine.again = reason == nil or reason == "Soon" or reason == "Busy" or reason == "Unknown"
 	end)
 end
 
@@ -399,9 +405,11 @@ BUILD.company = function()
 			desk = function()
 				goTo("desk")
 			end,
-			unit = function()
-				goTo("unit")
-			end,
+			unit = if placeOf("unit")
+				then function()
+					goTo("unit")
+				end
+				else nil,
 			customers = function()
 				open("customers")
 			end,
