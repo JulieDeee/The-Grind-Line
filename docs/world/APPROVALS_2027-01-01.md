@@ -17,3 +17,7 @@ Julie, in one message: **"callers lines and dog bowls approved. go ahead and fin
 4. **Finish Level 16's jobs.** All eight are played and timed in Studio, and whatever needs fixing is fixed.
 
 **Not part of this message, still Julie's:** opening Level 16; the XP from Level 15 to 16 (8,000 proposed); the Community Center field's pay, and any other job whose measured time doesn't fit its approved pay.
+
+## Later the same day
+
+5. **The pizza oven again: not approved as shown.** Julie, on the all-clay one: **"the pizza oven is too bumpy just keep it terracota color and remove the lumps"**. World makes one with a smooth terracotta dome, the rest as before (arch, pale shelf, brick base, black flue). Julie sees pictures before it stays in the game. The lumpy oven's repainted picture isn't uploaded.
