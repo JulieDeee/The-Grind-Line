@@ -27,11 +27,17 @@ Each place's `Inside` holds one Model named **`Guests`**, and everything to be w
 | `Display` | a window display wiped from the **south** side | – | B1, B2 | – | – |
 
 - **Each is a Model or one part, with nothing else in it.** The till, the espresso machine, the pastry case, the cakes, the pots and the taps stand **outside** it (in `Inside`, or a model of their own). The cloth then goes round them.
-- **Leave part of every top free, along its front:** about a third of a counter, and the front 0.7 of each window display. Where something stands on the top, or between there and the front, it isn't wiped.
+- **Leave part of every counter free, along its front:** about a third. Where something stands on the top, or between there and the front, it isn't wiped.
+- **The bakery's two window displays keep their end by the front door free instead,** the full depth (Interior Design, 2027-01-01): B1's east 2.5 (x 83.5 to 86) and B2's west 2.5 (x 94 to 96.5). The cakes and loaves stand on the other 13.
+- **The more of B6 and B8 stays free, the better:** Bakery Cleaning has the least to wipe of the four.
 - **Piazza Kitchen's six laid tables stay out of `Guests`:** Mr. Romano says "My tables are already set, so leave those to me!" The banquettes stay out too.
 - **No inside glass is named `Glass` or `TransomGlass`** (the bakehouse's glass wall, the grill's guard, the pastry cases). Row Windows would try to wash it from the street. `CaseGlass` or `GuardGlass` is fine.
 - **Chairs and stools walk-through,** as on the terraces.
 - **Nothing solid over a seat or a table under 5 studs up,** lamps included.
+
+## The back yards
+
+Closed for the job as Transportation & Logistics worked it out (`docs/world/RESTAURANT_ROW_VANS.md`): x 40 to 190, z −872 to −863, the tape at z −863.5 and 0.8 in at the two ends. If the bins or the bays move, tell Transportation & Logistics and Gameplay.
 
 ## Deliveries
 

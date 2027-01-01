@@ -260,6 +260,13 @@ return function(given)
 				local name = names[piece.id]
 					or (if piece.name:find("pizza bar", 1, true) then names.bar else nil)
 				box(if name then guests else inside, name or "Piece", r, FLOOR, FLOOR + high, true)
+				if name == "Display" then
+					-- the cakes and loaves: all but the 2.5 by the front door (x 90)
+					local goods = if r[3] < 90
+						then { r[1], r[2], r[3] - 2.5, r[4] }
+						else { r[1] + 2.5, r[2], r[3], r[4] }
+					box(inside, "On", goods, FLOOR + high, FLOOR + high + 1.5, false)
+				end
 			elseif
 				piece.kind == "chairs" and (piece.seats or piece.set == "h1") and piece.id ~= ""
 				or piece.set == "h1" and piece.kind == "chairs"
@@ -403,9 +410,12 @@ return function(given)
 		eq(closed.z1, RR.LANE.z0 - 1, "the lane stays open, with a stud to spare for the biggest van (T&L)")
 		for _, a in yards do
 			eq(
-				a[1] >= closed.x0 and a[3] <= closed.x1 and a[2] >= closed.z0 and a[4] <= closed.z1,
+				a[1] >= closed.x0 + 0.8
+					and a[3] <= closed.x1 - 0.8
+					and a[2] >= closed.z0
+					and a[4] <= closed.z1 - 0.5,
 				true,
-				"the work is in the closed yards"
+				"the work is inside the tape (T&L: 0.8 in at the ends, 0.5 on the lane's side)"
 			)
 			for _, yard in RR.YARDS do
 				local bins = yard.bins

@@ -27,7 +27,8 @@
 - **What each job covers:** Row Windows, every pane up to 12 studs high; Terraces, the tables and chairs, then litter (Fountain Coffee 6 tables and 24 chairs, the other three 8 and 32 each); Back Yards, litter first, then the pressure washer.
 - **Piazza Kitchen's tables aren't wiped:** they're laid with cloths and place settings.
 - **The back yards and the deliveries:** both of today's deliveries go by bicycle and may run while the yards are closed, since the back doors are reached on foot, through the tape (Transportation & Logistics, 2027-01-01, `docs/world/RESTAURANT_ROW_VANS.md`). Deliveries by van, when they come, are turned away meanwhile.
-- **Row Front Walk will probably come out short:** about 75 to 90 s by a walked estimate, against the 105 s approved. The timing in Studio decides.
+- **Row Front Walk will probably come out short:** about 75 to 90 s by a walked estimate, against the 105 s approved. Bakery Cleaning may too (about 55 to 70 s against 75), since the cakes and the till take up most of its tops. The timing in Studio decides.
+- **To try in Studio:** Restaurant Row Round while the yards are closed. The rider gets off in the lane, which is asphalt, so the bike goes back to the Garage and the packages come into their hands; they walk in through the tape.
 - **No bins job:** the bin stores are only there to look at.
 - **Meals Out** (approved) is Mr. Romano's call, so each owner has three jobs.
 - **Nothing new to buy:** broom, cloth, window kit, trash bags and pressure washer are the ones players have by then.

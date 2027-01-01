@@ -594,7 +594,7 @@ Grounds.BY_JOB = {
 			coverage = 0.25,
 			minSeconds = 50,
 			areas = {
-				{ x0 = 40.5, x1 = 189.5, z0 = -867.2, z1 = -863.2, y = 0.8 }, -- along the service lane
+				{ x0 = 41, x1 = 189, z0 = -867.2, z1 = -863.6, y = 0.8 }, -- along the service lane, inside the tape
 				{ x0 = 49, x1 = 101, z0 = -871.6, z1 = -867.2, y = 0.8 }, -- and between the bin stores
 				{ x0 = 109, x1 = 141, z0 = -871.6, z1 = -867.2, y = 0.8 },
 				{ x0 = 149, x1 = 181, z0 = -871.6, z1 = -867.2, y = 0.8 },

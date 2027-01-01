@@ -5666,7 +5666,7 @@ row("RowBackYards", "GroundsCleanup", {
 	skills = { PropertyMaintenance = 70, Cleaning = 30, CustomerService = 10 },
 })
 addSteps("RowBackYards", "PressureWashing", "RowBackYardsWash", "Wash the yards")
-Jobs.RowBackYards.steps[2].coverage = 0.65 -- (0.45 is a driveway's; the vans leave more)
+Jobs.RowBackYards.steps[2].coverage = 0.8 -- (0.45 is a driveway's; the vans leave more)
 -- The insides: the guests' floor swept, then what the guests use wiped, all from Config/Floors' one place. (The last
 -- figure is how far apart the marks to wipe are.)
 for id, want in
@@ -5693,7 +5693,7 @@ for id, want in
 			65,
 			"the bakery",
 			"counters and window displays",
-			0.65,
+			0.5, -- (much of each top is taken up by cakes and the till)
 		},
 		PiazzaInside = {
 			"Piazza Cleaning",
