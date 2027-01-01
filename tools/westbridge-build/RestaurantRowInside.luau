@@ -204,6 +204,8 @@ local L = {
 	mirror = look(206, 216, 220, M.Glass, { reflectance = 0.45, collide = false, shadow = false }),
 	paper = look(246, 245, 240, M.SmoothPlastic, FINE), whiteFine = look(240, 240, 238, M.SmoothPlastic, FINE),
 	plate = look(34, 34, 36, M.SmoothPlastic, FINE), cord = look(30, 30, 32, M.SmoothPlastic, FINE),
+	rack = look(92, 100, 108, M.Plastic, FINE), -- the dish racks' grey plastic
+	tumbler = look(214, 226, 230, M.Glass, { transparency = 0.35, collide = false, shadow = false }),
 	bulb = look(255, 226, 170, M.Neon, FINE), panelGlow = look(250, 248, 240, M.Neon, FINE),
 	doorGreen = look(47, 74, 58), doorWhite = look(246, 244, 238), doorOlive = look(65, 96, 63), doorBlack = look(34, 34, 36),
 }
@@ -361,9 +363,10 @@ local function libIn(parent, kind, r, facing, high, mode, id, o)
 	return m, y + (size and size.Y or high), { cx - fx, cz - fz, cx + fx, cz + fz }
 end
 -- The stool (BarStoolCandidate), walk-through, its seat tinted where it has a SurfaceAppearance. The library's stool
--- has none: one MeshPart coloured by its TextureID, which a part's Color can't tint. Never give it one by script: Studio
--- then tries to upload the picture as a texture pack, and Roblox refused it (the picture is its maker's: found in Studio,
--- 2027-01-01). So it stands in its own red until Julie decides.
+-- has none: one MeshPart coloured by its TextureID, which a part's Color can't tint. A SurfaceAppearance of that same
+-- picture carries the tint (tried in Studio, 2027-01-01: the seat reads oxblood), but it isn't made here until
+-- Executive Development says so. (The Output's "TexturePack … failed to upload" lines at each Play's start weren't from
+-- it: Department 12 saw the same nine before it was tried.) So for now it stands in its own red.
 local function stool(g, at, facing, id)
 	local s = lib(g, "BarStoolCandidate", at, facing, { height = 2.5 }, "soft", id)
 	if not s then return nil end
@@ -653,14 +656,51 @@ local function sink(parent, x0, z0, x1, z1, y)
 	R(parent, "SinkRim", x0, z0, x1, z1, y, y + 0.03, L.chrome)
 	R(parent, "Sink", x0 + 0.1, z0 + 0.1, x1 - 0.1, z1 - 0.1, y + 0.03, y + 0.04, L.sink)
 end
--- the coffee grinder (Interior Design: from parts): a black body, a smoked hopper (not named Glass), its spout to the south
-local function grinder(parent, x0, x1, z0, z1, y)
-	local m = WB.model(parent, "Grinder")
-	local cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
-	R(m, "Body", x0, z0, x1, z1, y, y + 1.0, L.blackFine)
-	WB.disc(m, "Hopper", V(cx, 0, cz), 0.3, y + 1.0, y + 1.5, L.smoked)
-	R(m, "Spout", cx - 0.08, z1, cx + 0.08, z1 + 0.12, y + 0.45, y + 0.6, L.blackFine)
-	R(m, "Rest", cx - 0.2, z1 - 0.02, cx + 0.2, z1 + 0.16, y, y + 0.08, L.blackFine)
+-- a dish rack from parts, `side` square and 0.4 deep, centred at `at` on a top at at.Y (Interior Design's 4d174fa0: the
+-- library's stacks would sit on a dish station at a third of their size, like toys). A grey plastic basket, open-sided:
+-- a foot and a rim, four corner posts and three slats, walk-through. `fill`: "plates" (seven on edge in a row, along
+-- x when alongX) or "glasses" (nine tumblers upside down in a 3 by 3 grid, not named Glass)
+local function dishRack(parent, at, side, alongX, fill)
+	local m = WB.model(parent, "DishRack")
+	local x, z, y, h, t = at.X, at.Z, at.Y, side / 2, 0.05
+	for _, b in { { y, y + t }, { y + 0.35, y + 0.4 } } do
+		R(m, "Rail", x - h, z - h, x + h, z - h + t, b[1], b[2], L.rack)
+		R(m, "Rail", x - h, z + h - t, x + h, z + h, b[1], b[2], L.rack)
+		R(m, "Rail", x - h, z - h + t, x - h + t, z + h - t, b[1], b[2], L.rack)
+		R(m, "Rail", x + h - t, z - h + t, x + h, z + h - t, b[1], b[2], L.rack)
+	end
+	for _, c in { { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } } do
+		local px, pz = x + c[1] * (h - t / 2), z + c[2] * (h - t / 2)
+		R(m, "Post", px - t / 2, pz - t / 2, px + t / 2, pz + t / 2, y + t, y + 0.35, L.rack)
+	end
+	for i = -1, 1 do
+		local o = i * side * 0.3
+		if alongX then
+			R(m, "Slat", x - h + t, z + o - 0.03, x + h - t, z + o + 0.03, y, y + 0.04, L.rack)
+		else
+			R(m, "Slat", x + o - 0.03, z - h + t, x + o + 0.03, z + h - t, y, y + 0.04, L.rack)
+		end
+	end
+	if fill == "plates" then
+		local turn = if alongX then CFrame.new() else CFrame.Angles(0, math.pi / 2, 0)
+		for i = -3, 3 do
+			local o = i * 0.17
+			local c = if alongX then V(x + o, y + 0.04 + 0.36, z) else V(x, y + 0.04 + 0.36, z + o)
+			Build.part(m, "Plate", V(0.04, 0.72, 0.72), CFrame.new(c) * turn, with(L.porcelain, { shape = CYL }))
+		end
+	else
+		local cell = (side - 2 * t) / 3
+		for k = 1, 2 do
+			local o = -h + t + k * cell
+			R(m, "Divider", x - h + t, z + o - 0.015, x + h - t, z + o + 0.015, y + t, y + 0.35, L.rack)
+			R(m, "Divider", x + o - 0.015, z - h + t, x + o + 0.015, z + h - t, y + t, y + 0.35, L.rack)
+		end
+		for i = -1, 1 do
+			for j = -1, 1 do
+				WB.disc(m, "Tumbler", V(x + i * cell, 0, z + j * cell), math.min(0.17, cell / 2 - 0.05), y + 0.04, y + 0.38, L.tumbler)
+			end
+		end
+	end
 	return m
 end
 -- a hand-wash basin with its back on a wall (The Copper Spoon's), its front `front`
@@ -805,8 +845,9 @@ local function hood(parent, r, y0, y1, lk)
 	return m
 end
 -- A dish station in r, its front `front`: a steel counter (the top at FLOOR + 3), two sinks let into it at one end and
--- a tap, a dishwasher's door under the other, a splashback on the wall; o (a library rack) on the dishwasher's end
-local function dishStation(parent, r, front, rack, id)
+-- a tap, a dishwasher's door under the other, a splashback on the wall; a rack from parts (dishRack, `fill` in it) on
+-- the dishwasher's end, clear of the sinks
+local function dishStation(parent, r, front, fill)
 	local m = WB.model(parent, "DishStation")
 	local dep = depthOf(r, front)
 	local a0, a1 = spanOf(r, front)
@@ -830,11 +871,13 @@ local function dishStation(parent, r, front, rack, id)
 	local tp = if front == "N" or front == "S" then V(tapS, 0, (r[2] + r[4]) / 2) else V((r[1] + r[3]) / 2, 0, tapS)
 	tp -= dir * (dep / 2 - 0.25)
 	tap(m, tp.X, tp.Z, top, dir)
-	if rack then
-		local s = (a1 - 0.2 - dw / 2)
-		local at = if front == "N" or front == "S" then V(s, top, (r[2] + r[4]) / 2) else V((r[1] + r[3]) / 2, top, s)
-		local sideways = front == "E" or front == "W"
-		lib(m, rack, at, FACE[front], { most = if sideways then V(dw - 0.2, 1.2, dep - 0.3) else V(dw - 0.2, 1.2, dep - 0.3) }, "tiny", id)
+	if fill then
+		local sinksEnd = a0 + 0.3 + 2 * bw + 0.15
+		local side = math.min(1.5, a1 - 0.1 - (sinksEnd + 0.05), dep - 0.6)
+		local s = a1 - 0.1 - side / 2
+		local alongX = front == "N" or front == "S"
+		local at = if alongX then V(s, top, (r[2] + r[4]) / 2) else V((r[1] + r[3]) / 2, top, s)
+		dishRack(m, at, side, alongX, fill)
 	end
 	return m
 end
@@ -1045,9 +1088,9 @@ function PLACE.coffee(m)
 	endPanel(f, { AT.F8[3], AT.F4[2], AT.F5[1], AT.F4[4] }, 3.6, L.tileGreen, L.marble)
 	piece(pastryCase(f, AT.F5, 4.4, L.tileGreen, L.marble, { "BakeryRollTray", "CateringCupcakes" }, "F5"), "F5")
 	piece(lib(f, "TCPosTerminal", V(56.85, FLOOR + 3.6, -889.9), S, { most = V(1.1, 1.2, 1.0) }, "tiny", "F6"), "F6")
-	-- the espresso machine: its group head to the barista (south), its depth across the counter, centred on it
+	-- the espresso machine: its group head to the barista (south), its depth across the counter, centred on it. No
+	-- grinder: from parts it read as a black block beside it (Interior Design's 4d174fa0)
 	piece(lib(f, "EspressoMachineCandidate", V(58.675, FLOOR + 3.6, -890.25), S, { most = V(1.6, 2.0, 2.3) }, "soft", "F7"), "F7")
-	piece(grinder(f, 59.75, 60.45, -890.35, -889.45, FLOOR + 3.6), "F7")
 	piece(endPanel(f, AT.F9, 3.6, L.tileGreen, L.marble), "F9")
 	piece(flap(f, AT.F10, 3.6, L.oakDark, L.marble), "F10")
 	piece(endPanel(f, AT["F10+"], 3.6, L.tileGreen, L.marble), "F10+")
@@ -1270,7 +1313,7 @@ function PLACE.trattoria(m)
 	local p19 = piece(WB.model(k, "Combi"), "P19")
 	local _, t19 = libIn(p19, "CateringCombi", AT.P19, N, 6.0, "solid", "P19", { against = true })
 	guard(p19, "OverTop", AT.P19[1], AT.P19[2], AT.P19[3], AT.P19[4], t19, CEIL)
-	piece(dishStation(k, AT.P20, "S", "EventDishCrates", "P20"), "P20")
+	piece(dishStation(k, AT.P20, "S", "plates"), "P20")
 	piece(shelving(k, AT.P21, 6.5, L.steel, STOCK.trattoria), "P21")
 	ceilingLight(k, 119.0, -879.5, 3, 1.2)
 	ceilingLight(k, 133.0, -879.5, 3, 1.2)
@@ -1337,7 +1380,7 @@ function PLACE.grill(m)
 	local _, tc = libIn(g15, "CateringCombi", { 161.3, -879.7, 164.3, -876.0 }, E, 6.0, "solid", "G15", { against = true })
 	guard(g15, "OverTop", 161.3, -879.7, 164.3, -876.0, tc, CEIL)
 	piece(walkIn(k, AT.G16, "W", 184.4, 188.4, STOCK.cold), "G16")
-	piece(dishStation(k, AT.G17, "N", "EventGlassRacks", "G17"), "G17")
+	piece(dishStation(k, AT.G17, "N", "glasses"), "G17")
 	ceilingLight(k, 166.4, -879.2, 3, 1.2)
 	ceilingLight(k, 180.0, -880.2, 3, 1.2)
 

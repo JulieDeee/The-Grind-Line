@@ -63,8 +63,6 @@ return function(given)
 		BakeryRollTray = { 1.6, 0.4, 0.75 },
 		BakeryLoafRow = { 2.0, 0.7, 1.0 },
 		BakeryBaguettes = { 2.0, 0.6, 1.0 },
-		EventDishCrates = { 1.6, 1.0, 1.6 },
-		EventGlassRacks = { 1.6, 0.8, 1.6 },
 		TablewareGoblet = { 0.3, 0.6, 0.3 },
 		TablewareFlute = { 0.21, 0.72, 0.21 },
 		TablewareFork = { 0.1, 0.02, 0.62 },
