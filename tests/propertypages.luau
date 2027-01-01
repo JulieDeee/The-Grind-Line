@@ -903,7 +903,7 @@ return function(T: { test: any, eq: any, bench: any, measure: any, activated: { 
 		eq(title("FencePainting", "Brooks"), "Mr. Brooks's Fence Painting")
 		-- every customer with each job they call about, the ones that aren't open yet too
 		local jobs = world.config("Jobs")
-		local count, the = 0, 0
+		local count, the, alone = 0, 0, 0
 		for npcId, npc in world.config("NPCs") do
 			for _, jobId in npc.jobs or {} do
 				local name = jobs[jobId].displayName
@@ -912,10 +912,18 @@ return function(T: { test: any, eq: any, bench: any, measure: any, activated: { 
 					name = string.sub(name, 5)
 				end
 				count += 1
-				eq(title(jobId, npcId), `{npc.displayName}'s {name}`, jobId)
+				-- (Gameplay) "Put the Delivery Away" tells what to do, so nobody's name is in front of it
+				if jobs[jobId].nameAlone then
+					alone += 1
+					eq(title(jobId, npcId), name, jobId)
+				else
+					eq(title(jobId, npcId), `{npc.displayName}'s {name}`, jobId)
+				end
 			end
 		end
 		eq(count > 250 and the > 0, true, `{count} of them, {the} with "The" in front`)
+		eq(alone > 0, true, "and some whose name stands alone")
+		eq(title("ProducePutAway", "Ortiz"), "Put the Delivery Away")
 	end)
 
 	test(
