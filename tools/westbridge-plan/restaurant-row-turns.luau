@@ -65,9 +65,11 @@ local function ground(D)
 end
 -- What the body may not touch
 local function solid(D)
+	local shut = D.shut -- the back yards closed for a job (Config/WorkBarriers), up to this z
 	return function(x, z)
 		if inside(x, z, 40, 190, -905, -872) then return "the back wall" end
 		if inside(x, z, 45, 190, -850, -797) then return "site 34" end
+		if shut and inside(x, z, 40, 190, -872, shut) then return "the closed yards" end
 		if z >= -871.5 and z <= -866.5 then
 			for _, b in BIKES do if x >= b[1] and x <= b[2] then return "a bike stop" end end
 			if z <= -867.5 then for _, b in BINS do if x >= b[1] and x <= b[2] then return "the bins" end end end
@@ -278,3 +280,7 @@ theDrive(DRAWN, "the drive as drawn")
 local FIX = with({ flare = { 16, 4 }, corner = 3, strip = 3 })
 theLane(FIX, "the lane with the three kerbs moved")
 theBays(FIX, "the bays with the three kerbs moved")
+-- The back yards closed while they're washed (Gameplay's Row Back Yards, 2027-01-01): the lane beside the barrier
+for _, shut in { -862, -863 } do
+	theLane(with({ flare = { 16, 4 }, corner = 3, strip = 3, shut = shut }), "the same, the back yards closed up to z " .. shut)
+end
