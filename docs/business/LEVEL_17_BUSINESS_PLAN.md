@@ -21,7 +21,7 @@ built, priced in the game or switched on. Section 13 has the eight decisions and
 | **Growing** | Regular customers at 19. A second employee and the truck with your name on it at 20. A second company and a manager wait for Cedarbrook |
 | **What can go wrong for the player** | Very little. A company can't lose money, go broke, close by itself or be taken away |
 
-**Why so cheap?** A player reaches Level 17 with about $21,000 to $31,000 if they bought the first condo, and the helper costs $15,000. The old idea of
+**Why so cheap?** A player reaches Level 17 with about $21,000 to $31,000 if they bought the first condo. The old idea of
 $39,000 to $52,000 would shut out everybody who bought a condo.
 
 **Why it's still worth having:** it's their name on the sign, their customers, and choosing when to work. The money is a small extra, on purpose.
@@ -71,8 +71,8 @@ rows marked **New**. They use ordinary calls and pay nothing extra.
 - Business ownership is required for the Level 30 launch. Nothing starts at 15. Level 17 is the working target.
 - The small business premises have six units, shared by several players. Each player sees their own business inside and their own name on the sign. Only
   the owner and their guests go in.
-- The helper is a person who does a third of the work on whole properties; pay doesn't change. 199 Robux at 15 and 16, $15,000 from 17. The helper isn't an
-  employee.
+- The helper is a person who does a third of the work on whole properties; pay doesn't change. 199 Robux from Level 15 on, never game cash (Julie, 2027-01-01,
+  `APPROVALS_2027-01-01.md` item 7). The helper isn't an employee.
 - Fernway Property Care (Mr. Langford) is the go-to for property work.
 - The phone's Business app is for the company the player owns, and it changes as they progress.
 - Jobs pay $125 a measured minute. XP and cash are set apart from each other.
@@ -179,11 +179,9 @@ spent more. The same plan's table works out to about $13,000 earned in each leve
 | | Every tool, careful | Spent more |
 |---|---|---|
 | Smaller condo, and the company | $26,500 | $16,500 |
-| Smaller condo, the company **and** the helper | $11,500 | $1,500 |
 | Bigger condo, and the company | $18,500 | $8,500 |
-| Bigger condo, the company and the helper | $3,500 | $6,500 short: about an hour and a half of play |
 
-- **Everybody in the table can start a company the day they reach 17.** Almost everybody can hire the helper too.
+- **Everybody in the table can start a company the day they reach 17.** The helper takes nothing from this: it costs Robux only.
 - **At the old price nobody with a condo could.** $39,000 to $52,000 is 8 to 13 hours of play.
 - **The next home comes about an hour later,** not a level later.
 - **If a level earns only $10,000,** every condo owner here can still start the company.
@@ -194,14 +192,13 @@ spent more. The same plan's table works out to about $13,000 earned in each leve
 |---|---|---|
 | Cash | $39,500 | $29,500 |
 | After hiring the first employee | **$37,000** | **$27,000** |
-| The same, with the helper too | **$22,000** | **$12,000** |
 
-- **It doesn't upset the table.** Everybody can hire at 18, also with the bigger condo (from $29,000 down to $4,000 left).
-- **The townhome at 18** ($45,000, less $20,000 if the condo is traded in at its price, which Julie hasn't decided): without a company, a careful player with the helper has $4,500 to spare. The company
-  leaves them $500 short, and the employee $3,000 short: about 40 minutes of play.
-- **By Level 20 the first employee has paid for themselves:** about $3,000 brought in, for $2,500. A second one costs $2,500 there. Together the company and both employees put the $80,000
-  house about an hour further away for that same player.
-- **At $5,000 each,** it would have been $5,500 short at 18, and about two hours at 20. So $2,500 is the better price for this table too.
+- **It doesn't upset the table.** Everybody can hire at 18, also with the bigger condo ($29,000 or $19,000 left).
+- **The townhome at 18** ($45,000, less $20,000 if the condo is traded in at its price, which Julie hasn't decided): with the company and the first employee, a careful player still has
+  $12,000 to spare, and someone who spent more has $2,000.
+- **By Level 20 the first employee has paid for themselves:** about $3,000 brought in, for $2,500. A second one costs $2,500 there. Together the company and both employees cost about $7,000
+  more than they've brought in by then. The $80,000 house still fits: a careful player has about $9,500 to spare, and someone who spent more is about $500 short.
+- **At $5,000 each,** someone who spent more would be $500 short of the townhome at 18 and $5,500 short of the house at 20. So $2,500 is the better price for this table too.
 - **Not counted:** what contracts bring on top, and the moped and the truck at 20, which have no price yet.
 
 | Cost | Price | Hours of play |
@@ -269,7 +266,7 @@ went to wages, what the company kept.
 |---|---|---|
 | What they do | A third of the player's own work, so it goes faster | **One extra stop** on each contract visit, while the player does theirs |
 | Where | Whole properties only | The company's contracts only |
-| Cost | 199 Robux at 15 and 16; $15,000 from 17 | **$2,500** once, at the recruitment desk |
+| Cost | 199 Robux, from Level 15 on. Never game cash | **$2,500** once, at the recruitment desk |
 | Pay | None | 25% of the stop they finish |
 | What the player gains | Time | **75% of that stop** |
 
@@ -320,7 +317,7 @@ An hour before tips at Level 20, a Grounds Care owner, with the jobs an employee
 - **If the first test says it's too much,** the one number to turn is that limit: $250 instead of $315 brings the most down to $1,600. That has to be settled before Level 18 opens.
 - **Cedarbrook's prices have to count it.** An owner with two employees arrives there earning about $1,250 to $1,500 an hour more than somebody without a company.
 - **It can't be made less generous later** without taking something from people who paid for it. So the first test looks at what employees really bring in.
-- **Beside the helper, an employee is the better buy:** the helper costs $15,000 and takes about 70 hours to pay back. The helper saves time; an employee brings money. Players will compare the two.
+- **The helper and an employee don't compete:** the helper costs Robux and saves time; an employee costs game cash and brings money. Nobody has to choose between them, and a company never needs the helper.
 
 ## 10. Growing, 17 to 20
 
@@ -449,7 +446,7 @@ Julie's answers are in. Everything is built behind one switch, off, as Levels 15
 - **Jobs by kind:** `docs/gameplay/LANDSCAPING_AND_CAR_CARE_JOBS.md` section 1. **Pay of each stop:** `WHOLE_PROPERTIES_SERVER.md` and `Config/Jobs`.
 - **The units:** `docs/world/DOWNTOWN_SITES_17_18_22.md` section 3.
 - **Cash at 18 and 20:** the tables above carried on, $13,000 a level, and about $540 an hour for the first employee over the 5½ hours two levels take at that rate. The townhome and house lines are the
-  home-buying plan's own (`HOME_BUYING_PLAN.md` section 2) with the company's costs taken off.
+  home-buying plan's own (`HOME_BUYING_PLAN.md` section 2), with its $15,000 for the helper put back and the company's costs taken off.
 - **How many jobs at 20:** Gameplay counts about 35 with everything on the approved list built (`LEVEL_18_AND_19_PLAN.md` section 5). My 32 was the jobs that rang in the simulator, without the Creek Trail Walk.
 - **Not checked yet:** no real player has been timed, and nobody has walked the first ten minutes. Several of Level 17's jobs aren't built, so their times may change. The seconds between jobs matter
   most: a few players' real times would settle which column in section 5 is right.

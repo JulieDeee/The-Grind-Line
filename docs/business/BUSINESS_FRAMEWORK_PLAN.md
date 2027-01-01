@@ -13,7 +13,7 @@
 | The outline of 2026-12-19 | Now | Why |
 |---|---|---|
 | A business starts at 15 | **17,** the working target | Julie, 2026-12-26 |
-| Registration costs $39,000 to $52,000 | **$5,000 in all** (proposed) | A player has about $21,000 to $31,000 at 17 after the first condo, and the helper costs $15,000 from 17 |
+| Registration costs $39,000 to $52,000 | **$5,000 in all** (proposed) | A player has about $21,000 to $31,000 at 17 after the first condo |
 | Income of $6,500 an hour at 15, $9,000 at 20 | **$4,000 to $5,100** from Level 15 on | Pay is $125 a measured minute at every level (Gameplay, 2026-12-27) |
 | First employee at 16 | **18** (proposed) | One new thing a level |
 | A second business at 18 | **Cedarbrook** (proposed) | The first one comes later |
@@ -52,25 +52,24 @@ it, for Julie to approve. **Proposed for Level 16:** whole-property work grows, 
 **Level 16 and the helper (Julie, 2026-12-26).** On the Level 16 row above (more whole-property work, hints more often) and
 hiring, verbatim: "yes i like that for level 16 and when we hire a helper it will be for robux in level 15 otherwise you have
 to wait until level 16 or 17 and pay alot of cash for the helper".
-- **Confirmed:** Level 16 as proposed; a helper can be hired for Robux from Level 15, or for a lot of cash from a later level.
+- **Confirmed:** Level 16 as proposed; a helper can be hired for Robux from Level 15, or for a lot of cash from a later level (the cash way is out since 2027-01-01).
 - **Open:** whether cash opens it at 16 or 17; both prices; what the helper does.
 - **Proposed:** it's the same helper either way, hired once and kept for good, working beside the player on whole-property
   jobs, so the work goes faster. The pay and XP of a job don't change. Cash opens it at 16, because that's where the bigger
   jobs grow, and a business starts right after. A helper at 15 is a person who helps out, not an employee: no company yet.
 - **It's an exception to the Robux rules** (docs/gameplay/ROBUX_FRAMEWORK.md, rules 1 and 2, and "time savings" on the
-  never-sold list): the first Robux item that helps with work. Nobody needs it to progress, and cash buys the same one later.
+  never-sold list): the first Robux item that helps with work. Nobody needs it to progress. (Since 2027-01-01 cash doesn't buy it at all.)
   No product is created and no price is set without Julie's yes.
 
 **Decided (Julie, 2026-12-26, later the same evening; replaces the open points above).** Verbatim: "3. yes 199 robux level 15
 and 16 $15000 level 17. 5. Yes, about one in every ten calls unless you have a high score for landscaping then 2 out of 10
 calls  6. yes i like this idea".
 - **The helper** is a person who does a third of the work, on whole-property jobs only. The pay and XP of a job don't change.
-- **199 Robux at Levels 15 and 16; $15,000 cash from Level 17.** So cash opens the helper at the same level as the business.
+- **199 Robux from Level 15 on, at every level, and no cash price** (Julie, 2027-01-01: "only robux"; `APPROVALS_2027-01-01.md` item 7). This replaces the cash price from Level 17 quoted above.
   The product isn't created or sold without a separate yes from Julie.
 - **Whole-property calls:** about 1 in 10, or 2 in 10 with a high Landscaping skill (how high is Gameplay's to propose).
 - **The caller** is a new property manager from **Fernway Property Care,** which is also the business in office B (site 23).
-- **Level 17 needs care:** the helper's $15,000 and starting a business ask for the player's cash at the same time. The
-  Level 17 plan has to price the start of a business with that in mind.
+- **The helper and a business don't ask for the same cash** (since 2027-01-01). Only the homes do.
 - **Fernway Property Care is the go-to for property work** (Julie, 2026-12-27: "langford and fernway can be the go to for mowing,
   landscaping, painting pretty much anything property mgmnt related"). So Mr. Langford is the natural first contract at Level 17.
 
