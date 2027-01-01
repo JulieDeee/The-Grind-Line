@@ -137,6 +137,9 @@ The dog then settles by its bowl, the marker goes, and the bar says "2 of 5 dogs
 
 1. **Level 16 on disk, switched off,** with tests that prove nothing changes while it's off. Done 2026-12-31.
 2. **First Studio turn, still switched off:** the eight jobs' code, the bowls on Julie's yes, and each job played through once on a phone.
+   - **Nothing from the phone's own scripts is needed:** the call card's change is in Studio since version 174.
+   - **Main is ahead of Studio on purpose** (Department 12, 2026-12-31): PhoneController, HudController, PropertyApp, CallPage, WalletView, Config/Apps and Config/IconPacks have the Level 17
+     business pages there. They stay out. If one of the seven is ever needed, take it from commit 547127a8 or ask Department 12.
 3. **The timings,** each job at least twice with the free tools.
 4. **Julie's answers in, then QA with the switch on,** then a save of its own to open it.
 5. **Then Levels 17, 18 and 19,** in that order: `LEVEL_17_PLAN.md` and `LEVEL_18_AND_19_PLAN.md`, both written 2026-12-31.
