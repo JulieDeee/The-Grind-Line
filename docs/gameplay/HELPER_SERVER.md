@@ -31,12 +31,11 @@ costs nothing and never touches a save.
 
 ## For the phone (Department 12)
 
-- `GetHelper:InvokeServer()` returns `{ open, have, offer, robux, cash }`, or `{ open = false }` while it's off. `offer` is
-  `"Robux"` (Levels 15 and 16), `"Cash"` (from 17), `"Have"`, or nil below 15. `HelperView.words(offer, …)` takes the same words.
+- **Changed 2027-01-01: no cash way** (Julie: "only robux"; `APPROVALS_2027-01-01.md`, item 7).
+- `GetHelper:InvokeServer()` returns `{ open, have, offer, robux }`, or `{ open = false }` while it's off. `offer` is
+  `"Robux"` (from Level 15, at every level), `"Have"`, or nil below 15.
 - `HelperUpdate` sends the same after a hire and after each finished job (a new level may change the offer).
-- `HelperAct:InvokeServer("Hire")` hires for cash, from Level 17. It returns `{ ok, reason?, message? }`: `Closed`, `Have`,
-  `Level`, `Cash` or `Busy`.
-- **There is no Robux route yet.** "Hire" at Levels 15 and 16 answers `Level`.
+- **There is no Robux route yet,** so nothing hires one. `HelperAct:InvokeServer("Hire")` answers `Closed`.
 
 ## The product, later
 
@@ -72,7 +71,7 @@ time.** The helper takes 11 to 38% off a stop's time.
 - **Quitting, "Carry on later" and carrying on:** the helper goes within 3 seconds, the property stays open, and the stop starts
   again from the beginning with the helper back.
 - **The player leaving mid-stop:** the helper is gone within 3 seconds, with no errors.
-- **The cash hire** (switched on for one Play, from Level 15 there): refused below the level and at $14,999; at $16,000 it took
+- **The cash hire, since taken out** (switched on for one Play, from Level 15 there): refused below the level and at $14,999; at $16,000 it took
   $15,000 once and was written to the save; a second hire was refused and cost nothing.
 - **The testers' button** on the simulated iPhone 17 Pro, held sideways: on and off by tapping, and the helper came.
 - **Fixed on the way:** a walk over a roof, a mower through a railing, stops in tree trunks, and a stop inside a house. After the

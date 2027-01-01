@@ -22,11 +22,17 @@ return function(tools: any)
 		eq(Helper.offer(14, false), nil)
 		eq(Helper.offer(15, false), "Robux")
 		eq(Helper.offer(16, false), "Robux")
-		eq(Helper.offer(17, false), "Cash")
+		-- (Julie, 2027-01-01: "only robux") the same offer at every level from 15, and no cash way at all
+		for level = 17, 60 do
+			eq(Helper.offer(level, false), "Robux", `Level {level}`)
+		end
 		eq(Helper.offer(15, true), "Have")
 		eq(Helper.offer(17, true), "Have")
 		eq(Helper.ROBUX, 199)
-		eq(Helper.CASH, 15000)
+		local service = require("@lune/fs").readFile("src/server/Services/HelperService.luau")
+		for _, cash in { "trySpend", "getCash", "Helper.CASH", '"Hire"' } do
+			eq(service:find(cash, 1, true), nil, `{cash}: cash never hires one`)
+		end
 	end)
 
 	test(
