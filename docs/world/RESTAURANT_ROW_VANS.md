@@ -41,6 +41,23 @@ A smaller cut at the boulevard, 10 × 4, leaves the cargo van 0.5.
   - on the drive, before the sidewalk: a stop line and a stop sign;
   - one-way arrows on the lane.
 
+## The back yards closed for a job (2027-01-01)
+
+Gameplay's Row Back Yards (Level 19, switched off) closes the yards to bikes and vehicles for about two minutes. The box is
+**x 40 to 190, z −872 to −863, y 0.8**, one stud short of the lane, since the barrier stands on the box's edge:
+
+| Room beside the barrier | Closed up to z −862 | Closed up to z −863 |
+|---|---|---|
+| Cargo van, in from the boulevard | 0.5 | **0.9** |
+| Cargo van, into the drive | 0.3 | **0.6** |
+| Courier van, both turns | 1.3 | **1.8** |
+
+- The tape stands 0.5 in on the lane's side (z −863.5) and 0.8 in at the two ends, clear of the coffee shop's and the grill's bins.
+- Signs on the lane's side at x 115 and 165, and at the west end (z −865.5) for vans coming in.
+- The call isn't offered while a vehicle or bike is in the yards, and one caught inside drives out. Deliveries by van, when they come, are turned
+  away meanwhile ("RowBays").
+- Restaurant Row Round by bicycle may run at the same time: its stops are inside the back doors, reached on foot through the tape.
+
 ## Not covered
 
 Paper only: no van has driven it in the game. The work-vehicle stalls and loading bays of the business premises (section 3) haven't been checked.
