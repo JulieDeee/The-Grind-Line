@@ -52,8 +52,8 @@ local AT = {
 	F10 = { 62.0, -886.7, 62.3, -883.7 }, ["F10+"] = { 62.0, -883.7, 62.3, -881.15 }, F11 = { 56.0, -883.2, 62.0, -881.15 },
 	F12 = { 53.0, -881.3, 61.0, -881.15 }, F13 = { 41.0, -885.05, 44.4, -881.15 }, F14 = { 44.4, -885.05, 47.2, -881.15 },
 	F15 = { 47.2, -885.05, 50.6, -881.15 }, F16 = { 44.3, -881.3, 47.3, -881.15 }, F17 = { 41.0, -880.85, 49.8, -878.55 },
-	F18 = { 41.0, -874.3, 49.8, -873.0 }, F19 = { 56.0, -880.85, 57.85, -873.0 }, F20 = { 66.9, -875.6, 69.3, -873.0 },
-	F21 = { 58.15, -879.7, 60.2, -876.7 },
+	F18 = { 41.0, -874.3, 49.8, -873.0 }, F19 = { 56.0, -880.85, 57.85, -873.0 }, F20 = { 66.6, -875.8, 69.5, -873.0 },
+	F21 = { 58.15, -879.6, 60.3, -876.6 },
 	-- Buttercup Bakery
 	B1 = { 70.5, -904, 86.0, -902.5 }, B2 = { 94.0, -904, 109.5, -902.5 }, B3 = { 70.5, -896.5, 75.5, -894.0 },
 	B4 = { 75.5, -896.5, 80.0, -894.0 }, B5 = { 80.0, -896.5, 85.0, -894.0 }, B6 = { 85.0, -896.5, 89.5, -894.0 },
@@ -62,7 +62,7 @@ local AT = {
 	B13 = { 81.0, -882.15, 84.6, -879.15 }, B14 = { 91.6, -880.6, 92.9, -879.15 }, B15 = { 106.6, -882.15, 109.5, -879.15 },
 	B16 = { 99.0, -888.7, 101.6, -886.2 }, B17 = { 79.5, -888.7, 91.0, -886.2 }, B18 = { 91.0, -888.7, 99.0, -886.2 },
 	B19 = { 101.6, -888.7, 103.2, -886.45 }, B20 = { 70.5, -878.85, 72.0, -873 }, B21 = { 72.0, -878.85, 79.7, -877.05 },
-	B22 = { 99.35, -878.85, 100.85, -873 }, B23 = { 107.0, -875.5, 109.3, -873 }, B24 = { 107.6, -878.7, 109.5, -876.6 },
+	B22 = { 99.35, -878.85, 100.85, -873 }, B23 = { 106.6, -875.6, 109.5, -873 }, B24 = { 107.4, -878.8, 109.5, -875.9 },
 	-- Piazza Kitchen
 	P1 = { 110.5, -904, 126.3, -902 }, P2 = { 133.7, -904, 149.5, -902 },
 	P3 = { 110.5, -902, 115.0, -899.5 }, ["P3+"] = { 110.5, -899.5, 115.0, -897.0 },
@@ -938,10 +938,27 @@ end
 -- a stack of cups on a top at y
 local function cups(parent, x, z, y) return WB.disc(parent, "Cups", V(x, 0, z), 0.16, y, y + 0.7, L.cup) end
 -- a toilet paper holder on a wall face at x (The Travel Center's), standing out along dir (1 east, -1 west)
-local function paperHolder(parent, x, z, dir)
+local function paperHolder(parent, x, z, dir, alongX)
 	local y = FLOOR + 2.2
+	if alongX then -- on a wall along x (at z), out toward dir in z
+		R(parent, "Plate", x - 0.32, z, x + 0.32, z + dir * 0.05, y - 0.12, y + 0.12, L.chrome)
+		Build.part(parent, "Roll", V(0.4, 0.42, 0.42), CFrame.new(x, y, z + dir * 0.32), with(L.paper, { shape = CYL }))
+		return
+	end
 	R(parent, "Plate", x, z - 0.32, x + dir * 0.05, z + 0.32, y - 0.12, y + 0.12, L.chrome)
 	Build.part(parent, "Roll", V(0.4, 0.42, 0.42), CFrame.new(x + dir * 0.32, y, z) * CFrame.Angles(0, math.pi / 2, 0), with(L.paper, { shape = CYL }))
+end
+-- A toilet in a washroom's south-east corner (the plan's F20 and B23, Interior Design 2027-01-01): its back to the east
+-- wall (x r[3]), facing west, at its library size; a grab bar on the south wall beside it (z r[4]) and one on the east
+-- wall behind it, the paper holder on the south wall just in front of it; an unseen guard round it (its slanted bowl was
+-- walked up onto)
+local function sideToilet(parent, r, id)
+	local _, _, foot = libIn(parent, "SawyerToilet", r, W, 3.2, "solid", id, { against = true })
+	local x1, z1 = r[3], r[4]
+	guard(parent, "OverToilet", foot[1], foot[2], foot[3], foot[4], FLOOR, CEIL)
+	R(parent, "GrabBar", foot[1] + 0.3, z1 - 0.15, x1 - 0.2, z1, FLOOR + 2.8, FLOOR + 3.0, L.chrome)
+	R(parent, "GrabBar", x1 - 0.15, foot[2] + 0.1, x1, foot[4] - 0.1, FLOOR + 3.3, FLOOR + 3.5, L.chrome)
+	paperHolder(parent, foot[1] - 0.35, z1, -1, true)
 end
 -- One wide open stall, no stall door (Julie at the Travel Center, 2026-12-25), in r against the back wall (z r[4]),
 -- its front north: the partition on its `side` ("E" or "W") from the floor's 0.6 to 6.4, the stall front's two short
@@ -1072,13 +1089,11 @@ function PLACE.coffee(m)
 
 	local wr = WB.model(m, "Washroom")
 	washroomDoor(wr, 64.5, 68.5, -881.0, L.doorGreen, "RESTROOM")
-	local _, _, foot = libIn(wr, "SawyerToilet", AT.F20, N, 3.2, "solid", "F20", { against = true })
-	guard(wr, "OverToilet", foot[1], foot[2], foot[3], foot[4], FLOOR, CEIL)
-	R(wr, "GrabBar", 69.35, -876.6, 69.5, -874.2, FLOOR + 2.8, FLOOR + 3.0, L.chrome)
-	R(wr, "GrabBar", 66.9, -873.15, 69.2, -873.0, FLOOR + 3.3, FLOOR + 3.5, L.chrome)
-	paperHolder(wr, 69.5, -876.0, -1)
-	libIn(wr, "SawyerVanity", AT.F21, E, 3.2, "solid", "F21", { against = true })
-	R(wr, "Mirror", 58.15, -879.4, 58.21, -877.0, FLOOR + 4.2, FLOOR + 7.0, L.mirror)
+	-- (Interior Design, 2027-01-01: the toilet in the corner, its back to the east wall, at its library size)
+	sideToilet(wr, AT.F20, "F20")
+	local _, top = libIn(wr, "SawyerVanity", AT.F21, E, 3.6, "solid", "F21", { against = true })
+	local my = math.max(top + 0.2, FLOOR + 4.2)
+	R(wr, "Mirror", 58.15, -879.35, 58.21, -876.85, my, my + 2.8, L.mirror)
 	R(wr, "HandDryer", 60.7, -873.25, 61.4, -873.0, FLOOR + 3.6, FLOOR + 4.6, L.whiteFine)
 	ceilingLight(wr, 63.8, -877.0, 2.4, 1.2)
 	washroomGuards(wr, 58.15, -880.85, 69.5, -873)
@@ -1170,13 +1185,11 @@ function PLACE.bakery(m)
 
 	local wr = WB.model(m, "Washroom")
 	washroomDoor(wr, 101.5, 105.5, -879.0, L.doorWhite, "STAFF")
-	local _, _, foot = libIn(wr, "SawyerToilet", AT.B23, N, 3.2, "solid", "B23", { against = true })
-	guard(wr, "OverToilet", foot[1], foot[2], foot[3], foot[4], FLOOR, CEIL)
-	libIn(wr, "SawyerVanity", AT.B24, W, 3.2, "solid", "B24", { against = true })
-	R(wr, "Mirror", 109.44, -878.4, 109.5, -876.9, FLOOR + 4.2, FLOOR + 7.0, L.mirror)
-	R(wr, "GrabBar", 109.35, -876.3, 109.5, -874.0, FLOOR + 2.8, FLOOR + 3.0, L.chrome)
-	R(wr, "GrabBar", 107.2, -873.15, 109.2, -873.0, FLOOR + 3.3, FLOOR + 3.5, L.chrome)
-	paperHolder(wr, 109.5, -876.2, -1)
+	-- (Interior Design, 2027-01-01: both on the east wall, facing the open floor inside the door, at their library sizes)
+	sideToilet(wr, AT.B23, "B23")
+	local _, top = libIn(wr, "SawyerVanity", AT.B24, W, 3.6, "solid", "B24", { against = true })
+	local my = math.max(top + 0.2, FLOOR + 4.2)
+	R(wr, "Mirror", 109.44, -878.55, 109.5, -876.15, my, my + 2.8, L.mirror)
 	R(wr, "HandDryer", 106.5, -878.85, 107.2, -878.6, FLOOR + 3.6, FLOOR + 4.6, L.whiteFine)
 	ceilingLight(wr, 105.3, -876.0, 2.4, 1.2)
 	washroomGuards(wr, 101.15, -878.85, 109.5, -873)
