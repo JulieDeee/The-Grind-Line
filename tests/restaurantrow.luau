@@ -214,8 +214,7 @@ return function(given)
 		end
 	)
 
-	-- World's builder, run outside Roblox, and Interior Design's plan: the four places' pieces as boxes, by the names
-	-- docs/gameplay/RESTAURANT_ROW_NAMES.md asks for. (Once World's builder has the insides, they take this one's place.)
+	-- World's builder, run outside Roblox, insides and all, and Interior Design's plan
 	local function plan(): { any }
 		local source = fs.readFile("tools/westbridge-plan/restaurant-row-interiors.luau")
 		local cut = source:find("local function hit(a, b)", 1, true)
@@ -225,89 +224,11 @@ return function(given)
 	for _, place in plan() do
 		PLAN[place.key] = place
 	end
-	local GUESTS = {
-		coffee = { F1 = "Table", F2 = "Table", F3 = "Table", F4 = "Counter", F13 = "Chair", F15 = "Chair" },
-		bakery = { B1 = "Display", B2 = "Display", B6 = "Counter", B8 = "Counter" },
-		trattoria = { P12 = "Counter", bar = "Counter" },
-		grill = { G2 = "Table", G4 = "Table", G5 = "Table", G6 = "Bar", G12 = "Counter" },
-	}
 	local FLOOR = 0.8
-	local function furnish(model, place)
-		local own, names = PLAN[place.key], GUESTS[place.key]
-		local function group(name, parent)
-			local m = roblox.Instance.new("Model")
-			m.Name, m.Parent = name, parent
-			return m
-		end
-		local inside = group("Inside", model)
-		local guests = group("Guests", inside)
-		local function box(parent, name, r, y0, y1, solid)
-			local part = roblox.Instance.new("Part")
-			part.Name = "Body"
-			part.Size = V.new(r[3] - r[1], y1 - y0, r[4] - r[2])
-			part.CFrame = CF.new((r[1] + r[3]) / 2, (y0 + y1) / 2, (r[2] + r[4]) / 2)
-			part.CanCollide = solid
-			part.Parent = group(name, parent)
-		end
-		for _, wall in own.walls do
-			box(inside, "Wall", wall, FLOOR, 12, true)
-		end
-		for _, piece in own.pieces do
-			local r, high = piece.r, piece.high or 3
-			if piece.kind == "flat" and high < 5 and r[2] < -883 then
-				box(inside, "On", r, 4.4, 5.4, false) -- the till, the espresso machine, the pastry case
-			elseif piece.kind == "solid" or piece.kind == "table" then
-				local name = names[piece.id]
-					or (if piece.name:find("pizza bar", 1, true) then names.bar else nil)
-				box(if name then guests else inside, name or "Piece", r, FLOOR, FLOOR + high, true)
-				if name == "Display" then
-					-- the cakes and loaves: all but the 2.5 by the front door (x 90)
-					local goods = if r[3] < 90
-						then { r[1], r[2], r[3] - 2.5, r[4] }
-						else { r[1] + 2.5, r[2], r[3], r[4] }
-					box(inside, "On", goods, FLOOR + high, FLOOR + high + 1.5, false)
-				end
-			elseif
-				piece.kind == "chairs" and (piece.seats or piece.set == "h1") and piece.id ~= ""
-				or piece.set == "h1" and piece.kind == "chairs"
-			then
-				-- stools: along the longer side of their place, or four a side at the grill's high tables
-				local rows = if piece.set == "h1" then { -903.1, -898.4 } else { (r[2] + r[4]) / 2 }
-				local n = if piece.set == "h1" then 4 else piece.seats
-				for k = 1, n do
-					local along = (k - 0.5) / n
-					for _, z in rows do
-						local x = r[1] + (r[3] - r[1]) * along
-						if r[4] - r[2] > r[3] - r[1] then
-							x, z = (r[1] + r[3]) / 2, r[2] + (r[4] - r[2]) * along
-						end
-						box(guests, "Stool", { x - 0.72, z - 0.72, x + 0.72, z + 0.72 }, FLOOR, 3.9, false)
-					end
-				end
-			elseif piece.kind == "chairs" then
-				-- a café table's four; the trattoria's two, on the room's side
-				local x, z = (r[1] + r[3]) / 2, (r[2] + r[4]) / 2
-				for _, at in
-					if place.key == "coffee"
-						then { { x, z - 2 }, { x + 2, z }, { x, z + 2 }, { x - 2, z } }
-						else { { x - 1, z }, { x + 1, z } }
-				do
-					box(
-						guests,
-						"Chair",
-						{ at[1] - 0.72, at[2] - 0.8, at[1] + 0.72, at[2] + 0.8 },
-						FLOOR,
-						2.6,
-						false
-					)
-				end
-			end
-		end
-	end
 	local map, builder
 	local function row()
 		if not map then
-			map, builder = BuiltMap.restaurantRow(furnish)
+			map, builder = BuiltMap.restaurantRow(true)
 		end
 		return map, builder
 	end
@@ -483,6 +404,75 @@ return function(given)
 				PiazzaInside = { 45, 90 },
 				GrillInside = { 45, 90 },
 			}
+			-- and to wipe in each inside, about as many as its approved time was reckoned with (148, 119, 184 and 237)
+			local WIPES = {
+				CoffeeInside = { "FountainCoffee", 135, 165 },
+				BakeryInside = { "ButtercupBakery", 105, 130 },
+				PiazzaInside = { "PiazzaKitchen", 170, 205 },
+				GrillInside = { "WBGrill", 220, 255 },
+			}
+			-- Everything the guests use is wiped, each piece of it: only a chair between its table and the window isn't,
+			-- where there's nowhere to stand beside it.
+			local function eachWiped(id, job)
+				local name, least, most = table.unpack(WIPES[id])
+				local from, to = job.steps[2].first, job.steps[2].last
+				eq(
+					to - from + 1 >= least and to - from + 1 <= most,
+					true,
+					`{id}: {to - from + 1} marks to wipe`
+				)
+				local inside = (row()).Westbridge.RestaurantRow[name].Inside
+				local function box(piece)
+					local cf, size = piece:GetBoundingBox()
+					local r, l = cf.RightVector, cf.LookVector
+					return cf.Position,
+						(math.abs(r.X) * size.X + math.abs(l.X) * size.Z) / 2,
+						(math.abs(r.Z) * size.X + math.abs(l.Z) * size.Z) / 2,
+						size.Y / 2
+				end
+				local seen = {}
+				for _, piece in inside.Guests:GetChildren() do
+					local at, hx, hz, hy = box(piece)
+					local marks = 0
+					for i = from, to do
+						local s = job.spots[i]
+						if
+							math.abs(s.X - at.X) <= hx
+							and math.abs(s.Z - at.Z) <= hz
+							and s.Y <= at.Y + hy + 0.01
+						then
+							marks += 1
+						end
+					end
+					local window = id == "CoffeeInside" and piece.Name == "Chair" and at.Z < -902.5
+					eq(
+						if window then marks == 0 else marks >= 4,
+						true,
+						`{id}: {piece.Name} at ({at.X}, {at.Z}): {marks} marks`
+					)
+					seen[piece.Name] = (seen[piece.Name] or 0) + 1
+				end
+				for _, part in inside:GetDescendants() do
+					-- (Config/Floors: a table's top is wiped whole, as nothing stands on one)
+					if
+						part:IsA("BasePart")
+						and part.Transparency < 0.99
+						and not part:IsDescendantOf(inside.Guests)
+					then
+						for _, piece in inside.Guests:GetChildren() do
+							if piece.Name == "Table" then
+								local at, hx, hz, hy = box(piece)
+								local p, h = part.CFrame.Position, part.Size / 2
+								local on = math.abs(p.X - at.X) < hx + h.X
+									and math.abs(p.Z - at.Z) < hz + h.Z
+									and p.Y + h.Y > at.Y + hy + 0.01
+									and p.Y - h.Y < at.Y + hy + 2
+								eq(on, false, `{id}: {part.Name} stands on a table`)
+							end
+						end
+					end
+				end
+			end
 			for id, want in ELEVEN do
 				local npc, def = want[3], Jobs[id]
 				local site = JobService.siteFor(npc, id, p)
@@ -525,6 +515,9 @@ return function(given)
 					`{id}: {marks} marks in its first step`
 				)
 				eq(job.steps[2].last - job.steps[2].first + 1 >= 7, true, `{id}: and its second is work too`)
+				if WIPES[id] then
+					eachWiped(id, job)
+				end
 				for i = job.steps[2].first, if id == "PiazzaInside" then job.steps[2].last else 0 do
 					eq(job.spots[i].Z > -899.6, true, "the trattoria's laid tables are left alone")
 				end

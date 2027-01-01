@@ -5693,7 +5693,7 @@ for id, want in
 			65,
 			"the bakery",
 			"counters and window displays",
-			0.5, -- (much of each top is taken up by cakes and the till)
+			0.6, -- (much of each top is taken up by cakes and the till)
 		},
 		PiazzaInside = {
 			"Piazza Cleaning",
@@ -5717,7 +5717,7 @@ for id, want in
 			100,
 			"the grill",
 			"bar, counter, tables and stools",
-			0.8,
+			0.85,
 		},
 	} :: { [string]: { any } }
 do

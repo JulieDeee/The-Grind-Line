@@ -15,6 +15,8 @@ World's builder has every name already, and all seven outside jobs were played t
 
 ## Inside: one model called `Guests`
 
+**World's insides have every name (main 13d59d4b), checked 2027-01-01:** the four inside jobs are played to the end in World's own build, outside Roblox, and every piece below is wiped (`tests/restaurantrow.luau`). Only the coffee shop's three chairs between a table and the front window are left alone: there's nowhere to stand beside them.
+
 Each place's `Inside` holds one Model named **`Guests`**, and everything to be wiped is **directly in it**. Several pieces may share a name.
 
 | Name in `Guests` | What it is | Coffee | Bakery | Piazza | Grill |
@@ -32,6 +34,7 @@ Each place's `Inside` holds one Model named **`Guests`**, and everything to be w
 - **The more of B6 and B8 stays free, the better:** Bakery Cleaning has the least to wipe of the four.
 - **Piazza Kitchen's six laid tables stay out of `Guests`:** Mr. Romano says "My tables are already set, so leave those to me!" The banquettes stay out too.
 - **No inside glass is named `Glass` or `TransomGlass`** (the bakehouse's glass wall, the grill's guard, the pastry cases). Row Windows would try to wash it from the street. `CaseGlass` or `GuardGlass` is fine.
+- **Nothing stands on a `Table`.** Its top is wiped whole, so a menu or a sauce bottle on it would have marks under it.
 - **Chairs and stools walk-through,** as on the terraces.
 - **Nothing solid over a seat or a table under 5 studs up,** lamps included.
 

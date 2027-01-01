@@ -651,7 +651,7 @@ do
 				rooms = { Guests = true },
 				pin = pin,
 				names = {
-					Table = COUNTER,
+					Table = TOP, -- (nothing stands on one; the chairs' backs beside it would read as if something did)
 					Counter = COUNTER,
 					Bar = BAR,
 					Display = DISPLAY,

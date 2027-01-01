@@ -176,8 +176,9 @@ local function piece(library, name, x, y, z)
 	model.Parent = library
 end
 
--- Restaurant Row (tools/westbridge-build/RestaurantRow.luau): all but its insides, which World builds later. With
--- `inside(model, place)`, called for each place's model, a test furnishes them itself. Returns Workspace and the builder.
+-- Restaurant Row (tools/westbridge-build/RestaurantRow.luau). With `inside`, its four insides too, as World builds them
+-- (RestaurantRowInside.luau), the library's pieces as boxes at the sizes World's own test stands them at (`STANDS` in
+-- tests/restaurantrow-inside.luau; Lune can't scale a model). Returns Workspace and the builder.
 function BuiltMap.restaurantRow(inside)
 	local game = roblox.Instance.new("DataModel")
 	local library = roblox.Instance.new("Folder")
@@ -187,17 +188,23 @@ function BuiltMap.restaurantRow(inside)
 	piece(library, "CafeTable", 3.01, 2.6, 3.01)
 	piece(library, "CafeChair", 1.44, 3.1, 1.64)
 	piece(library, "Bench", 4, 2.6, 2)
+	if inside then
+		local list = fs.readFile("tests/restaurantrow-inside.luau"):match("\n\tlocal STANDS = (%b{})")
+		for name, size in luau.load("return " .. list)() do
+			piece(library, name, table.unpack(size))
+		end
+	end
 	local builder = load("RestaurantRow", game)
 	for _, section in { "Shell", "Site", "Terraces", "Lane" } do
 		builder.build(section)
 	end
-	local workspace = game:GetService("Workspace")
 	if inside then
-		for _, place in builder.PLACES do
-			inside(workspace.Westbridge.RestaurantRow:FindFirstChild(place.model), place)
+		local line = builder.build("Inside")
+		for _, wrong in { "NOT IN THE LIBRARY", "scaled down to fit" } do
+			assert(not tostring(line):find(wrong, 1, true), line)
 		end
 	end
-	return workspace, builder
+	return game:GetService("Workspace"), builder
 end
 
 -- Into the server sandbox -----------------------------------------------------------------------------
