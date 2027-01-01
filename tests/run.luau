@@ -35472,6 +35472,20 @@ test("Level 14 on the real server: a level-up card, a message or an invitation w
 	end
 end)
 
+test("the finished card: the jobs whose names tell what to do are marked, so nobody's name goes in front", function()
+	local Jobs = require("../src/shared/Config/Jobs")
+	local orders = { Put = true, Bring = true, Receive = true, Take = true, Load = true, Unload = true, Pick = true }
+	local marked = {}
+	for id, job in Jobs :: any do
+		eq(job.nameAlone == true, orders[string.match(job.displayName, "^%a+")] == true, `{id}: {job.displayName}`)
+		if job.nameAlone then
+			table.insert(marked, id)
+		end
+	end
+	table.sort(marked)
+	eq(table.concat(marked, " "), "JunctionCrossDock ProduceBringOut ProducePutAway")
+end)
+
 test("Level 14 on the real server: calls offer forklift work to certified players only, and nothing shows switched off", function()
 	local LIST = { "JunctionCrossDock", "ProduceBringOut", "ProducePutAway" }
 	local others = {

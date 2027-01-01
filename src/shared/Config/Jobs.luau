@@ -225,6 +225,9 @@ export type JobDef = {
 	-- Nil: it is its own kind of job.
 	like: string?,
 	displayName: string,
+	-- (2027-01-01) Its name tells what to do ("Put the Delivery Away"), so the finished card shows it with no person in
+	-- front: never "Mr. Ortiz's Put the Delivery Away".
+	nameAlone: boolean?,
 	-- How customers talk about it (Util/Dialogue): "some {work}", "{done} looked great".
 	work: string,
 	done: string,
@@ -4042,6 +4045,7 @@ local function forkliftJob(t: any): JobDef
 	return {
 		id = t.id,
 		displayName = t.displayName,
+		nameAlone = true,
 		work = t.work,
 		done = t.done,
 		order = t.order,
