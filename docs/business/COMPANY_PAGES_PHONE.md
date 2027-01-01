@@ -5,8 +5,9 @@ game before it opens** (`docs/world/APPROVALS_2026-12-31.md`, item 16). They're 
 **switched off**: nothing shows until `Levels.COMPANIES` is true, and that switch doesn't exist yet. Nothing here has been in Studio.
 The words and the examples are Department 05's (`COMPANY_PAGES.md`); the server's steps are in `COMPANY_STEP_1.md`.
 
-**Pictures** (not in git): `captures/business-pages-phone-2026-12-31/`. Sheets 1 to 9 are the approved ones, with 40% for the
-employee and 60% for the company. Sheet 10 is new: the small cards the pages needed once they worked, with words Julie hasn't seen.
+**Pictures** (not in git): `captures/business-pages-phone-2026-12-31/`. Sheets 1 to 9 are the approved ones. Sheet 9 has Julie's
+shares of 2027-01-01 (`APPROVALS_2027-01-01.md`, item 6): 25% of the extra stop for the employee who finishes it, 75% for the company.
+In its example a $220 stop pays $55 in wages. Until then it had 40% and 60%. Sheet 10 is new: the small cards the pages needed once they worked, with words Julie hasn't seen.
 Drawn from the game's own files at five sizes: the usual phone, the bigger phone sideways and upright, a computer, and the two
 smallest phones (568×262 and 320×510).
 
@@ -80,7 +81,8 @@ part of the contract's note. "You're open for business!" is left out over the li
 
 - Standard's own icon: Julie's yes, the upload, its id.
 - Gameplay's server, then the pages against it.
-- The team's pages (Level 18) are drawn, not wired: hiring isn't part of the first step.
+- The team's pages (Level 18) are drawn, not wired: hiring isn't part of the first step. No built page names the shares; when the
+  recruitment desk's page is built, "Keeps 25% of what that stop pays. The company keeps 75%." takes both figures from the server's config.
 - `Phone/PropertyView`, bigger phone held sideways: a long property's name comes close to its price (15 points left).
 - To look at in Studio: the last stop's reward on the smallest phone, with a long company name on its own line and a job name on two. By the
   sums it reaches about 15 points into the top bar (about 9 today, at a whole property's last stop), in the middle, clear of Roblox's buttons.

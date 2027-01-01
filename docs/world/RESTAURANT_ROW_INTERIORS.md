@@ -8,7 +8,7 @@ On 2027-01-01 Julie asked for Restaurant Row to be finished: "go ahead and finis
 
 - **Picture 51:** `westbridge/51-restaurant-row-interiors.svg` (the four places from above, drawn to size, with every piece numbered as in the lists below).
 - **The plan and its checks:** `tools/westbridge-plan/restaurant-row-interiors.luau`. Run `lune run tools/westbridge-plan/restaurant-row-interiors` from the repo folder. It checks every rule below, prints the piece lists and redraws picture 51. If World's builder moves a wall or a model needs a bigger place, change the numbers there and run it again.
-- **Generated pieces:** three. World made them on 2026-12-31 and they're in Studio, hidden. Julie kept two as made: the espresso machine and the round bar stool, whose seat is darkened to a deep oxblood (APPROVALS_2026-12-31 item 14). The third, the all-clay pizza oven, waits: its place stays empty until Julie sees its pictures and says yes (item 19). Their names, ids and sizes are in "The generated pieces" below. Nothing else here is generated.
+- **Generated pieces:** three. World made them on 2026-12-31 and they're in Studio, hidden. Julie kept two as made: the espresso machine and the round bar stool, in its own bright red (APPROVALS_2027-01-01 item 10, in place of the deep oxblood of APPROVALS_2026-12-31 item 14). The third, the all-clay pizza oven, waits: its place stays empty until Julie sees its pictures and says yes (item 19). Their names, ids and sizes are in "The generated pieces" below. Nothing else here is generated.
 
 ## The four places at a glance
 
@@ -69,7 +69,7 @@ None of the four uses anything from The Copper Spoon's dining room. That rules o
 ### WB Grill: the grill bar
 
 - **Walls and floor:** dark brick walls, light polished concrete.
-- **Seats:** two oxblood leather booths back to back along the west wall. Two butcher-block high tables for four end to end in the big steel-grid window, with eight stools. Five stools at the chef's counter, facing the fire. All eighteen of the grill's stools are the round bar stool, its seat deep oxblood to match the booths.
+- **Seats:** two oxblood leather booths back to back along the west wall. Two butcher-block high tables for four end to end in the big steel-grid window, with eight stools. Five stools at the chef's counter, facing the fire. All eighteen of the grill's stools are the round bar stool, in its own bright red beside the oxblood booths.
 - **The bar:** dark oak on the east wall, inside the door, with five round bar stools, beer taps and a back bar of oak shelves, bottles and a mirror.
 - **The open grill:** at the back, behind a dark brick counter with a thick oak ledge and a glass guard. The charcoal grill, griddle and fryers stand under one black hood.
 - **Lights:** black cage pendants.
@@ -164,7 +164,7 @@ Positions are world studs (x east, z north as −). "Centre" is the middle of ea
 | P11 | wine rack on the west wall | 111, -891.5 | 1 × 11 | east | parts | parts |
 | P12 | the pass counter (white marble-look top, cream tiles with a terracotta band) | 113.75, -884.75 | 6.5 × 2.5 | the square (north) | parts | parts |
 | P13 | the pass flap (3 wide) | 118.5, -884.75 | 3 × 2.5 | - | parts | parts |
-| P14 | pizza bar stools, 8 | 130, -887 | 18 × 2 | - | 8 BarStoolCandidate, the seat deep oxblood | **kept** |
+| P14 | pizza bar stools, 8 | 130, -887 | 18 × 2 | - | 8 BarStoolCandidate, in its own bright red | **kept** |
 | P15 | basil in small terracotta pots, olive oil, a stack of plates on the pass | 130, -884.75 | - | - | parts | parts |
 | P16 | wood-fired pizza oven (its mouth to the room) | 126.5, -876 | 6 × 6 | the square (north) | PizzaOvenTerracottaCandidate with its top repainted: an all-clay dome and arch on a brick base. The place stays empty until Julie says yes | **waits** |
 | P17 | cold room (white panels, a door on its north face) | 113.5, -875.75 | 6 × 5.5 | the square (north) | Copper Spoon's WalkIns (parts) | parts |
@@ -185,15 +185,15 @@ Positions are world studs (x east, z north as −). "Centre" is the middle of ea
 | G2 | booth table for four (butcher-block oak, black base) | 152.75, -900.75 | 4.5 × 2.5 | - | parts | parts |
 | G3 | booth bench (back to back with the first booth's) | 152.75, -896.5 | 4.5 × 2 | the back (south) | parts | parts |
 | G4 | booth table for four | 152.75, -894.25 | 4.5 × 2.5 | - | parts | parts |
-| G5 | two high tables for four, end to end in the window (butcher-block tops, black bases) | 167.25, -900.75 | 10.5 × 2.5 | - | parts; 8 BarStoolCandidate round them, the seat deep oxblood | parts |
+| G5 | two high tables for four, end to end in the window (butcher-block tops, black bases) | 167.25, -900.75 | 10.5 × 2.5 | - | parts; 8 BarStoolCandidate round them, in its own bright red | parts |
 | G6 | the bar (dark oak top, black panelled front, a dark foot rail) | 182.55, -891.8 | 2.5 × 11.6 | west | parts | parts |
 | G7 | the bar's north end | 182.65, -897.75 | 2.7 × 0.3 | - | parts | parts |
 | G8 | the bar flap (3 wide) | 185.5, -897.75 | 3 × 0.3 | - | parts | parts |
-| G9 | bar stools, 5 | 180.3, -891.8 | 2 × 10.6 | - | 5 BarStoolCandidate, the seat deep oxblood | **kept** |
+| G9 | bar stools, 5 | 180.3, -891.8 | 2 × 10.6 | - | 5 BarStoolCandidate, in its own bright red | **kept** |
 | G10 | back bar (oak shelves, bottles, a mirror, beer coolers under) | 188.4, -890.55 | 1.2 × 14.1 | west | parts | parts |
 | G11 | beer taps on the bar (black and oak) | 182.5, -892 | - | - | parts | parts |
 | G12 | the grill counter (dark brick front, thick oak ledge, a glass guard) | 172.4, -884.75 | 22.8 × 2.5 | the square (north) | parts | parts |
-| G13 | chef's counter stools, 5, facing the fire | 167, -887 | 11 × 2 | - | 5 BarStoolCandidate, the seat deep oxblood | **kept** |
+| G13 | chef's counter stools, 5, facing the fire | 167, -887 | 11 × 2 | - | 5 BarStoolCandidate, in its own bright red | **kept** |
 | G14 | the grill line: charcoal grill, griddle, two fryers, under one black hood | 166.4, -874.5 | 10.2 × 3 | the square (north) | Copper Spoon's Charbroiler, Griddle, Fryers, Hood (parts: save them as a piece) | parts |
 | G15 | range and combi oven, side by side on the west wall | 162.8, -879.75 | 3 × 7.5 | east | CateringRange, CateringCombi | have |
 | G16 | cold room (white panels, a door on its north face) | 185.9, -875.75 | 6.2 × 5.5 | the square (north) | Copper Spoon's WalkIns (parts) | parts |
@@ -230,7 +230,7 @@ Julie said yes to nine new pieces for Restaurant Row, the bank and the daycare: 
 | Model in GrindLineAssets | Generated asset id | Size, x × y × z (studs) | Triangles | Julie | Where it goes |
 |---|---|---|---|---|---|
 | EspressoMachineCandidate | 118859709755765 | 1.55 × 1.80 × 2.24 | 3,274 | kept | Fountain Coffee's counter, F7 |
-| BarStoolCandidate | 92793159569493 | 1.31 × 2.50 × 1.32 | 3,172 | kept, the seat darkened | 26 stools: Piazza Kitchen's pizza bar, P14 (8); WB Grill's window tables, G5 (8), bar, G9 (5) and chef's counter, G13 (5) |
+| BarStoolCandidate | 92793159569493 | 1.31 × 2.50 × 1.32 | 3,172 | kept as made, bright red | 26 stools: Piazza Kitchen's pizza bar, P14 (8); WB Grill's window tables, G5 (8), bar, G9 (5) and chef's counter, G13 (5) |
 | PizzaOvenTerracottaCandidate | 127655468693531 | 6.00 × 7.46 × 5.98 | 9,586 | waits for the all-clay top's pictures | Piazza Kitchen, P16, left empty until Julie says yes |
 | PizzaOvenCandidate (the red one) | 139839438274333 | 6.00 × 6.61 × 5.93 | 6,434 | not used, as Julie asked | nowhere |
 | ParasolCandidate (Canopy, Pole, Base) | 86838592581740 | 6.4 × 8.9 × 6.4 | 3,736 | kept, tinted green, blue or cream | the terraces outside, built with the fronts (picture 48), not these insides |
@@ -248,7 +248,7 @@ The last five are for `BANK_AND_DAYCARE_INTERIORS.md`, not Restaurant Row. The t
    - **No grinder.** Built from parts, it read as a plain black block beside the machine (World's picture, 2027-01-01), so it's left out. No tenth piece.
 2. **The round bar stool** (26 in all).
    - **As made:** a round seat with a low back, on one black post with a foot ring and a round black base. The seat came out bright red.
-   - **Its colour:** Julie kept it with the red darkened (item 14). The seat is a deep oxblood, about RGB 100, 36, 34, the same as WB Grill's booths. World tints it when it's placed, as with the parasol. If the tint in the picture Julie saw is on record, that one wins. The post, ring and base stay black.
+   - **Its colour:** it stays in its own bright red. Julie first kept it with the red darkened (APPROVALS_2026-12-31 item 14). Darkening it in Studio needed an upload, which Roblox refused, and on 2027-01-01 Julie said "i like the brighter red bar stools" (APPROVALS_2027-01-01 item 10). So there's no tint and no upload. The post, ring and base stay black.
    - **Its size:** 1.31 × 1.32 and 2.5 tall, for the pass, the bar and the high tables (3.6 to 3.8 high). It's walk-through like the chairs. Each stool zone is 2 deep (the stool plus 0.5 to pull it out), with 2.1 or more per stool along the counter.
 3. **The pizza oven** (Piazza Kitchen, P16): it **waits**.
    - **The oven:** the terracotta oven as generated, `PizzaOvenTerracottaCandidate`, 6.00 × 7.46 × 5.98 with its black flue.
@@ -265,7 +265,7 @@ Pieces built from parts, new to these four, with one builder each: the pastry ca
 - **Positions:** each piece's place is in the lists. Centre each library model in its place, facing where the list says. If a model turns out bigger than its place, change the place in the script and run it again: it says at once whether every rule still holds.
 - **Lights:** the counts above are the most each place uses. None casts shadows. The trattoria has 11 until its oven is in, since the light in the oven's mouth comes with the oven.
 - **Materials:**
-  - No Metal on anything seen, because it reads brass on phones. The grill's table bases, cage pendants and beer taps are a dark painted finish. The till and the espresso machine keep their own looks, and so do the stools, except for the seat's deep oxblood.
+  - No Metal on anything seen, because it reads brass on phones. The grill's table bases, cage pendants and beer taps are a dark painted finish. The till, the espresso machine and the stools keep their own looks.
   - No Fabric on the trattoria's cloths: a plain cream finish.
   - Hospitality.placeSetting's own charger is gold Metal, so pass `opts.charger` with a cream ceramic look. It always lays a goblet and a champagne flute, so the trattoria needs it to take an option to leave the flute out.
 - **For the jobs:**

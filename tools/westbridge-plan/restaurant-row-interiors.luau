@@ -236,7 +236,7 @@ table.insert(PLACES, {
 		{ id = "P12", name = "the pass counter (white marble-look top, cream tiles with a terracotta band)", r = { 110.5, -886.0, 117.0, -883.5 }, kind = "solid", status = "parts", lib = "parts", face = "N", high = 3.6 },
 		{ id = "P13", name = "the pass flap (3 wide)", r = { 117.0, -886.0, 120.0, -883.5 }, kind = "gate", status = "parts", lib = "parts", high = 3.6 },
 		{ id = "", name = "the pass counter, the pizza bar", r = { 120.0, -886.0, 139.85, -883.5 }, kind = "solid", status = "parts", lib = "parts", face = "N", high = 3.6 },
-		{ id = "P14", name = "pizza bar stools, 8", r = { 121.0, -888.0, 139.0, -886.0 }, kind = "chairs", set = "bar", seats = 8, status = "new", lib = "8 BarStoolCandidate, the seat deep oxblood", access = true },
+		{ id = "P14", name = "pizza bar stools, 8", r = { 121.0, -888.0, 139.0, -886.0 }, kind = "chairs", set = "bar", seats = 8, status = "new", lib = "8 BarStoolCandidate, in its own bright red", access = true },
 		{ id = "P15", name = "basil in small terracotta pots, olive oil, a stack of plates on the pass", r = { 124.0, -885.0, 136.0, -884.5 }, kind = "flat", status = "parts", lib = "parts" },
 		-- the open kitchen, seen over the pass
 		{ id = "P16", name = "wood-fired pizza oven (its mouth to the room)", r = { 123.5, -879.0, 129.5, -873.0 }, kind = "solid", status = "waits", lib = "PizzaOvenTerracottaCandidate with its top repainted: an all-clay dome and arch on a brick base. The place stays empty until Julie says yes", face = "N", high = 8.0 },
@@ -294,19 +294,19 @@ table.insert(PLACES, {
 		{ id = "G4", name = "booth table for four", r = { 150.5, -895.5, 155.0, -893.0 }, kind = "table", set = "b2", seats = 4, status = "parts", lib = "parts", high = 2.6, access = true },
 		{ id = "", name = "booth bench", r = { 150.5, -893.0, 155.0, -891.0 }, kind = "solid", status = "parts", lib = "parts", face = "N", high = 4.4 },
 		-- the long high table in the big window
-		{ id = "G5", name = "two high tables for four, end to end in the window (butcher-block tops, black bases)", r = { 162.0, -902.0, 172.5, -899.5 }, kind = "table", set = "h1", seats = 8, status = "parts", lib = "parts; 8 BarStoolCandidate round them, the seat deep oxblood", high = 3.6 },
+		{ id = "G5", name = "two high tables for four, end to end in the window (butcher-block tops, black bases)", r = { 162.0, -902.0, 172.5, -899.5 }, kind = "table", set = "h1", seats = 8, status = "parts", lib = "parts; 8 BarStoolCandidate round them, in its own bright red", high = 3.6 },
 		{ id = "", name = "its stools, four a side", r = { 162.0, -904, 172.5, -897.5 }, kind = "chairs", set = "h1" },
 		-- the bar along the east wall, inside the door
 		{ id = "G6", name = "the bar (dark oak top, black panelled front, a dark foot rail)", r = { 181.3, -897.6, 183.8, -886.0 }, kind = "solid", status = "parts", lib = "parts", face = "W", high = 3.8 },
 		{ id = "G7", name = "the bar's north end", r = { 181.3, -897.9, 184.0, -897.6 }, kind = "solid", status = "parts", lib = "parts", high = 3.8 },
 		{ id = "G8", name = "the bar flap (3 wide)", r = { 184.0, -897.9, 187.0, -897.6 }, kind = "gate", status = "parts", lib = "parts", high = 3.8 },
 		{ id = "", name = "the bar's north end", r = { 187.0, -897.9, 189.0, -897.6 }, kind = "solid", status = "parts", lib = "parts", high = 3.8 },
-		{ id = "G9", name = "bar stools, 5", r = { 179.3, -897.1, 181.3, -886.5 }, kind = "chairs", set = "bar", seats = 5, status = "new", lib = "5 BarStoolCandidate, the seat deep oxblood", access = true },
+		{ id = "G9", name = "bar stools, 5", r = { 179.3, -897.1, 181.3, -886.5 }, kind = "chairs", set = "bar", seats = 5, status = "new", lib = "5 BarStoolCandidate, in its own bright red", access = true },
 		{ id = "G10", name = "back bar (oak shelves, bottles, a mirror, beer coolers under)", r = { 187.8, -897.6, 189.0, -883.5 }, kind = "solid", status = "parts", lib = "parts", face = "W", high = 8.0 },
 		{ id = "G11", name = "beer taps on the bar (black and oak)", r = { 182.0, -893.0, 183.0, -891.0 }, kind = "flat", status = "parts", lib = "parts" },
 		-- the open grill at the back, seen over its counter; the chef's counter stools along it
 		{ id = "G12", name = "the grill counter (dark brick front, thick oak ledge, a glass guard)", r = { 161.0, -886.0, 183.8, -883.5 }, kind = "solid", status = "parts", lib = "parts", face = "N", high = 3.8 },
-		{ id = "G13", name = "chef's counter stools, 5, facing the fire", r = { 161.5, -888.0, 172.5, -886.0 }, kind = "chairs", set = "chef", seats = 5, status = "new", lib = "5 BarStoolCandidate, the seat deep oxblood", access = true },
+		{ id = "G13", name = "chef's counter stools, 5, facing the fire", r = { 161.5, -888.0, 172.5, -886.0 }, kind = "chairs", set = "chef", seats = 5, status = "new", lib = "5 BarStoolCandidate, in its own bright red", access = true },
 		{ id = "G14", name = "the grill line: charcoal grill, griddle, two fryers, under one black hood", r = { 161.3, -876.0, 171.5, -873.0 }, kind = "solid", status = "parts", lib = "Copper Spoon's Charbroiler, Griddle, Fryers, Hood (parts: save them as a piece)", face = "N", high = 9.0 },
 		{ id = "G15", name = "range and combi oven, side by side on the west wall", r = { 161.3, -883.5, 164.3, -876.0 }, kind = "solid", status = "have", lib = "CateringRange, CateringCombi", face = "E", high = 6.0 },
 		{ id = "G16", name = "cold room (white panels, a door on its north face)", r = { 182.8, -878.5, 189.0, -873.0 }, kind = "solid", status = "parts", lib = "Copper Spoon's WalkIns (parts)", face = "N", high = 9.0 },
