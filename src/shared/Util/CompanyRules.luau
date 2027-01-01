@@ -54,6 +54,7 @@ export type Company = {
 	Served: { [string]: number }, -- customer id -> the jobs done for them (the wall)
 	Books: Books,
 	Team: { [string]: any }, -- from Level 18 (not built yet)
+	Needs: number?, -- what a server must know to change any of it (Companies.SAVE); nil: 1
 }
 export type Saved = {
 	Open: string,
@@ -95,7 +96,9 @@ end
 -- Is there something in it this server doesn't know? Then nothing of it is changed: an older server never
 -- empties a newer company.
 local function isNewer(company: any): boolean
-	if type(company.Kind) == "string" and not Companies.kindById[company.Kind] then
+	if countOf(company.Needs) > Companies.SAVE then
+		return true -- (settle would lose what a later server keeps in a contract, the unit or the books)
+	elseif type(company.Kind) == "string" and not Companies.kindById[company.Kind] then
 		return true
 	elseif company.Ready ~= nil and company.Ready ~= "" and not Companies.readyById[company.Ready] then
 		return true
@@ -198,6 +201,7 @@ local function settle(company: any, now: number)
 	company.Served = countsOf(company.Served)
 	company.Books = booksOf(company.Books, now)
 	company.Team = tableOf(company.Team)
+	company.Needs = if countOf(company.Needs) > 1 then countOf(company.Needs) else nil
 	local contracts = {}
 	for id, saved in tableOf(company.Contracts) do
 		local signed: any = tableOf(saved)
@@ -341,12 +345,25 @@ function CompanyRules.jobsDone(data: any, kind: string): number
 	return done
 end
 
--- May they do this kind of work? If not, why, and the level it opens at or the jobs still missing.
-local function kindOpen(data: any, level: number, id: string): (string?, number?)
+-- The contract they'd be offered first with this kind: a new company, or theirs (`company`) once it's changed to it.
+-- nil: there's none they could sign now.
+local function firstWith(company: Company?, kind: string, me: Standing): Companies.Contract?
+	local as: any = {
+		Kind = kind,
+		Contracts = {},
+		Finished = if company then company.Finished else {},
+		Ended = if company then company.Ended else {},
+	}
+	return CompanyRules.offers(as, me)[1]
+end
+
+-- May they do this kind of work? If not, why, and the level it opens at or the jobs still missing. One with nothing to
+-- sign isn't at the desk (CompanyRules.view), so nobody is told why.
+local function kindOpen(data: any, me: Standing, id: string, company: Company?): (string?, number?)
 	local kind = Companies.kindById[id]
-	if kind.level > level then
+	if kind.level > me.level then
 		return "Kind", kind.level
-	elseif not Companies.hasContracts(id) then
+	elseif not firstWith(company, id, me) then
 		return "Unknown", nil
 	end
 	local missing = Companies.JOBS_FIRST - CompanyRules.jobsDone(data, id)
@@ -390,7 +407,7 @@ function CompanyRules.register(
 	elseif not check.near then
 		return false, "NotHere"
 	end
-	local closed, n = kindOpen(data, me.level, kind)
+	local closed, n = kindOpen(data, me, kind)
 	if closed then
 		return false, closed, n
 	end
@@ -490,7 +507,7 @@ function CompanyRules.changeKind(
 	elseif not check.near then
 		return false, "NotHere"
 	end
-	local closed, n = kindOpen(data, me.level, known.id)
+	local closed, n = kindOpen(data, me, known.id, company)
 	if closed then
 		return false, closed, n
 	end
@@ -804,9 +821,15 @@ export type Around = { name: string?, follows: string?, places: any }
 function CompanyRules.view(data: any, me: Standing, around: Around, now: number): any
 	local company, newer = CompanyRules.find(data, now)
 	local kinds, ready = {}, {}
+	-- a kind is at the desk only with something to sign: now, or for one that comes later, at its level. Theirs always
+	-- is (the pages take its name from here).
 	for _, kind in Companies.KINDS do
-		if kind.level > me.level or Companies.hasContracts(kind.id) then
-			local first = Companies.first(kind.id, math.max(me.level, kind.level))
+		local later = kind.level > me.level
+		local first =
+			firstWith(company, kind.id, if later then { level = kind.level, stars = math.huge } else me)
+		local theirs = company ~= nil and company.Kind == kind.id
+		if first or theirs then
+			first = first or Companies.first(kind.id, me.level)
 			table.insert(kinds, {
 				id = kind.id,
 				name = kind.name,

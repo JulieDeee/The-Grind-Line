@@ -29,7 +29,7 @@ return function(given)
 	end
 	local function same(a: any, b: any): boolean
 		if type(a) ~= "table" or type(b) ~= "table" then
-			return a == b
+			return a == b or (a ~= a and b ~= b) -- (what isn't a number is the same as itself here)
 		end
 		for key, value in a do
 			if not same(value, b[key]) then
@@ -117,7 +117,7 @@ return function(given)
 						'properties("WillowCrescent", "WillowCrescent", "WillowCrescent")'
 					)
 					eq(n, 1, "Fernway's visits")
-					return out
+					return if o.companies then o.companies(out) else out
 				end
 			end
 			local ground = made.prepare
@@ -278,7 +278,6 @@ return function(given)
 			"with Level 16 open, these could be signed (the Community Center's wait for Level 17's jobs)"
 		)
 		for _, kind in { "Grounds", "Cleaning", "Property" } do
-			eq(open.hasContracts(kind), true, `{kind}: something to sign`)
 			for level = 17, 20 do
 				local company = { Kind = kind, Contracts = {}, Finished = {}, Ended = {} }
 				eq(
@@ -1360,6 +1359,30 @@ return function(given)
 				["a unit"] = function(c: any)
 					c.Unit = { Id = "Unit44", At = 1, Price = 9000, Currency = "Cash" }
 				end,
+				["what Level 18 saves"] = function(c: any)
+					c.Needs = 2
+					c.Team = { ["1"] = { Name = "Ben", Level = 1, At = 1 } }
+					c.Unit = { Id = "Unit1", At = 1, Price = 3000, Currency = "Cash", Desk = "Oak" }
+					c.Contracts = {
+						FernwayProperties = {
+							At = 1,
+							Visit = 2,
+							Started = true,
+							Done = { WillowYardsOneToThree = true },
+							Team = { ["1"] = { Job = "CommonsFlowerBeds", From = "Tran", Done = false } },
+						},
+					}
+					c.Books.Lines = {
+						{
+							At = 1,
+							Job = "CommonsFlowerBeds",
+							From = "Tran",
+							By = "Ben",
+							In = 280,
+							Wages = 112,
+						},
+					}
+				end,
 				["a second company"] = function(_, saved: any)
 					saved.Open = "2"
 					saved.List["2"] = { Kind = "Grounds", Anything = true }
@@ -1407,6 +1430,138 @@ return function(given)
 			world.leave(p)
 		end
 		bench.noTrouble(world)
+	end)
+
+	test("Company: the number in the save is only a later server's, and one that knows it goes on", function()
+		local function read(world: any, needs: any): (any, boolean)
+			local p = owner(world)
+			local data = world.data[p]
+			data.Companies.List["1"].Needs = needs
+			local company, newer = world.require("src/Shared/Util/CompanyRules").find(data, 1798700000)
+			return if company then { Needs = company.Needs, Name = company.Ready } else nil, newer
+		end
+		local world = town()
+		eq(world.config("Companies").SAVE, 1, "today's")
+		for _, needs in { 1, 0, -3, 0 / 0, math.huge, "2", true, {} } :: { any } do
+			local company, newer = read(world, needs)
+			eq(newer, false, `{needs}: this server's own`)
+			eq(company.Name == "LongLawnCompany" and company.Needs, nil, `{needs}: and not kept`)
+		end
+		eq(select(2, read(world, nil)), false, "without one")
+		eq(select(2, read(world, 2)), true, "a later one's")
+		-- Level 18's server
+		local later = town({
+			companies = function(source: string): string
+				local out, n = source:gsub("\nCompanies%.SAVE = 1\n", "\nCompanies.SAVE = 2\n")
+				eq(n, 1, "its number")
+				return out
+			end,
+		})
+		local company, newer = read(later, 2)
+		eq(not newer and company.Needs, 2, "known there, and it stays in the save")
+		eq(select(2, read(later, 3)), true, "but not the one after")
+		bench.noTrouble(world)
+	end)
+
+	test("Company: a kind is at the desk only with a contract this player could sign", function()
+		-- Car Care with two contracts, the first with a job nobody can have yet
+		local function carCare(jobId: string): (string) -> string
+			return function(source: string): string
+				local out, n = source:gsub(
+					"\nCompanies%.CONTRACTS = {\n",
+					`%0\{ id = "SpaBig", kind = "CarCare", npcId = "Delgado", name = "The Auto Spa's big rounds", line = "",`
+						.. ` visits = visit("FleetWashRouteSix", "AutoSpaContractSix"), levels = \{ 18, 20 },`
+						.. ` first = \{ 18, math.huge } },\n`
+						.. `\{ id = "SpaRounds", kind = "CarCare", npcId = "Delgado", name = "The Auto Spa's rounds", line = "",`
+						.. ` visits = visit("FleetWashRouteSix", "{jobId}"), levels = \{ 18, 19 } },\n`
+				)
+				eq(n, 1, "Car Care's contracts")
+				return out
+			end
+		end
+		local function atDesk(world: any, level: number, stars: number?, change: ((any) -> ())?): string
+			local data = saveAt(world, level)
+			data.Stars = stars or 30
+			if change then
+				change(data)
+			end
+			local p = world.join(data, DESK)
+			local out = {}
+			for _, kind in world.ask(p, "GetCompany").kinds do
+				table.insert(out, `{kind.id} {kind.level}: {kind.first}, {kind.firstName}`)
+			end
+			world.leave(p)
+			return table.concat(out, "; ")
+		end
+		local FERNWAY_FIRST = "Grounds 17: Langford, Fernway's properties"
+		local TRAVEL = "Cleaning 17: Dawson, The Travel Center"
+		local LANES = "Property 17: Bennett, Town Hall and the bike lanes"
+
+		-- today: Car Care has none, so it isn't promised either; and the Community Center's jobs aren't open
+		local world = town()
+		for _, level in { 12, 17, 18 } do
+			eq(atDesk(world, level), `{FERNWAY_FIRST}; {TRAVEL}; {LANES}`, `Level {level}`)
+		end
+		eq(atDesk(world, 19), FERNWAY_FIRST, "Level 19: the others' wait for Level 17's jobs")
+		local p = world.join(saveAt(world, 19, nil, { WindowCleaning = 20, LawnMowing = 20 }), DESK)
+		local cash = world.data[p].Cash
+		for _, kind in { "Cleaning", "CarCare" } do
+			local answer = act(world, p, "Register", { kind = kind, ready = "LongLawnCompany", price = 2000 })
+			eq(answer.ok == false and answer.reason, "Unknown", `{kind}: not to be registered`)
+		end
+		eq(world.data[p].Cash, cash, "nor paid for")
+		world.leave(p)
+
+		-- a company whose kind has nothing to sign just now is still that kind, with its name on the pages
+		local function cleaners(data: any)
+			data.Companies = {
+				Open = "1",
+				Invite = { Rings = 1, At = 5, Answer = "Show" },
+				List = { ["1"] = { Kind = "Cleaning", Ready = "LongLawnCompany", At = 1, Level = 17 } },
+			}
+		end
+		local theirs = atDesk(world, 19, nil, cleaners)
+		eq(
+			theirs,
+			`{FERNWAY_FIRST}; Cleaning 17: Collins, The Community Center`,
+			"theirs is always there, and so is what they could change to"
+		)
+		-- one they've had doesn't come first again
+		eq(
+			atDesk(world, 17, nil, function(data)
+				cleaners(data)
+				data.Companies.List["1"].Kind = "Property"
+				data.Companies.List["1"].Ended = { FernwayProperties = 1 }
+			end),
+			`{FERNWAY_FIRST}; {TRAVEL}; {LANES}`,
+			"ended once, it's still one to sign"
+		)
+		bench.noTrouble(world)
+
+		-- with jobs that are open, it's promised below its level, and there from then on
+		local ready = town({ companies = carCare("FleetWashRoute") })
+		local SPA = "CarCare 18: Delgado, The Auto Spa's rounds"
+		eq(
+			atDesk(ready, 17),
+			`{FERNWAY_FIRST}; {TRAVEL}; {LANES}; {SPA}`,
+			"coming at 18, with the one they'd get"
+		)
+		eq(atDesk(ready, 18), `{FERNWAY_FIRST}; {TRAVEL}; {LANES}; {SPA}`, "at 18")
+		eq(atDesk(ready, 20), FERNWAY_FIRST, "at 20 only its big rounds are left, and they aren't open")
+		p = ready.join(saveAt(ready, 18, nil, { FleetWashRoute = 10 }), DESK)
+		local answer =
+			act(ready, p, "Register", { kind = "CarCare", ready = "LongLawnCompany", price = 2000 })
+		eq(answer.ok and answer.view.company.kind, "CarCare", "registered")
+		eq(answer.view.company.offers[1].id, "SpaRounds", "and the first contract is the one the desk named")
+		ready.leave(p)
+		bench.noTrouble(ready)
+
+		-- and while none of their jobs is open, it isn't there at all
+		local closed = town({ companies = carCare("AutoSpaContractSeven") })
+		for _, level in { 17, 18, 20 } do
+			eq(atDesk(closed, level):find("CarCare"), nil, `Level {level}: nothing of it`)
+		end
+		bench.noTrouble(closed)
 	end)
 
 	test("Company: a broken save is put right, whatever's in it, and every step still works", function()
@@ -1473,6 +1628,7 @@ return function(given)
 			Ended = {},
 			Served = { Langford = 4 },
 			Team = {},
+			Needs = 1,
 			Books = {
 				Jobs = 4,
 				Visits = 1,

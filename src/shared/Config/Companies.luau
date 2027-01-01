@@ -64,6 +64,10 @@ function Companies.contractsAt(level: number): number
 	return if level >= Companies.SECOND_CONTRACT_LEVEL then 2 else 1
 end
 
+-- How much of a saved company this server knows. A later version that saves more in one writes its own number on it,
+-- as `Needs` (hiring at Level 18: 2), and a server that knows less leaves that company alone (Util/CompanyRules).
+Companies.SAVE = 1
+
 ----------------------------------------------------------------------------------------------------
 -- What a company does
 ----------------------------------------------------------------------------------------------------
@@ -73,7 +77,7 @@ Companies.KINDS = {
 	{ id = "Grounds", name = "Grounds Care", skill = "Landscaping", level = 17 },
 	{ id = "Cleaning", name = "Cleaning", skill = "Cleaning", level = 17 },
 	{ id = "Property", name = "Property Care", skill = "PropertyMaintenance", level = 17 },
-	-- (It has no contracts and no ready names yet, so from Level 18 on it isn't shown until it has: Companies.ready)
+	-- (It has no contracts and no ready names yet. It's shown, as coming at 18 too, once there's one to sign.)
 	{ id = "CarCare", name = "Car Care", skill = "AutomotiveCare", level = 18 },
 } :: { Kind }
 Companies.kindById = {} :: { [string]: Kind }
@@ -350,16 +354,6 @@ function Companies.first(kind: string, level: number): Contract?
 		end
 	end
 	return nil
-end
-
--- Is there any work for this kind of company at all? (Car Care's isn't written yet.)
-function Companies.hasContracts(kind: string): boolean
-	for _, contract in Companies.CONTRACTS do
-		if contract.kind == kind then
-			return true
-		end
-	end
-	return false
 end
 
 ----------------------------------------------------------------------------------------------------

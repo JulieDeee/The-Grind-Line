@@ -157,6 +157,12 @@ local function build(): any
 			Companies = function(source: string): string
 				source =
 					source:gsub('visit%("ParkPaths", "ParkLawns"%)', 'visit("LindenParking", "TownhomeLawn")')
+				-- (Car Care's own contracts aren't written yet: one stands in, so the desk says what comes at 18)
+				source = source:gsub(
+					"\nCompanies%.CONTRACTS = {\n",
+					'%0{ id = "SpaRounds", kind = "CarCare", npcId = "Delgado", name = "The Auto Spa\'s rounds", line = "",'
+						.. ' visits = visit("FleetWashRoute", "FleetWashRouteSix"), levels = { 18, 20 } },\n'
+				)
 				return (source:gsub("Companies%.NAME_SECONDS = 60", "Companies.NAME_SECONDS = 0"))
 			end,
 			-- (as the engine does it: a deferred thread runs after this one)

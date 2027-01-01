@@ -48,6 +48,7 @@ Companies = {
 				Lines = {},                  -- the last 20, newest first: { At, Job, From, In, Wages }
 			},
 			Team = {},                       -- from Level 18: COMPANY_HIRING.md section 10
+			Needs = nil,                     -- only a later version writes it (hiring: 2). Section 8, 8
 		},
 	},
 }
@@ -303,7 +304,7 @@ this order. The customer's stars count, as for a call.
 | `Services/CompanyService` | The steps, the name filter, Mr. Langford's call, the desks, what the phone is told |
 | `CallService`, `JobService` | The mark on the call (`visit`), in place of `stopOf`; the books in the same save update that counts the job |
 | `PropertyService`, `MessageService`, `EconomyService` | A property under contract doesn't ring; one thank-you a visit; today's company name in the Wallet's lines |
-| `tests/company.luau` | 19 tests: section 7's list, on the game's own jobs, calls, properties and money |
+| `tests/company.luau` | 21 tests: section 7's list, on the game's own jobs, calls, properties and money |
 | `tests/companyserver.luau` | Now the real service, so Department 12's 32 page tests run on it |
 
 **The answers to section 1:** 1 yes; 2 a mark on the call; 3 yes; 4 as proposed (an even split goes to the first kind, so the Travel Center's windows are Cleaning); 5 yes; 6 as listed.
@@ -320,6 +321,13 @@ counts a contract's job as an ordinary one; only the wait and the books stand st
 5. **A whole property with a stop under contract** doesn't ring, isn't at Mr. Langford's desk and can't be called back. At his desk he then says today's "Nothing needs doing right now" line.
 6. **An order inside a visit is preferred, never a must:** if the first stop is taken, the other one may start. The Travel Center's inside goes before its forecourt, as the leaves do before the wash.
 7. **If the books ever failed,** the job still ends and is paid once. The stop then isn't ticked off.
+8. **A number in the save, `Needs`** (built 2026-12-31, Executive Development's yes). `Companies.SAVE` is how much of a company this server knows: 1 today. A later version that saves more writes its own number on the
+   company and raises `SAVE`; a server that knows less then leaves that company alone, as in 3. Nothing writes it today.
+9. **A kind is at the registration desk only when this player could sign one of its contracts** (built 2026-12-31, Executive Development's yes). "First contract" names the one they'd really be offered.
+   - A kind that opens later shows its small line only if it will have a contract at its level. **So "Car Care · Level 18" isn't there until Car Care's contracts are written and their jobs are open.**
+   - An owner's own kind always stays in the list. Changing to another kind follows the same rule.
+   - Stars count too: the Community Center asks for 3.
+   - With only Level 16's jobs open, a player at 19 or 20 would find Grounds Care alone. Cleaning and Property Care need Level 17's jobs there.
 
 **Not there yet**
 
@@ -336,11 +344,10 @@ counts a contract's job as an ordinary one; only the wait and the books stand st
 - **Contacts, fixed by Department 12** (on main since 45c1807b): a call's "what it paid" looked for "Job: Lawn Mowing", and a job in the company's books reads "Job, Long Lawn Company: Lawn
   Mowing". So that call showed the standard pay, without the tip.
 
-**For Gameplay, from that reading (proposed, nothing built)**
+**For Gameplay, from that reading**
 
-- **Before Level 17 opens:** a number `Needs` on the company, 1 when missing. A server that knows less than it says leaves the whole company alone. `settle` rebuilds the contracts, the unit, the week and the
-  book lines, so a later server's additions there would be lost otherwise.
-- **Before Level 17 opens:** a kind shows, and can be registered, only when a contract that could be signed at that level is `ready`; its "First contract" is the one they'd really be offered.
-- **With Car Care's contracts:** `CompanyService`'s `nearestFree` must ask `JobService.carsReady`, and the stop must hold its cars (`chooseCars`), as a call does. None of the nine contracts today has such a job.
+- **Built:** the number in the save and the rule for the desk, 8 and 9 above.
+- **With hiring:** raise `Companies.SAVE` to 2, and write `Needs = 2` at the first hire.
+- **With Car Care's contracts** (not built): `CompanyService`'s `nearestFree` must ask `JobService.carsReady`, and the stop must hold its cars (`chooseCars`), as a call does. None of the nine contracts today has such a job.
 
 **Before it opens:** its own Studio turn, switched off; then played with the switch on, with two players; and the real name filter tried in Grind Line Test.
