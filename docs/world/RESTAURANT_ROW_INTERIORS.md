@@ -122,8 +122,8 @@ Positions are world studs (x east, z north as −). "Centre" is the middle of ea
 
 | # | Piece | Centre (x, z) | Size | Faces | From | Status |
 |---|---|---|---|---|---|---|
-| B1 | window display: tiered cake stands, loaves | 78.25, -903.25 | 15.5 × 1.5 | the square (north) | a low shelf from parts; CateringCake, CateringCupcakes, BakeryLoafRow on it | parts |
-| B2 | window display: tiered cake stands, loaves | 101.75, -903.25 | 15.5 × 1.5 | the square (north) | a low shelf from parts; CateringCakeSmall, CateringMacarons, BakeryRollTray on it | parts |
+| B1 | window display: tiered cake stands, loaves | 78.25, -903.25 | 15.5 × 1.5 | the square (north) | a low shelf from parts; CateringCake, CateringCupcakes, BakeryLoafRow on its west 13; its east 2.5 (x 83.5 to 86) left bare for wiping | parts |
+| B2 | window display: tiered cake stands, loaves | 101.75, -903.25 | 15.5 × 1.5 | the square (north) | a low shelf from parts; CateringCakeSmall, CateringMacarons, BakeryRollTray on its east 13; its west 2.5 (x 94 to 96.5) left bare for wiping | parts |
 | B3 | bread rack, open-backed (loaves, rolls, baguettes) | 73, -895.25 | 5 × 2.5 | the square (north) | Maple Market's wooden racks (code) with BakeryLoafRow, BakeryRollTray, BakeryBaguettes | have |
 | B4 | cake case | 77.75, -895.25 | 4.5 × 2.5 | the square (north) | CateringDisplay | have |
 | B5 | pastry case | 82.5, -895.25 | 5 × 2.5 | the square (north) | parts: the pastry case (see the note); CateringMacarons, CateringCupcakes in it | parts |
@@ -269,7 +269,10 @@ Pieces built from parts, new to these four, with one builder each: the pastry ca
 - **For the jobs:**
   - a WorkEntrance just inside each front door, in its clear area;
   - the bakery's glass wall is inside glass, so name it something other than "Glass" (only the street windows count for window washing) unless Gameplay asks for it;
-  - the swept floors are the guests' floors above: every bit of them is reached by a 5-wide way.
+  - the swept floors are the guests' floors above: every bit of them is reached by a 5-wide way;
+  - the wiping jobs find what they clean by name, in one `Guests` model in each place's `Inside`: see Gameplay's `docs/gameplay/RESTAURANT_ROW_NAMES.md`;
+  - part of every top stays bare along its front. The bakery's two window displays keep their ends by the front door bare instead, full depth: B1's east 2.5 (x 83.5 to 86) and B2's west 2.5 (x 94 to 96.5). Their goods stand on the other 13, none made smaller. A front strip won't do there, because the goods need the displays' whole 1.5 depth. (Gameplay's yes, 2027-01-01.)
+  - the bakery has the least to wipe of the four, so keep as much of the till counter (B6) and the wrapping counter (B8) bare along their fronts as their things allow. That's Gameplay's wish, not a rule.
 - **Parts:** each place is well under 2,000. The largest is the trattoria, at about 900 with its 24 place settings (about 8 parts each), the banquettes, the wine rack and its bottles, and the kitchen. The others are about 500 to 700.
 - **Upper floors:** closed, with blinds and a lamp in the windows, as drawn.
 - **Nothing is taken from The Copper Spoon's rooms:** its kitchen pieces are saved as library copies and laid fresh here.
