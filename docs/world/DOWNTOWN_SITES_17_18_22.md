@@ -285,10 +285,37 @@ Drawn to Julie's decision (item 4, "Yes, share units"), with Executive Developme
 ### 3.5 Agreed with
 
 - **Julie:** approved as drawn (see the status above).
+- **Gameplay:** the names the game looks for, at the doors and on the sign, given 2026-12-31 (section 3.6).
 - **Before building:**
-  - Gameplay and Department 12, for the shared units (the sign and the door);
+  - Department 12, for the sign as the phone shows it;
   - Interior Design, if it wants clear glass with several owners;
-  - T&L, for the drive, the loading bays and the work-vehicle stalls.
+  - T&L: done on paper 2026-12-31 ([BUSINESS_UNITS_VANS.md](BUSINESS_UNITS_VANS.md)). Row A's stalls are for cars, and work vehicles back in.
+
+### 3.6 What the game looks for: the doors, the sign and the floor (Gameplay, 2026-12-31)
+
+The company server (`docs/business/COMPANY_STEP_1.md` section 8; `Config/Companies`: `UNIT_PLACE`, `REACH` 8, `NEAR` 14) needs these from the first build, so nothing has to be rebuilt later. They're names only: how the units look, and any new piece such as the roller door, still go through Executive Development for Julie.
+
+The units are numbered from the west: **Unit 1 is x 215 to 245 and Unit 6 is x 365 to 395.** Below, "+15" means 15 east of that unit's west wall. The front faces +z, onto Commerce Way.
+
+| What | Name, tag and attributes | Where and how |
+|---|---|---|
+| **Each unit** | A Model named `Unit1` to `Unit6`, **tagged `BusinessUnit`**, with `Unit` = "Unit3" | It holds everything of that unit below. |
+| **Its floor** | A part **named and tagged `UnitFloor`**, with `Unit` = "Unit3" | One part for the whole inside, its top at the floor. The code uses it to tell whether somebody is inside, so a door never shuts an owner in. The owner's own inside is set on it. |
+| **The door point** | A part named `ServicePoint`, with `PlaceId` = "BusinessUnits" and `Service` = "Unit1" to "Unit6" | **One per unit, at the front only.** The code takes the first point it finds for each unit, so a second one could win by chance. 4 × 4 and 6 high, centred at +15, z −794, on the landing (z −796 to −792, y 0.8 to 6.8). Anchored, invisible; CanCollide, CanTouch and CanQuery off; no shadow. Units are 30 apart, so neither the button (8) nor the card (14) ever reaches another unit's point. |
+| **The front double door** | Two leaf Models, `Door` › `Front` › `West` and `Door` › `Front` › `East`, each **tagged `UnitDoor`**, with `Unit` = "Unit3" and `Door` = "Front" | The opening is +12.5 to +17.5. West leaf +12.5 to +14.95, east leaf +15.05 to +17.5, each 2.45 long: **the free edges are 0.1 apart.** The game's double-door rule (Util/DoorPairs) pairs leaves up to 0.3 apart, but exactly 0.3 rounds to 0.30005 at Units 2 to 6 and they'd get two buttons; 0.1 pairs all six and reads as a shut door (the town's others are 0.06 and 0.12). Each leaf is a Model with an upright `Hinge` part and a `Slab` part directly in it, and its glass and handles welded in, as the town's working doors have. **The middle of each Hinge sits on the leaf's outer edge, +12.5 and +17.5**: the rule measures from there, so a Hinge set inward widens the gap it sees. Only the leaf Models carry `UnitDoor`, not `Door` or `Front` above them. **Both swing into the unit:** `OpenAngle` = 90 on the west leaf, −90 on the east. |
+| **The staff door** | One leaf Model, `Door` › `Staff`, **tagged `UnitDoor`**, with `Unit` = "Unit3" and `Door` = "Staff" | The opening is +23 to +27 in the back wall. It's built like the front leaves and hinged at its east side (+27), so it swings in against the east wall: `OpenAngle` = 90. The code opens the front first, but this leaf works from the first build. |
+| **The sign** | A part **named and tagged `UnitSign`**, with `Unit` = "Unit3". On it, a SurfaceGui `Sign` with one TextLabel `Name` reading "UNIT 3" | This is the bronze panel over the front (26 × 2.4), with the SurfaceGui on the face toward Commerce Way. The label fills the panel apart from a margin of 0.2 all round (`UDim2.fromScale(0.985, 0.83)`, centred). Nothing else in that SurfaceGui shows the number. The owner's code puts in their company's name, which is up to 20 letters, and fits it to the label. The tag lets the phone find the panel again when that part of town streams back in. |
+| **The roller door** | No tag | It stays shut. |
+| **The number at the back** | No tag | It's the same for everyone, so it isn't in the sign's SurfaceGui. |
+
+- **No `Door` and no `HomeDoor` tag on these doors.** DoorService opens every `Door` for everybody. InteriorDraw looks for `HomeDoor` when it does the homes' metal.
+- **Built shut and solid.** The owner's own screen opens the doors, as with the homes.
+- **How the angles turn:** DoorService's rule, about the hinge's own Y axis. Every `Hinge` is built square, not rotated, so a positive angle turns +x toward −z. So the front leaves open inward (−z) and the staff door opens inward (+z).
+- **Room inside:**
+  - 3 kept clear inside the front door (z −797 to −800, +12.5 to +17.5); each leaf is 2.45 long.
+  - The staff door's swing and 3 beyond it kept clear (+23 to +27, z −830 to −823).
+  - Both are clear of the washroom and tea point in the back west corner.
+- **Attributes stay short:** each string is at most 13 letters, well inside Roblox's 50.
 
 ## 4. Names: two each, checked against real companies
 

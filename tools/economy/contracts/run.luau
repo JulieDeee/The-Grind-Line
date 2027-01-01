@@ -169,9 +169,20 @@ local CONTRACTS = {
 	CornerShop = { npc = "Pham", visits = { { "OpenTheShop", "StockTheShelves" } } },
 	Square = { npc = "Bennett", visits = { { "TownHallCare", "SittingAreaCare" } } },
 	TrailAndSquare = { npc = "Tran", visits = { { "CreekTrailLeaves", "SquareWash" } } },
+	-- Car Care, from Level 18 (docs/business/CAR_CARE_CONTRACTS.md)
+	AutoSpaSix = { npc = "Delgado", visits = { { "FleetWashRouteSix", "AutoSpaContractSix" } } },
+	AutoSpaSeven = { npc = "Delgado", visits = { { "FleetWashRouteSix", "AutoSpaContractSeven" } } },
+	TruckDealer = { npc = "Turner", visits = { { "CommercialMotorsCare", "WorkTruckDetail" } } },
+	Academy = { npc = "Ingram", visits = { { "AcademyCare", "EmployeesCars" } } },
+	TowYard = { npc = "Jensen", visits = { { "CollisionCare", "TowTruckWash" } } },
+	TruckStop = { npc = "Dawson", visits = { { "TravelCenterGrounds", "TruckStopWashWhole" } } },
 }
+-- Car Care's contracts that are tried past the six-level window, to see what that would do
+local PAST = { TruckDealer = true, Academy = true, TowYard = true, TruckStop = true }
+local CAR_CARE = { "AutoSpaSix", "AutoSpaSeven", "TruckDealer", "Academy", "TowYard", "TruckStop" }
 local LATER =
 	{ "NewPark", "CityParks", "Greens", "Center", "TravelCenter", "CornerShop", "Square", "TrailAndSquare" }
+table.move(CAR_CARE, 1, #CAR_CARE, #LATER + 1, LATER)
 
 local function wb(npcId: string): boolean
 	return Districts.districtOf(NPCs[npcId].district) ~= Districts.HOME
@@ -231,9 +242,9 @@ local function session(o)
 	if contract then
 		for _, visit in contract.visits do
 			for _, id in visit do
-				noSite[`{contract.npc}|{id}`] = true
+				noSite[id] = true -- (nobody calls about a job that's under contract: CompanyRules.signedJobs)
 				assert(
-					Calls.inWindow(Jobs[id].unlockLevel, o.level),
+					PAST[o.contract] or Calls.inWindow(Jobs[id].unlockLevel, o.level),
 					`{id} is outside the six-level window at {o.level}`
 				)
 			end
@@ -272,7 +283,7 @@ local function session(o)
 	local realSite = world.JobService.siteFor
 	local taking = false
 	world.JobService.siteFor = function(npcId, jobId, p)
-		if not taking and noSite[`{npcId}|{jobId}`] then
+		if not taking and noSite[jobId] then
 			return nil
 		end
 		return realSite(npcId, jobId, p)
@@ -558,6 +569,51 @@ for _, level in { 15, 17, 18, 19, 20 } do
 	end
 end
 
+-- What an employee may be given (docs/business/COMPANY_HIRING.md section 3): a job of the company's kind that opened at
+-- Level 13 or later, at $220 to $315, never an event or part of a whole property. Returns their average pay, and how many.
+local SKILL = {
+	Grounds = "Landscaping",
+	Cleaning = "Cleaning",
+	Property = "PropertyMaintenance",
+	CarCare = "AutomotiveCare",
+}
+local function employeeJobs(kind: string, level: number): (number, number)
+	local pay, n = 0, 0
+	for id, job in Jobs do
+		if type(job) ~= "table" or job.id ~= id or not job.unlockLevel or not job.skills or job.stopOf then
+			continue
+		end
+		local called, event = false, true
+		for _, npc in NPCs do
+			called = called or (type(npc) == "table" and npc.jobs ~= nil and table.find(npc.jobs, id) ~= nil)
+		end
+		for _, step in job.steps or {} do
+			event = event and step.surface == "Layout"
+		end
+		local most = 0
+		for skill, amount in job.skills do
+			most = if skill ~= "CustomerService" then math.max(most, amount) else most
+		end
+		local first = nil
+		for _, k in { "Grounds", "Cleaning", "Property", "CarCare" } do
+			first = first or (if most > 0 and job.skills[SKILL[k]] == most then k else nil)
+		end
+		if
+			called
+			and not event
+			and first == kind
+			and job.unlockLevel >= 13
+			and job.unlockLevel <= level
+			and job.pay >= 220
+			and job.pay <= 315
+		then
+			pay += job.pay
+			n += 1
+		end
+	end
+	return pay / math.max(1, n), n
+end
+
 -- Employees (Level 18 on, two from 20): one extra stop a visit each. What an owner earns an hour.
 local LARGEST = 315 -- the proposed limit on what an employee's stop pays
 print("\n## Employees\n")
@@ -568,11 +624,31 @@ print(
 	"| Level | Owner | Player | Today, no company | Owner, none | One | Two | Two, all at the limit | Two, all at $250 | Two, all at the best, no limit | $2,500 back in | Two, at 40% | $2,500 back in, at 40% |"
 )
 print("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+local notes = {}
 for _, level in { 18, 19, 20 } do
-	local today, none = read(level, "Today"), read(level, "Ordinary")
-	local pays = about(none).pay
-	for _, kind in { "Grounds", "Center", if level == 18 then "Property" else "Square" } do
+	local today = read(level, "Today")
+	for _, kind in
+		{
+			"Grounds",
+			"Center",
+			if level == 18 then "Property" else "Square",
+			if level == 18 then "AutoSpaSix" else "AutoSpaSeven",
+			"TruckDealer",
+		}
+	do
 		local logs = read(level, kind)
+		if not logs then
+			continue
+		end
+		local pays, many = employeeJobs(
+			if kind == "Center"
+				then "Cleaning"
+				elseif kind == "Square" then "Property"
+				elseif table.find(CAR_CARE, kind) then "CarCare"
+				else kind,
+			level
+		)
+		table.insert(notes, `{level}, {kind}: {many} jobs, {money(pays)} on average`)
 		for _, who in
 			{
 				{ "95 s between jobs", TIMES[2] },
@@ -605,3 +681,4 @@ for _, level in { 18, 19, 20 } do
 		end
 	end
 end
+print(`\nWhat an employee can be given: {table.concat(notes, "; ")}.`)

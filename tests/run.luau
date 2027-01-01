@@ -21732,6 +21732,66 @@ do
 		eq(#CallHistory.missed(later), 0, "none waiting")
 	end)
 
+	-- (2026-12-31) The list gave a later job's pay to the one that was given up, and the later one lost its tip.
+	test("call history: a job given up never takes a later one's pay", function()
+		local function job(id: string): string?
+			return ({ sweep = "Floor sweep", route = "Parcel route" } :: { [string]: string })[id]
+		end
+		local function who(id: string): string?
+			return ({ collins = "Mr. Collins", foster = "Mrs. Foster" } :: { [string]: string })[id]
+		end
+		local calls = {
+			call("again", "foster", "sweep", "Finished", 300),
+			call("missed", "foster", "sweep", "Missed", 200),
+			call("gaveUp", "collins", "sweep", "NotFinished", 100),
+		}
+		local payments = {
+			{ amount = 20, reason = "Tip: Mrs. Foster", time = 351 },
+			{ amount = 250, reason = "Job: Floor sweep", time = 350 },
+		}
+		local paid = CallHistory.paid(calls, payments, job, who)
+		eq(paid.gaveUp, nil, "nothing was paid for it")
+		eq(paid.again, 270, "hers: its own pay and tip")
+		-- a route cut short did pay, before the next call
+		calls[3] = call("route", "collins", "route", "NotFinished", 100)
+		calls[1] = call("again", "foster", "route", "Finished", 300)
+		payments = {
+			{ amount = 400, reason = "Job: Parcel route", time = 350 },
+			{ amount = 120, reason = "Job: Parcel route (3 of 5)", time = 150 },
+		}
+		paid = CallHistory.paid(calls, payments, job, who)
+		eq(paid.route, 120, "what it paid")
+		eq(paid.again, 400, "and the next one's own")
+	end)
+
+	-- (Gameplay, 2026-12-31; Level 17, off)
+	test("call history: a job in the company's books shows its pay too", function()
+		local function job(id: string): string?
+			return ({ lawn = "Lawn mowing", route = "Parcel route" } :: { [string]: string })[id]
+		end
+		local function who(): string
+			return "Mr. Russo"
+		end
+		local function one(reason: string, jobId: string?): number?
+			local calls = { call("a", "russo", jobId or "lawn", "Finished", 100) }
+			local payments = {
+				{ amount = 30, reason = "Tip: Mr. Russo", time = 151 },
+				{ amount = 300, reason = reason, time = 150 },
+			}
+			return CallHistory.paid(calls, payments, job, who).a
+		end
+		eq(one("Job: Lawn mowing"), 330, "as ever")
+		eq(one("Job, Long Lawn Company: Lawn mowing"), 330, "with the company's name")
+		eq(one("Job, Juniper & Son: Lawn mowing"), 330, "")
+		eq(one("Job, O'Neil's - No. 1: Lawn mowing"), 330, "every sign a name may have")
+		eq(one("Job, Company: Lawn mowing"), 330, "as it's saved")
+		eq(one("Job, Long Lawn Company: Parcel route (2 of 5)", "route"), 330, "")
+		eq(one("Job, Lawn mowing: Parcel route"), nil, "a company called after a job")
+		eq(one("Job, Long Lawn Company: Lawn mowing at the park"), nil, "another job")
+		eq(one("Company: Lawn mowing"), nil, "not a job")
+		eq(one("Jobs: Lawn mowing"), nil, "")
+	end)
+
 	test("call history: a finished job shows what was actually paid, tip included", function()
 		local payments = {
 			{ amount = 45, reason = "Tip: Mr. Collins", time = 652 },
@@ -21926,6 +21986,38 @@ do
 		-- a customer whose calls all dropped out of the last 20 falls back to the list
 		local gone = build({ selected = "nobody" })
 		eq(#rows(gone, "Customer"), 4, "the list")
+	end)
+
+	-- (2026-12-31) It showed the job's standard pay in grey, as if it had been paid.
+	test("call history screen: a job given up says Part done and no amount, on the customer's page too", function()
+		local function words(inst: any): string
+			local out = {}
+			for _, d in inst:GetDescendants() do
+				if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" then
+					table.insert(out, d.Text)
+				end
+			end
+			return table.concat(out, " | ")
+		end
+		local calls = {
+			call("done", "nguyen", "sweep", "Finished", 400),
+			call("gaveUp", "nguyen", "sweep", "NotFinished", 300),
+			call("missed", "nguyen", "sweep", "Missed", 200, true),
+			call("route", "nguyen", "route", "NotFinished", 100),
+		}
+		local body = build({ selected = "nguyen", recent = calls, paid = { done = 270, route = 120 } })
+		local list = rows(body, "Call")
+		eq(#list, 4, "")
+		eq(words(list[1]):find("$270", 1, true) ~= nil, true, "the one that was done")
+		eq(words(list[1]):find("Part done", 1, true), nil, "")
+		eq(words(list[2]):find("Part done", 1, true) ~= nil, true, "the one given up")
+		eq(words(list[2]):find("$", 1, true), nil, "and no amount")
+		eq(words(list[3]):find("Missed", 1, true) ~= nil, true, "a missed one as before")
+		eq(words(list[4]):find("$120", 1, true) ~= nil, true, "a route cut short did pay: what it paid")
+		-- and the main list, as it was
+		local main = build({ recent = { calls[2] }, paid = {} })
+		local row = words(rows(main, "Customer")[1])
+		eq(row:find("Part done", 1, true) ~= nil and row:find("$", 1, true) == nil, true, row)
 	end)
 
 	test("phone: the Grind Line app names no district and PhoneController asks the shell", function()

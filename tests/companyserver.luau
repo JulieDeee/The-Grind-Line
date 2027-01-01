@@ -22,6 +22,7 @@ local town: any = nil
 local playing: any = nil
 local filter = "on"
 local taken = false
+local units: { any }? = nil -- the game's own list, kept while a test plays a town where none is built
 local jobs: { [any]: any } = {}
 
 local function build(): any
@@ -178,7 +179,7 @@ local function build(): any
 	return world
 end
 
--- options: level, cash, jobs { [kind]: finished }
+-- options: level, cash, jobs { [kind]: finished }, units = false (none is built yet)
 return function(options: { [string]: any }?): any
 	local o = options or {}
 	town = town or build()
@@ -188,8 +189,12 @@ return function(options: { [string]: any }?): any
 		world.leave(playing)
 	end
 	filter, taken = "on", false
-	local prices = world.config("Companies").PRICES
+	local companies = world.config("Companies")
+	local prices = companies.PRICES
 	prices.register = 2000
+	companies.NAME_SECONDS = 0
+	units = units or companies.UNITS
+	companies.UNITS = if o.units == false then {} else units
 	world.epoch = 1798700000 - world.clock -- (Dec 31, 2026, whatever the clock has been through)
 
 	local levels = world.config("Levels")
@@ -288,6 +293,10 @@ return function(options: { [string]: any }?): any
 		taken = function(v)
 			taken = v
 		end,
+		-- how long after one typed name the next may be checked
+		nameSeconds = function(v)
+			companies.NAME_SECONDS = v
+		end,
 		-- where they stand: "desk", a unit's id, or anywhere else
 		here = function(v)
 			local at = if v == "desk" then DESK else UNITS[v] or STREET
@@ -308,6 +317,9 @@ return function(options: { [string]: any }?): any
 	})
 	s.asked = {}
 	s.allowed = {} -- names the filter has let through
+	function s.wait(seconds: number)
+		world.advance(seconds)
+	end
 	function s.view(): any
 		return service.view(player)
 	end

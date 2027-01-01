@@ -8,7 +8,8 @@
 --     customer's newest call is missed or declined and not yet called back: Calls.canCallBack).
 --   * A finished job shows what was actually paid (its pay and the customer's tip, read from the
 --     Wallet's payments), not the job's base pay. When that payment has dropped out of the last
---     25, the base pay shows, as it did before.
+--     25, the base pay shows, as it did before. A job that was given up has its pill and
+--     no amount, as on the list (2026-12-31).
 -- Display only: no change to the server's calls, the 20-call limit or the save.
 --
 -- The grouping and the amounts are pure. `draw` builds the screen with the phone kit, with every
@@ -125,10 +126,22 @@ function CallHistory.missed(customers: { Customer }): { Customer }
 	return list
 end
 
--- What each finished (or part-finished) call actually paid, by call id: the job's payment
--- ("Job: <job name>", or "Job: <job name> (3 of 5)" for a delivery route) and the customer's tip
--- ("Tip: <customer name>") right after it. Payments are matched oldest first, each used once, so
--- the same job done twice gets its own two payments. A call with no payment found is left out.
+-- Is this a job's own payment? "Job: Lawn Mowing", or "Job: Parcel Route (3 of 5)" for a delivery route cut
+-- short; (Level 17) "Job, Long Lawn Company: Lawn Mowing" for one in the player's company's books. No company's
+-- name has a colon in it.
+local function isPay(reason: string, job: string): boolean
+	local kind, name = string.match(reason, "^([^:]+): (.+)$")
+	if not kind or not name or (kind ~= "Job" and string.sub(kind, 1, 5) ~= "Job, ") then
+		return false
+	end
+	return name == job or string.sub(name, 1, #job + 2) == `{job} (`
+end
+
+-- What each finished (or part-finished) call actually paid, by call id: the job's payment (`isPay`)
+-- and the customer's tip ("Tip: <customer name>") right after it. Payments are matched oldest first,
+-- each used once, so the same job done twice gets its own two payments. A job is over before the next
+-- call, so one that was given up never takes a later one's pay (2026-12-31). A call with no payment
+-- found is left out.
 function CallHistory.paid(
 	recent: { Call },
 	payments: { Payment },
@@ -139,8 +152,16 @@ function CallHistory.paid(
 	local used: { [number]: boolean } = {}
 	-- oldest first
 	local calls = {}
+	local before: { [string]: number } = {} -- when the player's next job began to ring
+	local last: Call? = nil
 	for i = #recent, 1, -1 do
 		local call = recent[i]
+		if ANSWERED[call.status] then
+			if last and not last.property then -- (a whole property's stops can go on after other calls)
+				before[last.id] = call.time
+			end
+			last = call
+		end
 		if call.status == "Finished" or call.status == "NotFinished" then
 			table.insert(calls, call)
 		end
@@ -169,11 +190,9 @@ function CallHistory.paid(
 	for _, one in jobs do
 		local call, job = one.call, jobName(one.jobId)
 		if job then
-			local exact = `Job: {job}`
-			local route = `Job: {job} (`
 			local payIndex = earliest(function(p)
-				return p.amount > 0 and (p.reason == exact or string.sub(p.reason, 1, #route) == route)
-			end, call.time)
+				return p.amount > 0 and isPay(p.reason, job)
+			end, call.time, before[call.id])
 			if payIndex then
 				used[payIndex] = true
 				local pay = payments[payIndex]
@@ -279,20 +298,16 @@ end
 -- One of a customer's own calls.
 local function callRow(kit: any, parent: any, order: number, call: Call, view: View, look: Look)
 	local amount = view.paid[call.id]
-	local finished = call.status == "Finished" or call.status == "NotFinished"
+	-- (one that was given up has the main list's pill, "Part done": no pay in grey, as if it had been paid)
+	local basePay = call.status == "Finished" and not call.property
 	return kit.row(parent, {
 		name = "Call",
 		title = called(call, look.job),
 		alert = call.status == "Missed" and not call.calledBack,
 		subtitle = look.ago(view.now - call.time),
-		value = if amount
-			then look.cash(amount)
-			elseif finished and not call.property then look.cash(look.basePay(call))
-			else nil,
+		value = if amount then look.cash(amount) elseif basePay then look.cash(look.basePay(call)) else nil,
 		valueColor = if amount then kit.tokens.mix(kit.tokens.COLORS.Money, { 0, 0, 0 }, 0.3) else nil,
-		pill = if amount or (finished and not call.property)
-			then nil
-			else { kind = resultOf(call, amount, look.underWay) },
+		pill = if amount or basePay then nil else { kind = resultOf(call, amount, look.underWay) },
 		order = order,
 	})
 end

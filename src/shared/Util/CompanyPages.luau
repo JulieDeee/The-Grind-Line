@@ -87,6 +87,7 @@ export type Naming = {
 	ready: string?, -- a ready name's id
 	sign: string?, -- the name the sign may show: a ready one, or one the server has said yes to
 	wrong: string?,
+	again: boolean?, -- it's only the check that couldn't be made: the same name can be tried again
 	checking: boolean?,
 }
 
@@ -265,7 +266,7 @@ function CompanyPages.name(
 	local use: Button
 	if naming.checking then
 		use = button("Wait", "Use", "Checking the name…")
-	elseif naming.wrong then
+	elseif naming.wrong and not naming.again then
 		use = button("Need", "Use", "Pick another name")
 	elseif naming.typed == "" then
 		use = button("Need", "Use", "Type or pick a name")
@@ -812,7 +813,7 @@ export type HomeOn = {
 	later: Fn,
 	offers: Fn,
 	desk: Fn, -- the way to the registration desk
-	unit: Fn, -- the way to the unit, or to one that's free
+	unit: Fn?, -- the way to the unit, or to one that's free; nil: there's no unit to go to (none is built yet)
 	customers: Fn,
 	rename: Fn,
 }
@@ -845,7 +846,7 @@ function CompanyPages.next(company: Company, t: Tools, now: Now, on: HomeOn): an
 				else "No contract yet",
 			buttons = { button("Main", "Offers", "See what's offered", on.offers) },
 		}
-	elseif not company.unit then
+	elseif not company.unit and on.unit then
 		return {
 			title = "Get a place of your own",
 			buttons = { button("Main", "Unit", CompanyPages.WAY, on.unit) },
@@ -894,7 +895,11 @@ function CompanyPages.company(view: View, t: Tools, now: Now, on: HomeOn): any
 		about = if day == "" then kind else `{kind}  ·  Since {day}`,
 		next = CompanyPages.next(company, t, now, on),
 		unit = if unit
-			then { name = `{unit.name}, {unit.street}`, line = CompanyPages.WAY, onTap = on.unit }
+			then {
+				name = `{unit.name}, {unit.street}`,
+				line = if on.unit then CompanyPages.WAY else nil,
+				onTap = on.unit,
+			}
 			else nil,
 		week = if week.jobs > 0
 			then {
