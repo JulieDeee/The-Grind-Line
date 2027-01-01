@@ -40,16 +40,16 @@ return function(given)
 		return luau.load(text, { debugName = "RestaurantRowInside", environment = env, injectGlobals = true })()
 	end
 
-	-- the library's pieces it takes: width, height, depth in their own frames, as they stand (the real ones are scaled
-	-- down to fit their places in Studio; these already fit)
+	-- the library's pieces it takes: width, height, depth in their own frames, as they stand (or as the library keeps
+	-- them, for a piece the builder scales down to fit a place: see below)
 	local STANDS = {
 		BarStoolCandidate = { 1.31, 2.5, 1.32 },
 		EspressoMachineCandidate = { 1.55, 1.8, 2.24 },
 		TCPosTerminal = { 0.8, 1.0, 0.7 },
-		TCCoffeeBrewer = { 1.0, 1.8, 1.2 },
+		TCCoffeeBrewer = { 1.0, 1.8, 1.2 }, -- (as it stands, at its 0.75)
 		CateringMiniFridge = { 1.8, 2.8, 1.7 },
 		SawyerToilet = { 1.5, 2.7, 2.4 },
-		SawyerVanity = { 2.0, 3.0, 1.8 },
+		SawyerVanity = { 2.9, 3.0, 2.1 }, -- (Interior Design's 2.9 x 2.1, as at the Travel Center)
 		CateringCombi = { 2.8, 3.2, 2.2 },
 		CateringRange = { 3.6, 3.2, 2.8 },
 		CateringDeckOven = { 5.5, 5.5, 2.9 },
@@ -70,6 +70,9 @@ return function(given)
 		TablewareFork = { 0.1, 0.02, 0.62 },
 		TablewareKnife = { 0.1, 0.02, 0.68 },
 		TablewareSpoon = { 0.12, 0.03, 0.55 },
+		-- the bakery's window boxes (the Shell's): the light phlox and catmint at 0.6 of their bed heights
+		ParkPhloxLow = { 1.17, 1.08, 1.15 },
+		ParkCatmintLow = { 1.16, 0.9, 1.16 },
 	}
 
 	local workspace, builder = BuiltMap.restaurantRow()
@@ -84,8 +87,28 @@ return function(given)
 		part.Parent = model
 		model.Parent = library
 	end
+	-- (the Shell again, with the window boxes' flowers in the library now)
+	local shelled, shellLine = pcall(builder.build, "Shell")
 	local built, line = pcall(builder.build, "Inside")
 	local row = workspace.Westbridge.RestaurantRow
+	-- Lune can't scale a model (the loader's ScaleTo does nothing), so a piece the builder's note says it scaled down
+	-- to fit its place is scaled here as Studio scales it, about its pivot (its base's middle)
+	local shrunk = 0
+	for kind, id, k in ((built and line:match("scaled down to fit: ([^|;]+)")) or ""):gmatch("(%w+) %(([%w+]*)%) x([%d.]+)") do
+		for _, d in row:GetDescendants() do
+			if d:IsA("Model") and d.Name == kind and d:GetAttribute("PlanId") == id then
+				local pivot = d:GetPivot()
+				for _, p in d:GetDescendants() do
+					if p:IsA("BasePart") then
+						local rel = pivot:ToObjectSpace(p.CFrame)
+						p.Size = p.Size * tonumber(k)
+						p.CFrame = pivot * (rel.Rotation + rel.Position * tonumber(k))
+					end
+				end
+				shrunk += 1
+			end
+		end
+	end
 
 	-- boxes, square to the world
 	local function extent(cf, size)
@@ -138,6 +161,10 @@ return function(given)
 			end
 		end
 		assert(not line:find("NOT IN THE LIBRARY", 1, true), line)
+		-- (every piece the note says was scaled down is found, and scaled here as in Studio)
+		local listed = 0
+		for _ in (line:match("scaled down to fit: ([^|;]+)") or ""):gmatch("(%w+) %(([%w+]*)%) x([%d.]+)") do listed += 1 end
+		eq(shrunk, listed, "the pieces scaled down to fit, found and scaled: " .. line)
 	end)
 
 	test("Restaurant Row's insides: the builder's places and walls are Interior Design's plan", function()
@@ -172,9 +199,7 @@ return function(given)
 					-- (the plan's markers for the chairs and the place settings are points: those are placed by their tables)
 					if lo and r[3] - r[1] > 0.2 then
 						local guest = d.Parent and d.Parent.Name == "Guests"
-						-- (Bridge Square's café table, as on the terraces: 2.6 high, so 3.01 across, not the plan's 2.6)
-						local cafe = pc.lib and pc.lib:find("CafeTable", 1, true) and d.Name == "Table"
-						assert(within(lo, hi, r, if cafe then 0.21 elseif guest then 1e-3 else 0.15),
+						assert(within(lo, hi, r, if guest then 1e-3 else 0.15),
 							string.format("%s (%s) runs out of its place: %.2f,%.2f to %.2f,%.2f in %s,%s to %s,%s", id, d.Name, lo.X, lo.Z, hi.X, hi.Z, r[1], r[2], r[3], r[4]))
 					end
 				end
@@ -343,5 +368,47 @@ return function(given)
 		assert(spot, "no place for the oven")
 		eq(spot:GetAttribute("Piece"), "PizzaOven", "the place's piece")
 		eq(#spot:GetChildren(), 0, "what's in the oven's place")
+	end)
+
+	-- (Executive Development, 2027-01-01: real flowers, light on triangles, in place of the balls)
+	test("Restaurant Row: the bakery's window boxes hold the light phlox and catmint, walk-through", function()
+		assert(shelled, tostring(shellLine))
+		local _, model = insideOf("bakery")
+		local shell = model.Shell
+		local boxes, clumps = {}, {}
+		for _, d in shell:GetDescendants() do
+			if d:IsA("BasePart") and d.Name == "WindowBox" then table.insert(boxes, d) end
+			assert(d.Name ~= "Flowers", "a ball of flowers is still there: " .. d:GetFullName())
+			if d:IsA("Model") and (d.Name == "ParkPhloxLow" or d.Name == "ParkCatmintLow") then table.insert(clumps, d) end
+		end
+		eq(#boxes, 4, "the window boxes")
+		eq(#clumps, 12, "the clumps (three a box)")
+		local phlox = 0
+		for _, c in clumps do
+			if c.Name == "ParkPhloxLow" then phlox += 1 end
+			for _, p in c:GetDescendants() do
+				if p:IsA("BasePart") then
+					assert(not p.CanCollide and not p.CanTouch, p:GetFullName() .. " isn't walk-through")
+					assert(p:HasTag("FarPlant"), p:GetFullName() .. " isn't tagged FarPlant")
+				end
+			end
+			-- in its box, on its top, spilling a little over its front, clear of the window's frame (0.32 in)
+			local part = c:FindFirstChildWhichIsA("BasePart")
+			local at, size = part.CFrame.Position, part.Size
+			local reach = math.max(size.X, size.Z) / 2 -- (a round clump)
+			local home
+			for _, b in boxes do
+				local lo, hi = boxOf(b)
+				if at.X > lo.X and at.X < hi.X then home = { lo, hi } end
+			end
+			assert(home, c:GetFullName() .. " isn't over a box")
+			local lo, hi = home[1], home[2]
+			assert(at.X - reach >= lo.X - 1e-3 and at.X + reach <= hi.X + 1e-3, c:GetFullName() .. " runs past its box's ends")
+			assert(math.abs(at.Y - size.Y / 2 - hi.Y) <= 0.05, c:GetFullName() .. " isn't on its box's top")
+			assert(at.Z > lo.Z and at.Z < hi.Z, c:GetFullName() .. "'s middle isn't over its box")
+			assert(at.Z + reach < hi.Z + 0.32, c:GetFullName() .. " reaches the window's frame")
+			assert(at.Z - reach - lo.Z <= 0, c:GetFullName() .. " doesn't come to its box's front")
+		end
+		eq(phlox, 4, "the phlox (one in the middle of each box)")
 	end)
 end

@@ -34,6 +34,7 @@
 local WB = require(script.Parent.WB)
 local Build = require(script.Parent.Build)
 local K = require(script.Parent.CPKit)
+local Scene = require(script.Parent.Scene)
 
 local RR = {}
 local V, rgb = WB.V, WB.rgb
@@ -81,10 +82,16 @@ local function look(r, g, b, mat, extra)
 	return t
 end
 local FINE = { collide = false, shadow = false } -- small trim: walk-through, no shadow
+-- the bakery's window boxes: the flowers stand on the box's top (12.9 to 13.6, 0.7 out from the wall), their
+-- middles 0.4 out so they spill a little over its front, at 0.6 of their bed height (the phlox 1.08 tall,
+-- the catmint 0.9; about 1.17 across, so three fill the 4.2 box)
+local BOX_SOIL, BOX_FLOWER = 13.58, { out = 0.4, scale = 0.6 }
 local L = {
 	brick = look(156, 74, 58, M.Brick), brickDark = look(122, 54, 40, M.Brick),
 	stone = look(214, 206, 190, M.Limestone), stoneDark = look(179, 168, 143, M.Limestone),
 	green = look(47, 74, 58), greenDark = look(37, 57, 46), gold = look(217, 180, 90),
+	-- (the bakery's. Ready for Julie's yes, not used yet: a warmer cream, rgb(244, 224, 176), more yellow against
+	-- blue, so it still reads cream in the shade of the buildings opposite, where today's reads a cool grey)
 	cream = look(239, 227, 198, M.Plaster), white = look(246, 244, 238), blue = look(134, 169, 196), navy = look(43, 63, 92),
 	ochre = look(211, 151, 95, M.Plaster), travertine = look(232, 210, 180, M.Limestone), tiles = look(166, 83, 58, M.ClayRoofTiles),
 	terracotta = look(166, 83, 58), shutter = look(65, 96, 63), slat = look(47, 74, 46), bracket = look(90, 58, 42, M.Wood),
@@ -98,7 +105,6 @@ local L = {
 	shade = look(255, 226, 170, M.Neon, FINE), -- a window lamp's shade, lit by its material
 	lamp = look(243, 217, 138, M.Neon, FINE),
 	membrane = look(141, 145, 150, M.Concrete), ceiling = look(244, 242, 236, M.Plaster),
-	flower = look(194, 65, 75, M.SmoothPlastic, FINE), leafy = look(74, 110, 58, M.Grass, FINE),
 	soil = look(84, 60, 42, M.Ground, FINE),
 	-- the floors: each place's front-of-house finish from Interior Design's plan (the back rooms' go in with the insides)
 	oak = look(200, 170, 128, M.WoodPlanks), creamTile = look(238, 231, 214, M.CeramicTiles),
@@ -471,14 +477,23 @@ function FRONTS.bakery(m, p)
 	Build.part(m, "RoundWindowFrame", V(0.16, 3.4, 3.4), CFrame.new(rc) * CFrame.Angles(0, math.pi / 2, 0), with(L.white, { shape = CYL, shadow = false }))
 	named(Build.part(m, "Glass", V(0.18, 2.8, 2.8), CFrame.new(fp(F, 90, 24.4, 0.1)) * CFrame.Angles(0, math.pi / 2, 0), with(L.roundGlass, { shape = CYL })), "Glass")
 	for _, k in { 0, 1 } do onFace(m, F, "Bar", 90 - (k == 0 and 1.4 or 0.05), 90 + (k == 0 and 1.4 or 0.05), 24.4 - (k == 0 and 0.05 or 1.4), 24.4 + (k == 0 and 0.05 or 1.4), 0.14, 0.22, L.white) end
-	-- four windows above: blue shutters, brown window boxes with red flowers, blinds drawn; a lamp in one
+	-- four windows above: blue shutters, brown window boxes of real flowers, blinds drawn; a lamp in one.
+	-- (Executive Development, 2027-01-01: real flowers, light on triangles, not balls) Each box holds the light
+	-- phlox (pink-red and white) between two light catmints (lavender): Julie's window-box clumps, about
+	-- 1,480 triangles each, as the townhomes' boxes hold them. They're walk-through, as Scene.place leaves
+	-- them, and tagged FarPlant like the townhomes' boxes, so they fade out far off.
 	for i, a in UP do
 		window(m, F, a - 1.8, a + 1.8, 13.6, 18.4, { frame = L.white, cols = 2, rails = { 16 }, fw = 0.24 })
 		blind(m, F, a - 1.8, a + 1.8, 13.6, 18.4)
 		for _, sx in { -1, 1 } do onFace(m, F, "Shutter", a + sx * 1.9 - 0.8, a + sx * 1.9 + 0.8, 13.6, 18.4, 0, 0.12, with(L.blue, { shadow = false })) end
 		onFace(m, F, "WindowBox", a - 2.1, a + 2.1, 12.9, 13.6, 0, 0.7, with(L.bracket, FINE))
 		for k = -1, 1 do
-			Build.part(m, "Flowers", V(1.1, 0.6, 0.55), CFrame.new(fp(F, a + k * 1.25, 13.85, 0.35)), with(if k == 0 then L.flower else L.leafy, { shape = BALL }))
+			local kind = if k == 0 then "ParkPhloxLow" else "ParkCatmintLow"
+			local at = CFrame.new(fp(F, a + k * 1.25, BOX_SOIL, BOX_FLOWER.out)) * CFrame.Angles(0, (i * 3 + k) * 1.7, 0)
+			local clump = Scene.place(m, kind, at, BOX_FLOWER.scale)
+			for _, d in if clump then clump:GetDescendants() else {} do
+				if d:IsA("BasePart") then d:AddTag("FarPlant") end
+			end
 		end
 		if i == 2 then windowLamp(m, F, a, 13.6) end
 	end

@@ -102,12 +102,15 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
 - **A clear 6 × 3 just inside each back door**, for deliveries in and out.
 - **The way from the front door to the tables never goes behind a counter** (what blocked Julie at Brightwater Linen).
 - **Built on disk, not yet in Studio (World, 2027-01-01):** `RestaurantRow.build("Inside")` (tools/westbridge-build/RestaurantRowInside.luau) builds Interior Design's plan as drawn ([RESTAURANT_ROW_INTERIORS.md](RESTAURANT_ROW_INTERIORS.md), picture 51), with Gameplay's names for the wiping jobs ([RESTAURANT_ROW_NAMES.md](../gameplay/RESTAURANT_ROW_NAMES.md)). tests/restaurantrow-inside.luau checks it against the plan: every piece in its place, the clear areas at every door, front, back and inside, nothing solid within 5 over a seat or a table, the lights (8, 10, 11 and 12 inside; none in the shells; none casting shadows), each whole place at most 961 parts with the library's pieces as boxes. Where it reads the plan its own way:
-  - the café tables are Bridge Square's, as on the terraces: 2.6 high, so 3.01 across, not the plan's 2.6;
+  - the café tables are Bridge Square's, as on the terraces: 2.6 high, so 3.01 across (the plan's now, Interior Design's 3401a7c1);
   - the counter flaps are shut half doors (nobody's work is behind the counters), the staff doorways open under a header at the back doors' 8.4;
   - WB Grill's long high table is two `Table` models, one for each table for four;
-  - Piazza Kitchen's two prints hang on its east wall over the way to the washroom (the plan names them without places);
-  - the kitchens' own pieces (the rack oven, proofer, blast chiller, cold rooms, grill line, dish stations, the two-basin vanities) are built from parts, as The Copper Spoon's and the Travel Center's are;
+  - Piazza Kitchen's two prints hang on its east wall over the way to the washroom, in the plan's places P24 and P25, 5.9 to 9 up;
+  - the kitchens' own pieces (the rack oven, proofer, blast chiller, cold rooms, grill line, dish stations) are built from parts, as The Copper Spoon's are;
+  - each washroom has one SawyerVanity, as in the Travel Center's restrooms, with a mirror and a hand dryer from parts; at 2.9 × 2.1 it fits the bakery's place B24 (1.9 × 2.1) only at 0.72, which the note reports (Interior Design's to settle);
   - the highest top a player can reach is 4.4 up (the pastry cases, the grill's booth backs), 6.8 under the ceiling; everything taller stands in an unseen guard.
+- **The bakery's window boxes (Executive Development, 2027-01-01: real flowers, light on triangles):** the balls are gone. Each box holds Julie's window-box clumps, as the townhomes' do: the light phlox (pink-red and white, 1,466 triangles) between two light catmints (lavender, 1,493), at 0.6 of their bed heights, walk-through and tagged `FarPlant`. That's 12 clumps, about 17,800 triangles.
+- **Ready for Julie's yes, not used:** a warmer cream for the bakery's walls, rgb(244, 224, 176) Plaster in place of (239, 227, 198), more yellow against blue so it still reads cream in the shade, where today's reads a cool grey. One line in `RestaurantRow.luau` (`L.cream`); to be set beside today's in Studio before Julie sees it.
 
 ### 1.4 The terraces
 

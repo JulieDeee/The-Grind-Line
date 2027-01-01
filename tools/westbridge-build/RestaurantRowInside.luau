@@ -44,9 +44,9 @@ local FACE = { N = N, S = S, E = E, W = W }
 ----------------------------------------------------------------------------------------------------
 local AT = {
 	-- Fountain Coffee
-	F1 = { 50.7, -902.3, 53.3, -899.7 }, ["F1+"] = { 48.5, -904, 55.5, -897.65 },
-	F2 = { 57.7, -902.3, 60.3, -899.7 }, ["F2+"] = { 55.5, -904, 62.5, -897.65 },
-	F3 = { 64.7, -902.3, 67.3, -899.7 }, ["F3+"] = { 62.5, -904, 69.5, -897.65 },
+	F1 = { 50.495, -902.505, 53.505, -899.495 }, ["F1+"] = { 48.5, -904, 55.5, -897.65 },
+	F2 = { 57.495, -902.505, 60.505, -899.495 }, ["F2+"] = { 55.5, -904, 62.5, -897.65 },
+	F3 = { 64.495, -902.505, 67.505, -899.495 }, ["F3+"] = { 62.5, -904, 69.5, -897.65 },
 	F4 = { 50.9, -891.5, 62.0, -889.0 }, F5 = { 51.2, -891.5, 55.7, -889.0 }, F6 = { 56.3, -890.4, 57.4, -889.4 },
 	F7 = { 57.8, -891.4, 60.6, -889.1 }, F8 = { 50.6, -891.5, 50.9, -881.15 }, F9 = { 62.0, -891.5, 62.3, -886.7 },
 	F10 = { 62.0, -886.7, 62.3, -883.7 }, ["F10+"] = { 62.0, -883.7, 62.3, -881.15 }, F11 = { 56.0, -883.2, 62.0, -881.15 },
@@ -76,7 +76,8 @@ local AT = {
 	P14 = { 121.0, -888.0, 139.0, -886.0 }, P15 = { 124.0, -885.0, 136.0, -884.5 }, P16 = { 123.5, -879.0, 129.5, -873.0 },
 	P17 = { 110.5, -878.5, 116.5, -873.0 }, P18 = { 116.5, -876.0, 120.5, -873.0 }, P19 = { 120.5, -876.0, 123.5, -873.0 },
 	P20 = { 135.6, -883.5, 139.85, -881.2 }, P21 = { 138.3, -881.2, 139.85, -873.0 }, P22 = { 145.5, -878.9, 149.5, -873.0 },
-	P23 = { 140.15, -874.8, 145.4, -873.0 },
+	P23 = { 140.15, -875.1, 145.4, -873.0 },
+	P24 = { 149.35, -895.0, 149.5, -892.0 }, P25 = { 149.35, -890.3, 149.5, -887.3 },
 	-- WB Grill
 	G1 = { 150.5, -904, 155.0, -902.0 }, G2 = { 150.5, -902.0, 155.0, -899.5 }, ["G2+"] = { 150.5, -899.5, 155.0, -897.5 },
 	G3 = { 150.5, -897.5, 155.0, -895.5 }, G4 = { 150.5, -895.5, 155.0, -893.0 }, ["G4+"] = { 150.5, -893.0, 155.0, -891.0 },
@@ -85,7 +86,7 @@ local AT = {
 	G9 = { 179.3, -897.1, 181.3, -886.5 }, G10 = { 187.8, -897.6, 189.0, -883.5 }, G11 = { 182.0, -893.0, 183.0, -891.0 },
 	G12 = { 161.0, -886.0, 183.8, -883.5 }, G13 = { 161.5, -888.0, 172.5, -886.0 }, G14 = { 161.3, -876.0, 171.5, -873.0 },
 	G15 = { 161.3, -883.5, 164.3, -876.0 }, G16 = { 182.8, -878.5, 189.0, -873.0 }, G17 = { 178.3, -875.3, 182.8, -873.0 },
-	G18 = { 150.5, -878.9, 155.0, -873.0 }, G19 = { 155.25, -874.8, 161.0, -873.0 },
+	G18 = { 150.5, -878.9, 155.0, -873.0 }, G19 = { 155.25, -875.1, 161.0, -873.0 },
 }
 -- the inside walls (0.3 thick, the floor to the ceiling) and each one's look; "glazed": the bakehouse's glass wall
 local WALLS = {
@@ -128,10 +129,11 @@ local DOORWAYS = {
 	trattoria = { { 140.15, -882.15, 144.5, -881.85, "warmPlaster", "door" } },
 	grill = { { 156.0, -882.15, 160.0, -881.85, "charBrick", "door" } },
 }
--- the trattoria's two prints (the plan names them, with no places): on the east wall, over the dining room
+-- the trattoria's two prints on the east wall, over the way to the washroom (the plan's P24 and P25): the home wall
+-- prints, in their places from 5.9 to 9 up (PropService fits each inside its place)
 local PRINTS = {
-	{ "LemonsPrint", { 149.32, -895.1, 149.5, -891.9 }, 3.2 },
-	{ "OliveBranchPrint", { 149.2, -890.1, 149.5, -887.5 }, 3.16 },
+	{ "LemonsPrint", "P24", 3.1 },
+	{ "OliveBranchPrint", "P25", 3.1 },
 }
 -- the menu board's words: what's sold, no prices (prices are Julie's)
 local MENU = "FOUNTAIN COFFEE\nEspresso · Americano · Cappuccino\nLatte · Flat White · Mocha\nTea · Hot Chocolate · Pastries"
@@ -199,7 +201,7 @@ local L = {
 	glow = look(255, 240, 214, M.Neon, FINE), ember = look(255, 120, 40, M.Neon, FINE), oil = look(170, 120, 40, M.SmoothPlastic, FINE),
 	grate = look(40, 40, 42, M.SmoothPlastic, FINE), tray = look(196, 196, 194, M.SmoothPlastic, FINE),
 	strip = look(214, 226, 232, M.Glass, { transparency = 0.6, collide = false, shadow = false }),
-	porcelain = look(250, 250, 248, M.SmoothPlastic, FINE), vanityWood = look(150, 112, 76, M.Wood),
+	porcelain = look(250, 250, 248, M.SmoothPlastic, FINE),
 	mirror = look(206, 216, 220, M.Glass, { reflectance = 0.45, collide = false, shadow = false }),
 	paper = look(246, 245, 240, M.SmoothPlastic, FINE), whiteFine = look(240, 240, 238, M.SmoothPlastic, FINE),
 	plate = look(34, 34, 36, M.SmoothPlastic, FINE), cord = look(30, 30, 32, M.SmoothPlastic, FINE),
@@ -971,21 +973,19 @@ local function openStall(parent, r, side, id)
 	guard(m, "OverToilet", foot[1], foot[2], foot[3], foot[4], FLOOR, CEIL)
 	return m
 end
--- a vanity with two basins (the Travel Center's two-stall restroom's), its back on the back wall: a wood cabinet, a
--- marble top, two basins and taps, a mirror over it
-local function twinVanity(parent, r)
+-- the washroom's vanity, mirror and hand dryer along the back wall (the plan's P23 and G19, Interior Design
+-- 2027-01-01): SawyerVanity at its own 2.9 x 2.1, as in the Travel Center's restrooms, at r's `side` end ("W" or
+-- "E"), its back on the wall; the mirror over it, the dryer on the wall past it, toward the stall
+local VANITY = 2.9
+local function vanityRow(parent, r, side, id)
 	local m = WB.model(parent, "Vanity")
 	local x0, z0, x1, z1 = r[1], r[2], r[3], r[4]
-	local top = FLOOR + 3.0
-	R(m, "Cabinet", x0 + 0.05, z0 + 0.1, x1 - 0.05, z1, FLOOR + 0.3, top - 0.15, L.vanityWood)
-	R(m, "Kick", x0 + 0.1, z0 + 0.25, x1 - 0.1, z1, FLOOR, FLOOR + 0.3, L.kick)
-	R(m, "Top", x0, z0, x1, z1, top - 0.15, top, L.marble)
-	for _, t in { 0.28, 0.72 } do
-		local x = x0 + (x1 - x0) * t
-		WB.disc(m, "Basin", V(x, 0, z0 + 0.8), 0.5, top, top + 0.03, L.porcelain)
-		tap(m, x, z1 - 0.25, top, N)
-	end
-	R(m, "Mirror", x0 + 0.2, z1 - 0.05, x1 - 0.2, z1, FLOOR + 4.0, FLOOR + 7.0, L.mirror)
+	local v0 = if side == "W" then x0 + 0.2 else x1 - 0.2 - VANITY
+	local _, top = libIn(m, "SawyerVanity", { v0, z0, v0 + VANITY, z1 }, N, 3.6, "solid", id, { against = true })
+	local y0 = math.max(top + 0.2, FLOOR + 4.2)
+	R(m, "Mirror", v0 + 0.25, z1 - 0.06, v0 + VANITY - 0.25, z1, y0, y0 + 2.8, L.mirror)
+	local d0 = if side == "W" then v0 + VANITY + 0.9 else v0 - 0.9 - 0.7
+	R(m, "HandDryer", d0, z1 - 0.25, d0 + 0.7, z1, FLOOR + 3.6, FLOOR + 4.6, L.whiteFine)
 	return m
 end
 -- the menu board on a wall, its face north: a wood frame round a deep green board with cream letters (no prices)
@@ -1237,7 +1237,7 @@ function PLACE.trattoria(m)
 		WB.disc(pass, "Neck", V(x, 0, -884.75), 0.04, y + 0.5, y + 0.7, L.oilGlass)
 	end
 	WB.disc(pass, "Plates", V(130.0, 0, -884.75), 0.24, y, y + 0.4, L.porcelain)
-	for _, p in PRINTS do propPlace(f, p[1], p[2], FLOOR + 5.1, p[3], W, L.print) end
+	for _, p in PRINTS do piece(propPlace(f, p[1], AT[p[2]], FLOOR + 5.1, p[3], W, L.print), p[2]) end
 	for _, id in { "P3", "P4", "P5", "P6", "P7", "P8" } do
 		local x, z = mid(AT[id])
 		pendant(f, x, z, FLOOR + 7.95, "clay")
@@ -1262,8 +1262,7 @@ function PLACE.trattoria(m)
 	local wr = WB.model(m, "Washroom")
 	washroomDoor(wr, 140.15, 144.5, -882.0, L.doorOlive, "RESTROOM")
 	piece(openStall(wr, AT.P22, "W", "P22"), "P22")
-	piece(twinVanity(wr, AT.P23), "P23")
-	R(wr, "HandDryer", 140.15, -876.6, 140.4, -875.9, FLOOR + 3.6, FLOOR + 4.6, L.whiteFine)
+	piece(vanityRow(wr, AT.P23, "W", "P23"), "P23")
 	ceilingLight(wr, 144.8, -877.4, 2.4, 1.2)
 	washroomGuards(wr, 140.15, -881.85, 149.5, -873)
 end
@@ -1329,8 +1328,7 @@ function PLACE.grill(m)
 	local wr = WB.model(m, "Washroom")
 	washroomDoor(wr, 156.0, 160.0, -882.0, L.doorBlack, "RESTROOM")
 	piece(openStall(wr, AT.G18, "E", "G18"), "G18")
-	piece(twinVanity(wr, AT.G19), "G19")
-	R(wr, "HandDryer", 160.75, -876.6, 161.0, -875.9, FLOOR + 3.6, FLOOR + 4.6, L.whiteFine)
+	piece(vanityRow(wr, AT.G19, "E", "G19"), "G19")
 	ceilingLight(wr, 155.75, -877.4, 2.4, 1.2)
 	washroomGuards(wr, 150.5, -881.85, 161.0, -873)
 end
