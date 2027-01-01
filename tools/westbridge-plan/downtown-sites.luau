@@ -248,7 +248,8 @@ check(STRIP_CROWN >= VAN_H + 2, "the strip's maples keep their leaves 2 above a 
 do
 	local REACH, NEAR = 8, 14 -- Config/Companies: the button shows from 8, the card works to 14
 	local POINT = { x = 15, z = -794, half = 2, y0 = 0.8, y1 = 6.8 } -- ServicePoint, PlaceId "BusinessUnits"
-	local LEAVES = { west = { 12.5, 14.85 }, east = { 15.15, 17.5 } } -- the front double door's two leaves
+	local LEAVES = { west = { 12.5, 14.95 }, east = { 15.05, 17.5 } } -- the front double door's two leaves, 0.1 apart (Gameplay: DoorPairs pairs up to 0.3, and 0.3 itself rounds over)
+	local HINGES = { 12.5, 17.5 } -- the middle of each leaf's Hinge, on its outer edge: DoorPairs measures from there
 	local STAFF = { 23, 27, hinge = 27 } -- the staff door in the back wall, hinged at its east side
 	local WASH = { x = { 0.5, 9.5 }, z = { UNITS.back + 0.4, UNITS.back + 9.4 } } -- the washroom and tea point
 	local SIGN = { w = 26, h = 2.4, margin = 0.2 }
@@ -260,7 +261,13 @@ do
 	check(UNITS.w >= 2 * NEAR, "no unit's card reaches the next unit's door point")
 	check(UNITS.w >= 2 * REACH, "nor does its button")
 	check(LEAVES.west[1] == DOORW[1] and LEAVES.east[2] == DOORW[2], "the two leaves fill the double door")
-	check(LEAVES.east[1] - LEAVES.west[2] <= 0.3 + 1e-6, "the leaves' free edges are 0.3 apart at the most")
+	check(LEAVES.east[1] - LEAVES.west[2] <= 0.2 + 1e-6, "the leaves' free edges are 0.2 apart at the most")
+	check(HINGES[1] == LEAVES.west[1] and HINGES[2] == LEAVES.east[2], "each Hinge's middle is on its leaf's outer edge")
+	for i = 1, 6 do -- DoorPairs' distance at each unit's real x, hinge to hinge less the two leaves
+		local x0 = UNITS.x0 + (i - 1) * UNITS.w
+		local gap = (x0 + HINGES[2]) - (x0 + HINGES[1]) - (LEAVES.west[2] - LEAVES.west[1]) - (LEAVES.east[2] - LEAVES.east[1])
+		check(gap < 0.3 - 0.1, "Unit " .. i .. "'s leaves pair as one door, well inside DoorPairs' 0.3")
+	end
 	for _, l in LEAVES do check(l[2] - l[1] <= 3, "a front leaf swings inside the 3 kept clear") end
 	check(STAFF[2] - STAFF[1] >= 4 and STAFF.hinge == STAFF[2], "the staff door is 4 wide, hinged at its east side")
 	check(UNITS.w - STAFF.hinge >= 2, "its open leaf stands clear of the east wall")
