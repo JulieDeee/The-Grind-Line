@@ -1526,6 +1526,8 @@ local NPCs: { [string]: NPCDef } = {
 			"TownHallGrounds",
 			"CommerceBikeLanePainting", -- (Level 14)
 			"GatewayBikeLanePainting",
+			"MarketBikeLanePainting", -- (Level 16)
+			"NorthAvenueBikeLanePainting", -- (Level 18)
 			"LakeDogWalk", -- (dog walks, Level 11)
 			"TownHallCare", -- (Level 15)
 			"WelcomeSignGarden", -- (Level 14)
@@ -1590,6 +1592,13 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			GatewayBikeLanePainting = {
 				"The bike lane on Gateway Drive, right in front of Town Hall, has worn quite grey. It needs fresh green and a new white line.",
+			},
+			-- (Levels 16 and 18; for Julie to read, docs/gameplay/CALLERS_LINES_FOR_JULIE_2026-12-31.md)
+			MarketBikeLanePainting = {
+				"Market Street's bike lane has gone dark with grime. Would you wash it first, and then give it a fresh coat of green?",
+			},
+			NorthAvenueBikeLanePainting = {
+				"North Avenue's bike lane has worn grey, and it's our longest yet. The council would like it green from end to end.",
 			},
 		},
 	},
@@ -2030,6 +2039,7 @@ local NPCs: { [string]: NPCDef } = {
 			"TrailGrounds", -- (Level 16)
 			"CommonsFlowerBeds", -- (Levels 13 and 14, the gardens)
 			"CreekTrailLeaves",
+			"BoulevardBikeLanePainting", -- (Level 19)
 		},
 		-- (comes to work on the Commons)
 		dog = { name = "Scout", breed = "BlackLabrador", coat = "Black", nature = "Eager" },
@@ -2084,6 +2094,10 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			TrailGrounds = {
 				"The creek trail has had a windy week! West of the bridge: clear the leaves, mow the south side, pick up the litter.",
+			},
+			-- (Level 19; for Julie to read, as Mrs. Bennett's two)
+			BoulevardBikeLanePainting = {
+				"The boulevard's bike lane has seen a lot of wheels! Wash it, paint it green, then finish it with a white line at its edge.",
 			},
 			ClubPlazaCare = {
 				"The running club meets on the plaza tonight! It's deep in leaves, with litter round the pavilion and bike racks.",

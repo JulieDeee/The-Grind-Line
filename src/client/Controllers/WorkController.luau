@@ -1606,6 +1606,9 @@ local function makeSpot(w: Work, index: number): Instance?
 		)
 	elseif kind == "Wipe" then
 		return makeDust(w, index, Images.SurfaceDust, 1.6)
+	elseif kind == "Stain" and w.def.steps[w.stepOf[index]].surface == "Painted" then
+		-- (Level 16) a bike lane's grime, over its worn paint: smaller patches, so they stay in the lane
+		return makeDust(w, index, Images.DriveGrime, 1.5)
 	elseif kind == "Stain" then
 		return makeDust(w, index, Images.DriveGrime, 2.1)
 	elseif kind == "Scrub" then

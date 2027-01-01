@@ -1190,7 +1190,9 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 			local ahead = jobId == "SawyerParkingPainting" and job.unlockLevel == 17
 			local untimed = EVENTS[jobId] or LAWNS[jobId] or CAR_CARE[jobId]
 			local garden = untimed == job.unlockLevel and job.pending == true -- (until they're timed)
-			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later or ahead or garden, true, `{jobId}: Level 11 to 16`)
+			-- (Julie, 2026-12-31) and three more bike lanes, at 16, 18 and 19 (tests/bikelanes: their switches)
+			local lane = PaintedGround.BY_JOB[jobId] ~= nil and job.unlockLevel >= 16
+			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later or ahead or garden or lane, true, `{jobId}: Level 11 to 19`)
 			eq(job.xp > 0 and job.pay > 0, true, `{jobId}: its own pay and XP`)
 			local base = job.like or jobId
 			if base == "WindowCleaning" then
@@ -1432,6 +1434,8 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		LindenCourtyard = 15, LindenBeds = 15, LindenParking = 15, TownhomeLawn = 15, TownhomeGardens = 15,
 		-- (Level 16, off: docs/gameplay/LEVEL_16_PLAN.md; tests/level16) the field's
 		CenterFieldNorth = 16, CenterFieldMiddle = 16, CenterFieldSouth = 16,
+		-- and three more bike lanes (tests/bikelanes)
+		MarketBikeLanePainting = 16, NorthAvenueBikeLanePainting = 18, BoulevardBikeLanePainting = 19,
 	}
 	for _, waiting in { EVENTS, LAWNS, CAR_CARE } do
 		for jobId, level in waiting do
@@ -1456,7 +1460,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 113, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, the six gardens, Level 15's seven, the Center's three for 16 to 18, its properties' ten stops, the four events and their three deliveries, Level 16's two lawns, the field's three stops and the dogs at home, car care's eight; every other one is measured and priced")
+	eq(nPending, 116, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, the six gardens, Level 15's seven, the Center's three for 16 to 18, its properties' ten stops, the four events and their three deliveries, Level 16's two lawns, the field's three stops and the dogs at home, car care's eight, three bike lanes; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -36765,6 +36769,8 @@ end)
 require("./unlockcards")({ test = test, eq = eq })
 -- and the condos' doors, for their owner and a visitor (Residential, 2026-12-31)
 require("./homedoors")({ test = test, eq = eq })
+-- and the three bike lanes at Levels 16, 18 and 19 (Gameplay, 2026-12-31)
+require("./bikelanes")({ test = test, eq = eq })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

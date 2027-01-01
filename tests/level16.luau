@@ -1,5 +1,5 @@
 -- (Level 16; docs/gameplay/LEVEL_16_PLAN.md) What's behind its switch: off, nothing has changed; on, levels go to 16 and
--- its seven jobs ring. Then the field beside the Community Center, the wedding on it, and Dog Visits: its rules, and a
+-- its eight jobs ring (the bike lane on Market Street has its own test, tests/bikelanes). Then the field beside the Community Center, the wedding on it, and Dog Visits: its rules, and a
 -- whole visit on the game's own server code. Run by tests/run.luau.
 return function(given)
 	local test, eq = given.test, given.eq
@@ -17,10 +17,18 @@ return function(given)
 
 	-- The one line here that changes when Level 16 opens, on Julie's word only.
 	local OPEN = false
-	-- the seven approved jobs (docs/gameplay/JOB_LIST_BY_LEVEL.md), the field one property in three stops
+	-- the eight approved jobs (docs/gameplay/JOB_LIST_BY_LEVEL.md; the bike lane since 2026-12-31), the field one
+	-- property in three stops
 	local FIELD = { "CenterFieldNorth", "CenterFieldMiddle", "CenterFieldSouth" }
-	local SINGLE =
-		{ "CenterClassroom", "WeddingSetup", "PartyLinens", "TrailGrounds", "TheGreen", "DogVisits" }
+	local SINGLE = {
+		"CenterClassroom",
+		"WeddingSetup",
+		"PartyLinens",
+		"TrailGrounds",
+		"TheGreen",
+		"DogVisits",
+		"MarketBikeLanePainting",
+	}
 
 	-- the game's own Levels and Jobs with the switches thrown
 	local function thrown(fifteen: boolean, sixteen: boolean): (any, any)
@@ -73,7 +81,7 @@ return function(given)
 					eq(job.pending, waiting[id].pending, `on: {id} is as it was`)
 				end
 			end
-			eq(sixteen, 9, "the seven jobs, the field's three stops one of them")
+			eq(sixteen, 10, "the eight jobs, the field's three stops one of them")
 			-- never without Level 15
 			local alone, none = thrown(false, true)
 			eq(alone.MAX_LEVEL, 14, "not over a closed Level 15")

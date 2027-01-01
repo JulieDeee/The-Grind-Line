@@ -3,6 +3,8 @@
 *(Gameplay Development, 2026-12-31. A plan only. The jobs are approved: Julie, 2026-12-28, `JOB_LIST_BY_LEVEL.md`, all nine questions. They're built after Level 17's, each level behind a switch of its
 own, off. Nothing goes into Studio before Executive Development names a turn, and nothing opens without Julie's word.)*
 
+**Added 2026-12-31 (Julie, APPROVALS_2026-12-31 item 20):** the bike lanes on North Avenue (18, $250 and 170 XP) and Westbridge Boulevard (19, $405 and 280 XP) are written, waiting with their levels. Restaurant Row's eleven jobs (five at 18, six at 19) wait for its building. `BIKE_LANES_AND_RESTAURANT_ROW_JOBS.md` has them all; the counts below are without them.
+
 **In short**
 - **Level 18 has eleven jobs.** Five are written, three are left to build, and **three wait for buildings** that aren't there yet.
 - **Level 19 has two.** One is written, and one is left to build: the walk where dogs join and leave.
