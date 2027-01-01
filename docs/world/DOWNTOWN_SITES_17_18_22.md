@@ -129,6 +129,7 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
 - **Parts and lights:** each place stays under 2,000 parts and 16 lights, none casting shadows.
 - **Materials:** signs, awning stripes and festoon lights glow by their material. No Metal on anything seen (it reads brass on phones), and no Fabric on cloths or awnings.
 - **Walking room:** aisles of 6 (4 behind counters), doors 4 wide with a clear area of 5, chairs walk-through.
+- **No climbing (found in Studio, 2027-01-01):** the awnings and canopies, front and back, the trattoria's balconies and the blade signs are walk-through, so nobody stands on one. From a terrace table a player could jump onto an awning, from the bins onto a back door's canopy, and from a door's jamb or the festoon frame onto a balcony, then climb by the sills and ledges above to a roof. Checked by every top a player fits on, with the game's jump (6.4 up, 8 across): no roof can be reached; the highest is a grill window's sill (13.8, from the festoon frame's rails), a dead end. No door has a sill: the trattoria's base course stops at its arched doors, the grill's plinth at its door.
 - **For the jobs (Gameplay):**
   - each place its own model, its fixed panes named "Glass", so a job counts only its own windows;
   - panes are washed where their tops are 12 or lower (the game has no ladder; a taller pane is left out whole);
