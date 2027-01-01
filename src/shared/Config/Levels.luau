@@ -103,7 +103,7 @@ if Levels.LEVEL_14 and Levels.LEVEL_15 then
 	Levels.XP_TO_NEXT[14] = 6500 -- 14 -> 15 (Julie, 2026-12-27: "6500 xp")
 end
 if Levels.LEVEL_14 and Levels.LEVEL_15 and Levels.LEVEL_16 then
-	Levels.XP_TO_NEXT[15] = 8000 -- 15 -> 16 (proposed 2026-12-31: Julie's yes is still to come)
+	Levels.XP_TO_NEXT[15] = 8000 -- 15 -> 16 (Julie, 2027-01-01: "yes to 8,000 xp")
 end
 
 export type LevelInfo = {

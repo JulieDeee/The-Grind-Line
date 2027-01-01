@@ -25119,8 +25119,8 @@ end)
 test("Level 16's big lawns: the approved figures, World's edges, the leaves on the lawn, and both played to the end", function()
 	local WorkSites = require("../src/shared/Config/WorkSites")
 	local WANT = {
-		TrailGrounds = { npc = "Tran", s = 195, pay = 405, xp = 280, marks = 1084, trunks = 12, leaves = "TrailTreeLeaves", litter = "TrailWestLitter" },
-		TheGreen = { npc = "Foster", s = 255, pay = 530, xp = 290, marks = 1671, trunks = 6, leaves = "GreenTreeLeaves", litter = "GreenPathLitter" },
+		TrailGrounds = { npc = "Tran", s = 180, pay = 375, xp = 265, marks = 1084, trunks = 12, leaves = "TrailTreeLeaves", litter = "TrailWestLitter" },
+		TheGreen = { npc = "Foster", s = 195, pay = 405, xp = 230, marks = 1671, trunks = 6, leaves = "GreenTreeLeaves", litter = "GreenPathLitter" },
 	}
 	local function apart(list: { any }, what: string)
 		for i, a in list do
@@ -25247,7 +25247,7 @@ test("The Community Center's mixes, Levels 15 to 18: the approved figures and st
 			level = 15, s = 180, pay = 375, xp = 215,
 			steps = "Wipe:CenterTestRoom Wipe:CenterLobbyDesk Dust: Grime:WindowCleaning Squeegee:WindowCleaning",
 		},
-		CenterClassroom = { level = 16, s = 150, pay = 315, xp = 180, steps = "Wipe: Dust: Stain:PressureWashing" },
+		CenterClassroom = { level = 16, s = 120, pay = 250, xp = 150, steps = "Wipe: Dust: Stain:PressureWashing" },
 		CenterTestRoom = { level = 17, s = 135, pay = 280, xp = 165, steps = "Wipe: Dust: Blow:LeafBlowing Trash:GroundsCleanup" },
 		CenterOpenHouse = {
 			level = 18, s = 255, pay = 530, xp = 290,
@@ -25849,7 +25849,7 @@ test("The events, Levels 15 to 18: the approved figures, every piece in its plac
 	-- (docs/world/APPROVALS_2026-12-28.md, number 2: the list's figures)
 	local WANT = {
 		GardenParty = { npc = "Bennett", s = 90, pay = 190, xp = 150, family = "Party" },
-		WeddingSetup = { npc = "Parker", s = 150, pay = 315, xp = 225, family = "Party" },
+		WeddingSetup = { npc = "Parker", s = 120, pay = 250, xp = 185, family = "Party" },
 		PartyLinens = { npc = "Vasquez", s = 105, pay = 220, xp = 165, family = "Party" },
 		NewCarNight = { npc = "Quinn", s = 90, pay = 190, xp = 150, family = "Party" },
 		TheCake = { npc = "Moretti", s = 90, pay = 190, xp = 150, family = "Delivery" },

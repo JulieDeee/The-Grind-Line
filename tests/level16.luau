@@ -103,9 +103,9 @@ return function(given)
 				local job = Jobs[id]
 				eq(job.stopOf, "CenterField", `{id}: one of its stops`)
 				eq(
-					job.pay == 440 and job.xp == 245 and job.estimatedSeconds == 210,
+					job.pay == 375 and job.xp == 215 and job.estimatedSeconds == 180,
 					true,
-					`{id}: $440, 245 XP, 210 s`
+					`{id}: $375, 215 XP, 180 s`
 				)
 				eq(job.minSeconds <= 0.45 * job.estimatedSeconds, true, `{id}: the shortest time`)
 				eq(table.find(NPCs.Collins.jobs, id) ~= nil, true, `{id}: Mr. Collins has it`)
@@ -149,8 +149,8 @@ return function(given)
 
 	test("Dog Visits: the approved figures, the five dogs, who calls, and what they say", function()
 		local job = Jobs.DogVisits
-		eq(job.pay == 315 and job.xp == 225 and job.estimatedSeconds == 150, true, "$315, 225 XP, 150 s")
-		eq(job.skills.AnimalCare == 125 and job.skills.CustomerService == 10, true, "its skills")
+		eq(job.pay == 220 and job.xp == 165 and job.estimatedSeconds == 105, true, "$220, 165 XP, 105 s")
+		eq(job.skills.AnimalCare == 90 and job.skills.CustomerService == 10, true, "its skills")
 		eq(job.minSeconds <= 0.45 * job.estimatedSeconds, true, "the shortest time")
 		eq(#DogVisits.HOMES, 5, "five homes")
 		local names, seen = {}, {}
@@ -358,7 +358,7 @@ return function(given)
 			end
 			world.advance(3)
 			eq(JobService.getJob(p), nil, "done")
-			eq(world.data[p].Bank - before >= 315, true, "paid")
+			eq(world.data[p].Bank - before >= 220, true, "paid")
 			for _, said in world.warnings do
 				eq(said:find("tick", 1, true) or said:find("DogVisits", 1, true), nil, said) -- (the rest: this map is empty)
 			end

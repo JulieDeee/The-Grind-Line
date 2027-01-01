@@ -4687,11 +4687,11 @@ Jobs.TrailGrounds = commercial("GroundsMowing", {
 	order = 203,
 	unlockLevel = 16,
 	pending = LEVEL_16_WAITS,
-	pay = 405,
-	xp = 280,
-	skills = { Landscaping = 140, Cleaning = 25, CustomerService = 10 },
-	estimatedSeconds = 195,
-	minSeconds = 85,
+	pay = 375,
+	xp = 265,
+	skills = { Landscaping = 125, Cleaning = 25, CustomerService = 10 },
+	estimatedSeconds = 180,
+	minSeconds = 80,
 })
 Jobs.TheGreen = commercial("GroundsMowing", {
 	id = "TheGreen",
@@ -4703,11 +4703,11 @@ Jobs.TheGreen = commercial("GroundsMowing", {
 	order = 204,
 	unlockLevel = 16,
 	pending = LEVEL_16_WAITS,
-	pay = 530,
-	xp = 290,
-	skills = { Landscaping = 205, Cleaning = 10, CustomerService = 10 },
-	estimatedSeconds = 255,
-	minSeconds = 110,
+	pay = 405,
+	xp = 230,
+	skills = { Landscaping = 155, Cleaning = 10, CustomerService = 10 },
+	estimatedSeconds = 195,
+	minSeconds = 85,
 })
 for id, want in
 	{
@@ -4807,11 +4807,11 @@ center("CenterClassroom", {
 	sweep = "Sweep the classroom",
 	level = 16,
 	order = 187,
-	seconds = 150,
-	minSeconds = 65,
-	pay = 315,
-	xp = 180,
-	skills = { Cleaning = 85, PropertyMaintenance = 40, CustomerService = 10 },
+	seconds = 120,
+	minSeconds = 50,
+	pay = 250,
+	xp = 150,
+	skills = { Cleaning = 70, PropertyMaintenance = 30, CustomerService = 10 },
 })
 wipeDown("CenterClassroom", 1, "Wipe the desks and chairs")
 addSteps("CenterClassroom", "PressureWashing", "PressureWashing", "Wash the bricks out front")
@@ -5117,7 +5117,7 @@ Jobs.TownhomeGardens.steps[2].reach = 3
 
 -- (Level 16: docs/gameplay/LEVEL_16_PLAN.md section 2) The field beside the Community Center, a whole property of
 -- its own (Julie, 2026-12-28: "level 16 works"): three strips across it, for Mr. Collins, and nothing but mowing. The
--- time, pay and XP are Oak Lane's until it's timed in Studio; the XP is held back, as all of Maplewood's.
+-- pay is by the time it took in Studio (Julie, 2027-01-01); the XP is held back, as all of Maplewood's.
 for id, def in
 	{
 		CenterFieldNorth = {
@@ -5146,11 +5146,11 @@ do
 		order = def.order,
 		unlockLevel = 16,
 		pending = LEVEL_16_WAITS,
-		pay = 440,
-		xp = 245,
-		skills = { Landscaping = 175, CustomerService = 10 },
-		estimatedSeconds = 210,
-		minSeconds = 90,
+		pay = 375,
+		xp = 215,
+		skills = { Landscaping = 150, CustomerService = 10 },
+		estimatedSeconds = 180,
+		minSeconds = 80,
 	})
 	Jobs[id].steps[1].label = def.label
 	Jobs[id].led = true -- (the guide goes on to what's left of so big a lawn)
@@ -5159,7 +5159,7 @@ end
 
 -- (Level 16: docs/gameplay/LEVEL_16_PLAN.md section 3) Dog Visits (Julie, 2026-12-28: "level 16 works."): five dogs
 -- at home while their owners are at work, "fresh water and food, a little play". Everything counts, so there's nothing
--- to leave out for a smaller tip. Its time is the approved list's until it's timed in Studio.
+-- to leave out for a smaller tip. Its pay is by the time it took in Studio (Julie, 2027-01-01).
 Jobs.DogVisits = {
 	id = "DogVisits",
 	displayName = "Dog Visits",
@@ -5171,11 +5171,11 @@ Jobs.DogVisits = {
 	order = 221,
 	unlockLevel = 16,
 	pending = LEVEL_16_WAITS,
-	pay = 315,
-	xp = 225,
-	skills = { AnimalCare = 125, CustomerService = 10 },
-	estimatedSeconds = 150,
-	minSeconds = 65,
+	pay = 220,
+	xp = 165,
+	skills = { AnimalCare = 90, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 45,
 	completionThreshold = 1,
 	lasting = false,
 	steps = {
@@ -5283,11 +5283,11 @@ event("WeddingSetup", {
 	place = "Maplewood Community Center",
 	order = 197,
 	level = 16,
-	seconds = 150,
-	minSeconds = 65,
-	pay = 315,
-	xp = 225,
-	skills = { PropertyMaintenance = 125, CustomerService = 10 },
+	seconds = 120,
+	minSeconds = 50,
+	pay = 250,
+	xp = 185,
+	skills = { PropertyMaintenance = 100, CustomerService = 10 },
 	steps = {
 		setOut("Tables", "Set up the arch and the couple's table"),
 		setOut("Tables", "Set out the round tables"),

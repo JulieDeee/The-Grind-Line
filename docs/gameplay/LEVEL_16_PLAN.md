@@ -5,7 +5,8 @@
 
 **In short**
 - **All eight are played and timed in Studio** (2027-01-01, on a phone view, switched on for the plays only). They're in Edit, switched off and not saved. Times, and what each job would pay by them: section 8.
-- **Six of the eight are quicker than their approved pay stands for,** and that is Julie's to decide. No pay has been changed.
+- **Six of the eight were quicker than their approved pay stood for,** and Julie settled it on 2027-01-01: "level 16 pay by the time" (APPROVALS_2027-01-01, item 9). Their pay, XP, skill points and times are changed on main.
+- **8,000 XP from Level 15 to 16** (Julie, 2027-01-01, item 8).
 - **Nothing is missing on the map for Level 16.** The field and the dogs' five spots were looked at in Studio on 2026-12-31, and both are as planned.
 - **One thing had to move, on paper only:** the wedding stood round a tree (section 2).
 - **Julie's list is in section 4.** None of it stops the building.
@@ -14,13 +15,13 @@
 
 | Job | Who calls | Where | Pay | XP | On disk |
 |---|---|---|---|---|---|
-| **Classroom and Forecourt** | Mr. Collins | the Community Center's classroom, and the bricks before its front doors | $315 | 180 | written 2026-12-28 |
-| **Wedding Setup** | Ms. Parker | the field beside the Community Center, its middle | $315 | 225 | written 2026-12-28, moved 2026-12-31 |
+| **Classroom and Forecourt** | Mr. Collins | the Community Center's classroom, and the bricks before its front doors | $250 | 150 | written 2026-12-28 |
+| **Wedding Setup** | Ms. Parker | the field beside the Community Center, its middle | $250 | 185 | written 2026-12-28, moved 2026-12-31 |
 | **Party Linens** | Ms. Vasquez | from Brightwater Linen's counter to the event lawn on the Commons | $220 | 165 | written 2026-12-28 |
-| **Trail Grounds** | Ms. Tran | Maple Creek Trail, west of the bridge | $405 | 280 | written 2026-12-28 |
-| **The Green** | Mrs. Foster | the green at the end of Main Street | $530 | 290 | written 2026-12-28 |
-| **The field beside the Community Center** | Mr. Collins | x 94 to 230, z −226 to −66, in three stops | by the time: about $440 a stop | about 245 a stop | written 2026-12-31 |
-| **Dog Visits** | Mr. Ellis, Ms. Young, Mr. Langford | five homes on Willow Crescent and Linden Court | $315 | 225 | written 2026-12-31 |
+| **Trail Grounds** | Ms. Tran | Maple Creek Trail, west of the bridge | $375 | 265 | written 2026-12-28 |
+| **The Green** | Mrs. Foster | the green at the end of Main Street | $405 | 230 | written 2026-12-28 |
+| **The field beside the Community Center** | Mr. Collins | x 94 to 230, z −226 to −66, in three stops | $375 a stop, $1,125 in all | 215 a stop, 645 in all | written 2026-12-31 |
+| **Dog Visits** | Mr. Ellis, Ms. Young, Mr. Langford | five homes on Willow Crescent and Linden Court | $220 | 165 | written 2026-12-31 |
 | **Bike lane, Market Street** | Mrs. Bennett | the south bike lane, 140 studs east of the crossing at Bridge Square | $220 | 165 | written 2026-12-31 |
 
 **What each needs from another department**
@@ -36,8 +37,7 @@
 
 - **A whole property of its own** (Julie: "level 16 works"): one call from Mr. Collins, three stops in any order, with "Carry on later" between them. It takes turns with Level 15's four.
 - **The stops are strips across the field:** north (z −226 to −172.7), middle (−172.7 to −119.3), south (−119.3 to −66). About 1,800 marks each.
-- **The pay follows the time.** At the speed the yards were timed at (8 to 9 marks a second) a stop takes about 210 seconds: **$440 and 245 XP**, the same as Oak Lane. The XP is held back, as all of
-  Maplewood's. In all about $1,320 and 735 XP. Timed in Studio first; until then these are placeholders.
+- **The pay follows the time.** A stop took 180 seconds in Studio: **$375 and 215 XP**, $1,125 and 645 XP in all (Julie, 2027-01-01). The XP is held back, as all of Maplewood's.
 - **Four trees stand on it,** at (140, −120), (140, −180), (170, −160) and (185, −90). They stay, and the mower goes round their trunks.
 - **The wedding moves.** It was drawn at x 113 to 147, z −154 to −115, and the tree at (140, −120) stood among its tables: a chair 1.4 from the trunk. It now stands in the clearing between three of the trees,
   x 123 to 157, z −167 to −133, at least 12 from every trunk. The same pieces in the same order. It's all inside the middle stop, so while a wedding is set up only that stop waits.
@@ -85,9 +85,9 @@ The dog then settles by its bowl, the marker goes, and the bar says "2 of 5 dogs
 | # | Question | My recommendation |
 |---|---|---|
 | 1 | **The callers' lines for Level 16,** ten in all, on one page with the later bike lanes' and Restaurant Row's (`CALLERS_LINES_FOR_JULIE_2026-12-31.md`). Also Dog Visits' four thank-you messages and its buttons | **Approved 2027-01-01** ("callers lines and dog bowls approved") |
-| 2 | **The XP from Level 15 to 16** | **8,000** (below) |
+| 2 | **The XP from Level 15 to 16** | **Approved 2027-01-01: 8,000** ("yes to 8,000 xp") |
 | 3 | **The two dog bowls** | **Approved 2027-01-01,** in Studio the same day |
-| 4 | **Any job whose measured time doesn't fit its approved pay,** with the old and new figures. The field's pay is one of these from the start | **timed 2027-01-01, section 8** |
+| 4 | **Any job whose measured time doesn't fit its approved pay,** with the old and new figures. The field's pay is one of these from the start | **Approved 2027-01-01: by the time** (section 8) |
 
 **The four new lines** (the other five are on that page since 2026-12-28):
 
@@ -111,7 +111,7 @@ The dog then settles by its bowl, the marker goes, and the bar says "2 of 5 dogs
 
 - **The levels before it:** 4,000 (12 to 13), 5,000 (13 to 14), 6,500 (14 to 15, 33 jobs and 2 h 06). So 8,000 is the same step up of 1,500, and about 20 minutes longer than the last level, as each one has been.
 - A slower player takes about 2 h 43.
-- **Until Julie answers,** the 8,000 stands in the code behind the switch, marked as a proposal.
+- **Julie's yes, 2027-01-01:** it stands in the code behind the switch.
 
 **Carried on without asking, as Level 15 has it:** about 9 of 10 calls from Westbridge.
 
@@ -152,9 +152,9 @@ The dog then settles by its bowl, the marker goes, and the bar says "2 of 5 dogs
 ## 8. Timed in Studio, 2027-01-01
 
 Level 16 on in the plays only, an iPhone held sideways, the free tools, along the guide's own path, at 57 to 60 frames a second. Time the test walker lost against furniture is taken out. Every job finished at 100% quality and
-paid what was approved.
+paid what was approved then. **Julie, the same day: the pay by the time, the last column.**
 
-| Job | Timed (s) | Counts as | Approved | By the time |
+| Job | Timed (s) | Counts as | Approved before | **By the time (approved)** |
 |---|---|---|---|---|
 | Party Linens | 105.8, 106.2 | 105 | $220, 165 XP | the same |
 | Bike lane, Market Street | 98.1, 104.7 | 105 | $220, 165 XP | the same |
@@ -165,7 +165,7 @@ paid what was approved.
 | **Dog Visits** | 104.6, 105.6 | 105 | $315, 225 XP (150 s) | $220, 165 XP |
 | **The field,** each of three stops | 178.5, 175.2; 182.8, 178.0; 182.1, 173.3 | 180 | none yet: $440, 245 XP stand in (210 s) | $375, 215 XP; in all $1,125, 645 XP |
 
-- **Two ways to settle the six:** the pay follows the time, or the work is made longer and the approved pay stays, as at Level 15 (`LEVEL_15_BUILD.md`). The field's pay was always "by the time".
+- **The skill points and the shortest times follow** by the framework's own sums: the classroom and the wedding 100 points, Trail Grounds 150, The Green 165, Dog Visits 90, the field 150 a stop, and 10 for Customer Service each.
 - **The classroom's four runs differ** because the test walker catches on the desks, so its time is the least certain of the eight.
 - **The 8,000 XP from 15 to 16 doesn't depend on these times:** it's earned at Level 15, before any of the eight rings.
 
