@@ -48,7 +48,7 @@ return function(given)
 		TCPosTerminal = { 0.8, 1.0, 0.7 },
 		TCCoffeeBrewer = { 1.0, 1.8, 1.2 }, -- (as it stands, at its 0.75)
 		CateringMiniFridge = { 1.8, 2.8, 1.7 },
-		SawyerToilet = { 1.5, 2.7, 2.4 },
+		SawyerToilet = { 1.6, 2.7, 2.9 }, -- (Interior Design's 1.6 x 2.9, from the Academy's plan)
 		SawyerVanity = { 2.9, 3.0, 2.1 }, -- (Interior Design's 2.9 x 2.1, as at the Travel Center)
 		CateringCombi = { 2.8, 3.2, 2.2 },
 		CateringRange = { 3.6, 3.2, 2.8 },
