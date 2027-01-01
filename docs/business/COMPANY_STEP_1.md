@@ -1,7 +1,7 @@
 # A company: what's saved, the server's steps, and the later contracts (Department 05, 2026-12-31)
 
-**Status: a design for Gameplay to review.** No code is written. Julie approved the plan behind it the same day (`LEVEL_17_BUSINESS_PLAN.md`, section 13). **Gameplay reviews it after the live fixes and
-Level 16;** nothing here is urgent. Names in `code` are suggestions, and Gameplay owns the real ones. What the pages say is in `COMPANY_PAGES.md`.
+**Status: reviewed and built on disk by Gameplay the same day, switched off (`Levels.COMPANIES`), not in Studio.** The design is sound and built as written, but for the changes in section 8. Julie approved
+the plan behind it (`LEVEL_17_BUSINESS_PLAN.md`, section 13). What the pages say is in `COMPANY_PAGES.md`.
 
 It follows what works already: buying a home (`Data/HomeSave`, `HomeBuyingService`) for everything that's paid for, and whole properties (`Util/PropertyRules`, `PropertyService`) for the visits.
 
@@ -293,3 +293,43 @@ this order. The customer's stars count, as for a call.
   know,** so the real one has to be tried in Grind Line Test.
 - Two players with the same unit and the same contract.
 - **With the switch off:** nothing in `Companies` is read or written, and every call rings as it does today.
+
+## 8. What's built, and what changed from the design (Gameplay, 2026-12-31)
+
+| File | What it is |
+|---|---|
+| `Config/Companies` | The kinds, the ready names, the nine contracts, every stop's short name, the prices, the call, the greetings |
+| `Util/CompanyRules` | Every rule, and the save put right each time it's read. No Roblox in it |
+| `Services/CompanyService` | The steps, the name filter, Mr. Langford's call, the desks, what the phone is told |
+| `CallService`, `JobService` | The mark on the call (`visit`), in place of `stopOf`; the books in the same save update that counts the job |
+| `PropertyService`, `MessageService`, `EconomyService` | A property under contract doesn't ring; one thank-you a visit; today's company name in the Wallet's lines |
+| `tests/company.luau` | 19 tests: section 7's list, on the game's own jobs, calls, properties and money |
+| `tests/companyserver.luau` | Now the real service, so Department 12's 32 page tests run on it |
+
+**The answers to section 1:** 1 yes; 2 a mark on the call; 3 yes; 4 as proposed (an even split goes to the first kind, so the Travel Center's windows are Cleaning); 5 yes; 6 as listed.
+
+**The save and version 174.** Nothing is saved before a player answers Mr. Langford or registers, and there's no new save version. Version 174 never reads `Companies` and hands it back as it was. It pays and
+counts a contract's job as an ordinary one; only the wait and the books stand still meanwhile.
+
+**Changed or added**
+
+1. **Roblox checks one typed name a minute for each player.** So there's one more refusal, `Soon`: "You can check another name in 40 seconds, or pick a ready one". **New words, for Julie.**
+2. **`Ended`** is saved beside `Finished`, because "ended once" had no place. The first contract is alone until that kind's first one was finished or ended. Leaving the last visit counts as ending it.
+3. **Anything unknown leaves the whole company alone,** not just that part: every step is refused, no job counts, and the phone says it's safe.
+4. **Shorter stop names** in the contracts' lists, 26 letters at the most ("Restrooms, store, windows"). **New words, for Julie.**
+5. **A whole property with a stop under contract** doesn't ring, isn't at Mr. Langford's desk and can't be called back. At his desk he then says today's "Nothing needs doing right now" line.
+6. **An order inside a visit is preferred, never a must:** if the first stop is taken, the other one may start. The Travel Center's inside goes before its forecourt, as the leaves do before the wash.
+7. **If the books ever failed,** the job still ends and is paid once. The stop then isn't ticked off.
+
+**Not there yet**
+
+- **The units.** Until they're built `places.unit` is missing. World adds a service point at each door: `PlaceId = "BusinessUnits"`, `Service = "Unit1"` to `"Unit6"`.
+- **Hiring (Level 18).** Only the 40% and 60%, the $315 limit a stop and the place in the save. The steps wait for a design.
+- **Car Care (Level 18)** has no contracts and no ready names. It shows as "Opens at Level 18" before that, and isn't offered from 18 on until it has them.
+- **Contracts waiting for jobs:** the new park, the trail and the square, and Town Hall and Bridge Square have jobs that aren't built; the Community Center's two wait for Level 17's and 18's jobs. Each one is offered by
+  itself once its jobs can ring. Ready with Level 16 open: Fernway's, the city's parks, the Travel Center, Town Hall and the lanes.
+- **The helper** comes along on whole properties only, not on a contract's stops, as the plan says.
+- **Contacts, for Department 12:** a call's "what it paid" looks for "Job: Lawn Mowing" (`Phone/CallHistory.paid`), and a job in the company's books now reads "Job, Long Lawn Company: Lawn Mowing". So
+  that call would show no pay.
+
+**Before it opens:** its own Studio turn, switched off; then played with the switch on, with two players; and the real name filter tried in Grind Line Test.

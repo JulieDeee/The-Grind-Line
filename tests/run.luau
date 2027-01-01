@@ -17709,7 +17709,6 @@ test("economic framework 10.5: hours-of-play prices, no compounding, deferred co
 			"Training",
 			"Certification",
 			"Business",
-			"BusinessAccount",
 			"Equipment",
 			"Employee",
 			"Contract",
@@ -17726,7 +17725,7 @@ test("economic framework 10.5: hours-of-play prices, no compounding, deferred co
 			"PrivateApartment",
 			"Townhouse",
 			"House",
-			"BidContract",
+			"FixedContract",
 			"ServiceAgreement",
 		}
 	do
@@ -17770,17 +17769,31 @@ test("economic framework 10.5: hours-of-play prices, no compounding, deferred co
 		eq(wage + owner, pay, "the split adds up")
 		eq(owner >= 0 and wage >= 0, true, "never negative")
 	end
+	-- (Julie, 2026-12-31) 40% to the employee and 60% to the company, on a stop of $315 at the most
+	local wage, owner = Economy.splitPay(220)
+	eq(wage == 88 and owner, 132, "of $220")
+	for pay = 5, Economy.EMPLOYEE_MAX_STOP, 5 do
+		local theirs, company = Economy.splitPay(pay)
+		eq(theirs / pay == 0.4 and company / pay == 0.6, true, `of ${pay}`)
+		eq(Economy.employeeMay(pay), true, `${pay}: an employee may`)
+	end
+	for _, pay in { 0, 320, 375, 530 } do
+		eq(Economy.employeeMay(pay), false, `${pay}: they may not`)
+	end
+	local register, hire = Economy.byId.BusinessRegistration, Economy.byId.EmployeeHire
+	eq(register.opens == 17 and Economy.priceRange(register), require("../src/shared/Config/Companies").PRICES.register, "registering")
+	eq(hire.opens == 18 and Economy.priceRange(hire), 2500, "an employee")
+	for _, id in { "SecondBusiness", "BusinessAccount", "BidContract" } do
+		eq(Economy.byId[id], nil, `{id}: not in Westbridge`)
+	end
 	eq(Economy.ownerHourly(0, 30, 100), 0, "no employees, no employee income")
 	eq(
 		Economy.ownerHourly(1000, 30, 100),
 		Economy.ownerHourly(5, 30, 100),
 		"capped by the work available: no compounding"
 	)
-	-- contracts: no deposits, fair bids
+	-- contracts: no deposits
 	eq(Economy.CONTRACT.deposit, 0, "no deposits")
-	eq(Economy.bidValid(100, 100), true, "standard bid")
-	eq(Economy.bidValid(50, 100), false, "no undercutting below 80%")
-	eq(Economy.bidValid(150, 100), false, "no gouging above 120%")
 	-- deferred: operating costs and offline income off; balances private; no cash cap
 	eq(Economy.OPERATING_COSTS.enabled, false, "operating costs off")
 	for k, v in Economy.OPERATING_COSTS :: any do
@@ -17789,7 +17802,6 @@ test("economic framework 10.5: hours-of-play prices, no compounding, deferred co
 		end
 	end
 	eq(Economy.OFFLINE_INCOME.enabled, false, "offline income off")
-	eq(Economy.BUSINESS_ACCOUNT.public, false, "business balances private")
 	eq((Economy :: any).CASH_CAP, nil, "no cash cap")
 	-- banked XP: to the next district's first level, never past it
 	eq(Economy.bankedLevelXp(50000, 400), 400, "capped at one level")
@@ -26384,8 +26396,9 @@ test("whole properties: when one calls, turns, any order, later, and the lines a
 	eq(#data.Properties.Told, 1, "counted afresh")
 end)
 
--- The town for a whole property: the crescent's nine front lawns, and Maplewood's eight mowing areas.
-local function propertyWorld(services: any?, on: boolean?): any
+-- The town for a whole property: the crescent's nine front lawns, and Maplewood's eight mowing areas. `make`: in
+-- place of Sandbox.new, for a test with more services of its own; the world is then just as it made it.
+local function propertyWorld(services: any?, on: boolean?, make: ((options: any) -> any)?): any
 	local Sandbox = require("./server-sandbox")
 	local rbx = require("@lune/roblox")
 	local V = rbx.Vector3
@@ -26401,7 +26414,7 @@ local function propertyWorld(services: any?, on: boolean?): any
 			return 0 -- (no bike, so no routes)
 		end,
 	}
-	local world = Sandbox.new({
+	local world = (make or Sandbox.new)({
 		real = { "JobService", "CallService", "PropertyService", "ContactService", "MessageService" },
 		services = services,
 		patch = {
@@ -26483,6 +26496,9 @@ local function propertyWorld(services: any?, on: boolean?): any
 			end)
 		end,
 	})
+	if make then
+		return world
+	end
 	for _, name in { "ContactService", "MessageService", "CallService", "PropertyService" } do
 		local service = world.service(name)
 		if service.Init then
@@ -36775,6 +36791,8 @@ require("./unlockcards")({ test = test, eq = eq })
 require("./homedoors")({ test = test, eq = eq })
 -- and the player's own company on their screen (Department 12, 2026-12-31)
 require("./companypages")({ test = test, eq = eq, measure = _G.builderSans })
+-- and its server's part: the rules, the save and the service (Gameplay, 2026-12-31)
+require("./company")({ test = test, eq = eq, bench = _G.propertyBench })
 -- and the three bike lanes at Levels 16, 18 and 19 (Gameplay, 2026-12-31)
 require("./bikelanes")({ test = test, eq = eq })
 

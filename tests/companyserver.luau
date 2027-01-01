@@ -1,639 +1,353 @@
--- A stand-in for the server's part of a player's own company (Level 17, not built yet), so the phone's pages can
--- be used off Studio (Department 12). It answers GetCompany and CompanyAct as docs/business/COMPANY_STEP_1.md
--- says they will: its refusals, in its order and words, and what every step changes. It isn't the game's: once
--- Gameplay's own is there, tests/companypages.luau runs on that one and this file goes.
+-- The server's part of a player's own company, for the phone's pages (Department 12's tests/companyphone.luau and
+-- tests/companypages.luau): the game's own CompanyService, CallService and EconomyService, off Studio, with the
+-- company's switch on. It took the place of the stand-in the pages were first drawn on (Gameplay, 2026-12-31).
 --
--- Jobs' names and pay are Config/Jobs'; who signs what, and the ready names, are the documents'.
+-- Jobs are what's pretended here: a stop is begun, and finished when a test says so. The real ones, from the walk
+-- there to the Wallet, are tests/company.luau's. Two things differ from the game: the new park's contract has two
+-- other jobs while its own aren't built, and a name may be checked more than once a minute.
 
-local Jobs = require("../src/shared/Config/Jobs")
+local roblox = require("@lune/roblox")
+local Sandbox = require("./server-sandbox")
+local V = roblox.Vector3
 
-local KINDS = {
-	{
-		id = "Grounds",
-		name = "Grounds Care",
-		level = 17,
-		first = "Langford",
-		firstName = "Fernway's properties",
-	},
-	{ id = "Cleaning", name = "Cleaning", level = 17, first = "Collins", firstName = "The Community Center" },
-	{
-		id = "Property",
-		name = "Property Care",
-		level = 17,
-		first = "Bennett",
-		firstName = "Town Hall and the bike lanes",
-	},
-	{ id = "CarCare", name = "Car Care", level = 18, first = "Dawson", firstName = "" },
-}
-local READY = {
-	Grounds = {
-		"Long Lawn Company",
-		"Green Gate Grounds",
-		"Clover Grounds Care",
-		"Creekside Lawn Care",
-		"Tall Oak Grounds",
-		"First Light Lawns",
-	},
-	Cleaning = {
-		"Blue Bucket Cleaning",
-		"Sunny Side Cleaning",
-		"Clear Pane Cleaning",
-		"Good Broom Cleaning",
-		"Bright Day Cleaning",
-		"Top Shelf Cleaning",
-	},
-	Property = {
-		"Fresh Coat Care",
-		"Red Brick Care",
-		"Steady Hand Care",
-		"Front Porch Care",
-		"Good Fence Care",
-		"Square Corner Care",
-	},
-}
-local CONTRACTS = {
-	{
-		id = "FernwayProperties",
-		kind = "Grounds",
-		npcId = "Langford",
-		name = "Fernway's properties",
-		line = "The crescent, the apartments and the townhomes. Look after all three for me, one visit at a time.",
-		visits = {
-			{
-				name = "Willow Crescent",
-				jobs = { "WillowYardsOneToThree", "WillowYardsFourToSix", "WillowYardsSevenToNine" },
-			},
-			{ name = "Linden Court Apartments", jobs = { "LindenCourtyard", "LindenBeds", "LindenParking" } },
-			{ name = "Linden Court Townhomes", jobs = { "TownhomeLawn", "TownhomeGardens" } },
-		},
-	},
-	{
-		id = "NewPark",
-		kind = "Grounds",
-		npcId = "Langford",
-		name = "The new park",
-		line = "The neighborhood park is ours to look after now. Its paths and its big lawn need somebody steady.",
-		visits = { { jobs = { "LindenParking", "TownhomeLawn" } } }, -- (its own two jobs aren't built yet)
-	},
-	{
-		id = "CityParks",
-		kind = "Grounds",
-		npcId = "Tran",
-		name = "The city's parks",
-		line = "The bandstand's lawns and the trail grow faster than I can keep up! Would your company take them on?",
-		visits = { { jobs = { "BandstandLawns", "TrailGrounds" } } },
-	},
-	{
-		id = "CommunityCenter",
-		kind = "Cleaning",
-		npcId = "Collins",
-		name = "The Community Center",
-		line = "The center is busy all week, and it shows! I'd love one company to keep the whole place shining.",
-		visits = { { jobs = { "CenterLobbyWindows", "CenterClassroom", "CenterTestRoom" } } },
-	},
-	{
-		id = "TownHallLanes",
-		kind = "Property",
-		npcId = "Bennett",
-		name = "Town Hall and the bike lanes",
-		line = "The mayor wants Town Hall and the bike lanes kept in good order. I'd sooner sign with one company.",
-		visits = { { jobs = { "TownHallGrounds", "CommerceBikeLanePainting", "GatewayBikeLanePainting" } } },
-	},
-}
-
-local function visitOf(contract: any, i: number): any
-	return contract.visits[i] or contract.visits[1]
+local DESK = V.new(100, 5, 20)
+local STREET = V.new(100, 5, 300)
+local UNITS = {}
+for n = 1, 6 do
+	UNITS[`Unit{n}`] = V.new(140, 5, 60 * n)
 end
 
-local function stopOf(jobId: string): any
-	local def = (Jobs :: any)[jobId]
-	local name = def.displayName
-	return {
-		jobId = jobId,
-		name = string.match(name, "^[^:]+: (.+)$") or name,
-		pay = def.pay,
-		xp = def.xp,
+-- One town for them all: each server asked for is another player in it.
+local town: any = nil
+local playing: any = nil
+local filter = "on"
+local taken = false
+local jobs: { [any]: any } = {}
+
+local function build(): any
+	local completed, ended = {}, {}
+	local world: any
+	local function rules(): any
+		return world.require("src/Shared/Util/CompanyRules")
+	end
+	local function tell(player: any)
+		local job = jobs[player]
+		local service = world.service("CompanyService")
+		world.require("src/Shared/Net").event("JobUpdate"):FireClient(
+			player,
+			if job
+				then {
+					jobId = job.jobId,
+					npcId = job.npcId,
+					stop = job.stop,
+					company = service.view(player).company.name,
+				}
+				else nil
+		)
+	end
+	local JobService = {
+		siteFor = function(_, jobId: string): string
+			return jobId
+		end,
+		isFree = function(): boolean
+			return not taken
+		end,
+		distanceTo = function(): number
+			return 0 -- (so stops come in the contract's own order)
+		end,
+		reserve = function(): boolean
+			return true
+		end,
+		getJob = function(player: any): any
+			return jobs[player]
+		end,
+		onJob = function(player: any): boolean
+			return jobs[player] ~= nil and not jobs[player].stop.free
+		end,
+		between = function(player: any): boolean
+			return jobs[player] ~= nil and jobs[player].stop.free
+		end,
+		onCompleted = function(fn: any)
+			table.insert(completed, fn)
+		end,
+		onEnded = function(fn: any)
+			table.insert(ended, fn)
+		end,
 	}
+	function JobService.begin(player: any, call: any)
+		local stop = rules().stopInfo(world.data[player], call.visit, call.jobId, world.epoch)
+		stop.free = true
+		jobs[player] = { jobId = call.jobId, npcId = call.npcId, visit = call.visit, stop = stop }
+		tell(player)
+	end
+	local function over(player: any, finished: boolean, reason: string)
+		jobs[player] = nil
+		tell(player)
+		for _, fn in ended do
+			fn(player, finished, reason)
+		end
+	end
+	function JobService.putAside(player: any): boolean
+		if not JobService.between(player) then
+			return false
+		end
+		over(player, false, "Later")
+		return true
+	end
+	-- a job's end, as JobService.complete has it: paid, and in the company's books with the save's next step
+	function JobService.finish(player: any, job: any)
+		local pay = job.pay or world.config("Jobs")[job.jobId].pay
+		world.service("EconomyService").addCash(player, pay, `Job: {job.jobId}`)
+		local noted = rules().jobDone(
+			world.data[player],
+			{ jobId = job.jobId, npcId = job.npcId, pay = pay, visit = job.visit },
+			math.floor(world.epoch + world.clock)
+		)
+		for _, fn in completed do
+			fn(player, { jobId = job.jobId, npcId = job.npcId, company = noted })
+		end
+		if jobs[player] == job then
+			over(player, true, "Finished")
+		end
+	end
+
+	world = Sandbox.new({
+		real = { "EconomyService", "CallService", "CompanyService" },
+		services = {
+			JobService = JobService,
+			ReputationService = {
+				getStars = function(): number
+					return 30
+				end,
+			},
+			ContactService = {
+				history = function(): any
+					return { jobsDone = 0 }
+				end,
+			},
+		},
+		engine = {
+			TextService = {
+				FilterStringAsync = function(_, text: string)
+					if filter == "off" then
+						error("the filter can't be reached")
+					end
+					return {
+						GetNonChatStringForBroadcastAsync = function()
+							return if text:lower():find("rude") then "####" else text
+						end,
+					}
+				end,
+			},
+		},
+		patch = {
+			Levels = function(source: string): string
+				source = source:gsub("\nLevels%.LEVEL_16 = %a+\n", "\nLevels.LEVEL_16 = true\n")
+				source = source:gsub("\nLevels%.COMPANIES = %a+\n", "\nLevels.COMPANIES = true\n")
+				source = source:gsub("and Levels%.LEVEL_16 then 16\n", "and Levels.LEVEL_16 then 20\n")
+				return (
+					source:gsub(
+						"\nexport type LevelInfo",
+						"\nfor n = 16, 19 do\n\tLevels.XP_TO_NEXT[n] = 9000\nend\nexport type LevelInfo",
+						1
+					)
+				)
+			end,
+			Companies = function(source: string): string
+				source =
+					source:gsub('visit%("ParkPaths", "ParkLawns"%)', 'visit("LindenParking", "TownhomeLawn")')
+				return (source:gsub("Companies%.NAME_SECONDS = 60", "Companies.NAME_SECONDS = 0"))
+			end,
+			-- (as the engine does it: a deferred thread runs after this one)
+			CompanyService = function(source: string): string
+				return (source:gsub("task%.defer%(", "task.delay(0, "))
+			end,
+		},
+		prepare = function(w: any)
+			local function point(at: any, place: string, service: string)
+				w.part("ServicePoint", at.X, at.Y, at.Z, { PlaceId = place, Service = service })
+			end
+			point(DESK, "EnterpriseCenter", "BusinessRegistration")
+			point(DESK, "EnterpriseCenter", "CommercialContracts")
+			for id, at in UNITS do
+				point(at, "BusinessUnits", id)
+			end
+		end,
+	})
+	world.finish = JobService.finish
+	return world
 end
 
--- options: level, cash, jobs { [kind]: finished }, at (os.time()), money (how cash is written)
+-- options: level, cash, jobs { [kind]: finished }
 return function(options: { [string]: any }?): any
 	local o = options or {}
-	local s: any = {
-		open = true,
-		level = o.level or 17,
-		cash = o.cash or 24300,
-		jobs = o.jobs or { Grounds = 14, Cleaning = 6, Property = 11, CarCare = 0 },
-		at = o.at or 1798700000,
-		price = { register = 2000, unit = 3000 },
-		filter = "on", -- or "off"
-		here = "desk", -- where they stand: "desk", a unit's id, or anywhere else
-		invite = "",
-		allowed = {}, -- names the filter has let through on this visit
-		company = nil,
-		paid = {}, -- the Wallet's own lines
-		job = nil, -- the stop, or any other job, that's under way: { stop = {…} } or {}
-		sent = {},
-		asked = {},
+	town = town or build()
+	local world = town
+	if playing then
+		jobs[playing] = nil
+		world.leave(playing)
+	end
+	filter, taken = "on", false
+	local prices = world.config("Companies").PRICES
+	prices.register = 2000
+	world.epoch = 1798700000 - world.clock -- (Dec 31, 2026, whatever the clock has been through)
+
+	local levels = world.config("Levels")
+	local data = {}
+	for key, value in world.require("src/Server/Data/Template") do
+		data[key] = if type(value) == "table" then table.clone(value) else value
+	end
+	local done = o.jobs or { Grounds = 14, Cleaning = 6, Property = 11, CarCare = 0 }
+	data.TotalXP, data.Cash, data.Stars = levels.xpToReach(o.level or 17), o.cash or 24300, 30
+	data.Bank = { Transactions = {} }
+	data.Stats.ByJob = {
+		LawnMowing = done.Grounds,
+		WindowCleaning = done.Cleaning,
+		FencePainting = done.Property,
+		CarWash = done.CarCare,
 	}
-	local money = o.money
+	data.Contacts, data.Unlocks = {}, { Started = true, Known = {} }
+	local player = world.join(data, DESK)
+	playing = player
+	local service = world.service("CompanyService")
 
-	local function contractOf(id: string): any
-		for _, c in CONTRACTS do
-			if c.id == id then
-				return c
+	local s: any = {}
+	local sent, seen = {}, #world.sent
+	-- what this player's phone was sent: the company's, and the job's
+	local function catchUp()
+		world.advance(0.01) -- (what was put off until after the last step)
+		while seen < #world.sent do
+			seen += 1
+			local one = world.sent[seen]
+			if one.player == player and (one.name == "CompanyUpdate" or one.name == "JobUpdate") then
+				table.insert(sent, one)
 			end
 		end
-		return nil
 	end
-	local function openOf(id: string?): any
-		return s.company and s.company.contracts[id or ""]
+	local function saved(): any
+		local all = data.Companies
+		return if all and all.List then all.List["1"] else nil
 	end
-
-	function s.offers(): { string }
-		local c = s.company
-		local mine = {}
-		for i, one in CONTRACTS do
-			if one.kind == c.kind and not c.contracts[one.id] then
-				table.insert(mine, { id = one.id, at = i, times = c.finished[one.id] or 0 })
+	local get: { [string]: () -> any } = {
+		sent = function()
+			return sent
+		end,
+		cash = function()
+			return data.Cash
+		end,
+		invite = function()
+			local invite = if data.Companies then data.Companies.Invite else nil
+			return if not invite
+				then ""
+				elseif invite.Answer ~= "" then invite.Answer
+				elseif invite.Rings > 0 then "Heard"
+				else ""
+		end,
+		price = function()
+			return prices
+		end,
+		job = function()
+			return jobs[player]
+		end,
+		company = function()
+			local company = saved()
+			if not company then
+				return nil
 			end
-		end
-		local first = nil
-		for _, one in CONTRACTS do
-			if one.kind == c.kind then
-				first = one.id
-				break
+			local contracts = {}
+			for id, at in company.Contracts do
+				contracts[id] = { visit = at.Visit, begun = at.Started, done = at.Done }
 			end
-		end
-		if next(c.contracts) then
-			return {}
-		elseif not c.over[first] then
-			return { first }
-		end
-		table.sort(mine, function(a, b)
-			return if a.times == b.times then a.at < b.at else a.times < b.times
-		end)
-		local out = {}
-		for i = 1, math.min(2, #mine) do
-			out[i] = mine[i].id
-		end
-		return out
-	end
-
-	local function company(): any
-		local c = s.company
-		if not c then
-			return nil
-		elseif c.unknown then
-			return { id = "1", kind = c.kind, unknown = true }
-		end
-		local contracts, offers, finished, wall = {}, {}, {}, {}
-		for _, def in CONTRACTS do
-			local at = c.contracts[def.id]
-			if at then
-				local visit = visitOf(def, at.visit)
-				local stops, pay, left = {}, 0, 0
-				for _, id in visit.jobs do
-					local stop = stopOf(id)
-					stop.done = at.done[id] == true
-					pay += stop.pay
-					left += if stop.done then 0 else stop.pay
-					table.insert(stops, stop)
-				end
-				table.insert(contracts, {
-					id = def.id,
-					name = def.name,
-					npcId = def.npcId,
-					visit = at.visit,
-					of = 3,
-					visitName = visit.name,
-					begun = at.begun,
-					next = at.next,
-					stops = stops,
-					pay = pay,
-					left = left,
-				})
-			end
-			if c.finished[def.id] then
-				table.insert(finished, {
-					id = def.id,
-					name = def.name,
-					npcId = def.npcId,
-					times = c.finished[def.id],
-				})
-			end
-		end
-		for _, id in s.offers() do
-			local def = contractOf(id)
-			local visits, all = {}, 0
-			for i = 1, 3 do
-				local visit = visitOf(def, i)
-				local stops, pay = {}, 0
-				for _, jobId in visit.jobs do
-					local stop = stopOf(jobId)
-					pay += stop.pay
-					table.insert(stops, stop)
-				end
-				all += pay
-				table.insert(visits, { name = visit.name, stops = stops, pay = pay })
-			end
-			table.insert(offers, {
-				id = id,
-				name = def.name,
-				npcId = def.npcId,
-				line = def.line,
-				visits = visits,
-				pay = all,
+			return setmetatable({
+				name = service.view(player).company.name,
+				kind = company.Kind,
+				contracts = contracts,
+				books = setmetatable({}, {
+					-- (what was kept is worked out from it)
+					__newindex = function(_, what: string, amount: number)
+						if what == "wages" then
+							company.Books.Wages, company.Books.Week.Wages = amount, amount
+						end
+					end,
+				}),
+			}, {
+				__newindex = function(_, what: string)
+					assert(what == "unknown", what)
+					company.Kind = "Later" -- (a kind this server doesn't know)
+				end,
 			})
-		end
-		for npcId, jobs in c.wall do
-			table.insert(wall, { npcId = npcId, jobs = jobs })
-		end
-		table.sort(wall, function(a, b)
-			return if a.jobs == b.jobs then a.npcId < b.npcId else a.jobs > b.jobs
-		end)
-		return {
-			id = "1",
-			kind = c.kind,
-			name = c.name,
-			since = c.since,
-			unit = c.unit,
-			wait = c.wait,
-			contracts = contracts,
-			offers = offers,
-			finished = finished,
-			books = {
-				week = table.clone(c.books),
-				all = table.clone(c.books),
-				lines = table.clone(c.lines),
-			},
-			wall = wall,
-		}
-	end
-
+		end,
+	}
+	local set: { [string]: (v: any) -> () } = {
+		cash = function(v)
+			data.Cash = v
+		end,
+		filter = function(v)
+			filter = v
+		end,
+		taken = function(v)
+			taken = v
+		end,
+		-- where they stand: "desk", a unit's id, or anywhere else
+		here = function(v)
+			local at = if v == "desk" then DESK else UNITS[v] or STREET
+			world.moveTo(player, at.X, at.Y, at.Z)
+		end,
+	}
+	setmetatable(s, {
+		__index = function(_, key)
+			return if get[key] then get[key]() else nil
+		end,
+		__newindex = function(_, key, value)
+			if set[key] then
+				set[key](value)
+			else
+				rawset(s, key, value)
+			end
+		end,
+	})
+	s.asked = {}
+	s.allowed = {} -- names the filter has let through
 	function s.view(): any
-		if not s.open then
-			return { open = false }
-		end
-		local kinds, ready = {}, {}
-		for _, k in KINDS do
-			table.insert(kinds, {
-				id = k.id,
-				name = k.name,
-				level = k.level,
-				jobs = s.jobs[k.id] or 0,
-				need = 10,
-				first = k.first,
-				firstName = k.firstName,
-			})
-			for _, name in READY[k.id] or {} do
-				table.insert(ready, { id = name:gsub("%W", ""), name = name, kind = k.id })
-			end
-		end
-		return {
-			open = true,
-			level = s.level,
-			cash = s.cash,
-			prices = { register = s.price.register, unit = s.price.unit },
-			kinds = kinds,
-			ready = ready,
-			invite = { answer = s.invite },
-			company = company(),
-			places = {
-				desk = { name = "the Enterprise Center", at = { 100, 5, 20 }, radius = 10 },
-				unit = if s.company and s.company.unit
-					then { name = s.company.unit.name, at = { 140, 5, 60 }, radius = 8 }
-					else { name = "Commerce Way", at = { 150, 5, 60 }, radius = 8 },
-			},
-		}
+		return service.view(player)
 	end
-
-	-- what the phone is told (tests/companyphone.luau hands it on)
 	function s.tell(name: string, ...)
-		table.insert(s.sent, { name = name, args = table.pack(...) })
+		catchUp()
+		table.insert(sent, { name = name, args = table.pack(...) })
 	end
 	function s.update(why: string, extra: any?)
+		if why == "Call" then
+			-- (he's calling now, if he wasn't yet; the phone hears it in the test's words)
+			if service.callIfDue(player) then
+				catchUp()
+				table.remove(sent)
+			end
+		end
 		s.tell("CompanyUpdate", why, s.view(), extra)
 	end
-
-	local function no(reason: string, message: string): any
-		return { ok = false, reason = reason, message = message }
-	end
-	local WAY = "Register your company first, at the Enterprise Center"
-	local BROKEN = no("Unknown", "That didn't work. Please try again")
-	local function short(price: number): any
-		return no("Funds", `You need {money(price - s.cash)} more`)
-	end
-
-	local function checked(request: any): (string?, any)
-		if request.ready ~= nil then
-			for _, names in READY do
-				for _, name in names do
-					if (name:gsub("%W", "")) == request.ready then
-						return name, nil
-					end
-				end
-			end
-			return nil, BROKEN
-		elseif not s.allowed[request.name] then
-			return nil, no("Name", "That name can't be used. Try another")
-		end
-		return request.name, nil
-	end
-
-	local function kindOf(id: string): any
-		for _, k in KINDS do
-			if k.id == id then
-				return k
-			end
-		end
-		return nil
-	end
-	local function kindOpen(id: string): any
-		local k = kindOf(id)
-		if k.level > s.level then
-			return no("Kind", `Opens at Level {k.level}`)
-		end
-		local left = 10 - (s.jobs[id] or 0)
-		return if left > 0 then no("Jobs", `{left} more {k.name:lower()} jobs first`) else nil
-	end
-
-	local STEPS: { [string]: (any) -> any } = {}
-	function STEPS.Answer(request)
-		s.invite = request.answer
-		return { ok = true }
-	end
-	function STEPS.CheckName(request)
-		local name = request.name
-		if #name:gsub("[^%w]", "") < 3 then
-			return no("Short", "A little longer, please: 3 letters at least")
-		elseif utf8.len(name) > 20 then
-			return no("Long", "20 letters at the most")
-		elseif name:find("[^%w &'%-%.]") then
-			return no("Letters", "Letters, numbers, spaces and & ' - . only")
-		elseif s.filter == "off" then
-			return no(
-				"NoFilter",
-				"Names can't be checked right now. Pick a ready one, and change it later for free"
-			)
-		elseif name:lower():find("rude") then
-			return no("Name", "That name can't be used. Try another")
-		end
-		s.allowed[name] = true
-		return { ok = true }
-	end
-	function STEPS.Register(request)
-		if s.company then
-			return no("Owned", "You already have a company")
-		elseif s.level < 17 then
-			return no("Level", "Opens at Level 17")
-		elseif s.here ~= "desk" then
-			return no("NotHere", "Come to the registration desk at the Enterprise Center")
-		end
-		local refused = kindOpen(request.kind)
-		if refused then
-			return refused
-		end
-		local name, wrong = checked(request)
-		if not name then
-			return wrong
-		elseif request.price ~= s.price.register then
-			return no("Changed", "The price has changed. Please have another look")
-		elseif s.cash < request.price then
-			return short(request.price)
-		end
-		s.cash -= request.price
-		table.insert(s.paid, { reason = "Company: registration", amount = -request.price })
-		s.company = {
-			kind = request.kind,
-			name = name,
-			since = s.at,
-			wait = 0,
-			contracts = {},
-			finished = {},
-			over = {}, -- finished or ended once
-			books = { jobs = 0, visits = 0, came = 0, wages = 0, kept = 0 },
-			lines = {},
-			wall = {},
-		}
-		s.update("Registered")
-		return { ok = true }
-	end
-	function STEPS.Unit(request)
-		if s.company.unit then
-			return no("HaveUnit", "You already have a unit")
-		elseif s.here ~= request.unit then
-			return no("NotHere", "Come to the unit's door")
-		elseif request.price ~= s.price.unit then
-			return no("Changed", "The price has changed. Please have another look")
-		elseif s.cash < request.price then
-			return short(request.price)
-		end
-		s.cash -= request.price
-		table.insert(s.paid, { reason = "Company: the unit", amount = -request.price })
-		s.company.unit =
-			{ id = request.unit, name = request.unit:gsub("(%a)(%d)", "%1 %2"), street = "Commerce Way" }
-		return { ok = true }
-	end
-	function STEPS.Sign(request)
-		if openOf(request.contract) then
-			return no("Signed", "You've signed this one")
-		elseif next(s.company.contracts) then
-			return no("Full", "Finish the contract you have first")
-		elseif not table.find(s.offers(), request.contract) then
-			return no("NotOffered", "That contract isn't open right now")
-		end
-		s.company.contracts[request.contract] = { visit = 1, begun = false, done = {} }
-		return { ok = true }
-	end
-	local function begin(id: string)
-		local at, def = openOf(id), contractOf(id)
-		local visit = visitOf(def, at.visit)
-		local jobId, i, total = nil, 1, 0
-		for n, one in visit.jobs do
-			total += (Jobs :: any)[one].pay
-			if not at.done[one] and not jobId then
-				jobId, i = one, n
-			end
-		end
-		at.begun, at.next = true, nil
-		s.job = {
-			jobId = jobId,
-			contract = id,
-			npcId = def.npcId,
-			stop = {
-				id = id,
-				name = visit.name or def.name,
-				stop = stopOf(jobId).name,
-				at = i,
-				of = #visit.jobs,
-				total = total,
-				free = true,
-			},
-		}
-		s.tell("JobUpdate", { jobId = jobId, npcId = def.npcId, stop = s.job.stop, company = s.company.name })
-	end
-	function STEPS.Start(request)
-		local at = openOf(request.contract)
-		if not at then
-			return no("NoContract", "Sign a contract first")
-		elseif not at.begun and s.company.wait > 0 then
-			local n = s.company.wait
-			return no("Wait", `Ready after {n} more {if n == 1 then "job" else "jobs"}`)
-		elseif s.job then
-			return no("OnJob", "Finish this job first")
-		elseif s.taken then
-			return no("Taken", "Somebody's working at every stop that's left. Try again in a few minutes")
-		end
-		begin(request.contract)
-		return { ok = true }
-	end
-	function STEPS.Later()
-		if s.job and not s.job.stop.free then
-			return no("OnJob", "Finish this job first")
-		end
-		s.job = nil
-		for _, at in s.company.contracts do
-			at.next = nil
-		end
-		s.tell("JobUpdate", nil)
-		return { ok = true }
-	end
-	local function used(at: any, id: string): boolean
-		at.done, at.begun, at.next = {}, false, nil
-		at.visit += 1
-		s.company.wait = 3
-		if at.visit > 3 then
-			s.company.contracts[id] = nil
-			s.company.over[id] = true
-			return true
-		end
-		return false
-	end
-	function STEPS.Skip(request)
-		local at = openOf(request.contract)
-		if not at then
-			return no("NoContract", "Sign a contract first")
-		elseif not at.begun then
-			return no("NotBegun", "This visit hasn't started")
-		elseif s.job then
-			return no("OnJob", "Finish this job first")
-		end
-		used(at, request.contract)
-		return { ok = true }
-	end
-	function STEPS.End(request)
-		local at = openOf(request.contract)
-		if not at then
-			return no("NoContract", "Sign a contract first")
-		elseif s.job then
-			return no("OnJob", "Finish this job first")
-		end
-		if at.begun then
-			s.company.wait = 3
-		end
-		s.company.contracts[request.contract] = nil
-		s.company.over[request.contract] = true
-		return { ok = true }
-	end
-	function STEPS.Rename(request)
-		local name, wrong = checked(request)
-		if name == s.company.name then
-			return no("Same", "That's its name already")
-		elseif not name then
-			return wrong
-		end
-		s.company.name = name
-		return { ok = true }
-	end
-	function STEPS.Kind(request)
-		if request.kind == s.company.kind then
-			return no("Same", "That's its kind already")
-		elseif next(s.company.contracts) then
-			return no("Contract", "Between contracts only: finish or end yours first")
-		elseif s.here ~= "desk" then
-			return no("NotHere", "Come to the registration desk at the Enterprise Center")
-		end
-		local refused = kindOpen(request.kind)
-		if refused then
-			return refused
-		end
-		s.company.kind = request.kind
-		return { ok = true }
-	end
-
 	function s.act(action: string, request: any): any
 		table.insert(s.asked, action)
-		if not s.open then
-			return no("Closed", "Companies aren't open yet")
-		elseif not STEPS[action] then
-			return BROKEN
-		elseif not s.company and not table.find({ "Answer", "CheckName", "Register" }, action) then
-			return no("Company", WAY)
-		elseif s.company and s.company.unknown then
-			return no("Newer", "Your company is safe. Try again later")
+		local result = service.act(player, action, request)
+		if action == "CheckName" and result.ok then
+			s.allowed[request.name] = true
 		end
-		local result = STEPS[action](request or {})
-		result.view = s.view()
+		catchUp()
 		return result
 	end
-
 	-- a job is finished: a visit's stop, or any other
-	function s.finish(other: { npcId: string, name: string, pay: number, kind: string }?)
-		local c = s.company
-		local function book(name: string, npcId: string, pay: number)
-			c.books.jobs += 1
-			c.books.came += pay
-			c.books.kept += pay
-			c.wall[npcId] = (c.wall[npcId] or 0) + 1
-			table.insert(c.lines, 1, { at = s.at, name = name, npcId = npcId, came = pay })
-			c.lines[21] = nil
-		end
-		if other then
-			s.cash += other.pay
-			if c then
-				c.wait = math.max(0, c.wait - 1)
-				if other.kind == c.kind then
-					book(other.name, other.npcId, other.pay)
-				end
-				s.update("Books")
-			end
-			return
-		end
-		local job = s.job
-		local at, def = openOf(job.contract), contractOf(job.contract)
-		local pay = (Jobs :: any)[job.jobId].pay
-		s.job = nil
-		s.cash += pay
-		at.done[job.jobId] = true
-		book((Jobs :: any)[job.jobId].displayName, def.npcId, pay)
-		s.tell("JobUpdate", nil)
-		if job.stop.at < job.stop.of then
-			at.next = true
-		elseif used(at, job.contract) then
-			c.finished[job.contract] = (c.finished[job.contract] or 0) + 1
-			c.books.visits += 1
-			local all = 0
-			for i = 1, 3 do
-				for _, id in visitOf(def, i).jobs do
-					all += (Jobs :: any)[id].pay
-				end
-			end
-			s.update("Finished", { name = def.name, npcId = def.npcId, pay = all })
-			return
-		else
-			c.books.visits += 1
-		end
-		s.update("Stop")
+	function s.finish(other: { npcId: string, pay: number }?)
+		world.finish(
+			player,
+			if other then { jobId = "LawnMowing", npcId = other.npcId, pay = other.pay } else jobs[player]
+		)
+		catchUp()
 	end
 	-- and the next one begins, about five seconds later
 	function s.follow()
-		for id, at in s.company.contracts do
-			if at.next then
-				begin(id)
-				s.update("Stop")
-			end
-		end
+		world.advance(world.config("Companies").NEXT_STOP_SECONDS + 0.2)
+		catchUp()
 	end
+	catchUp()
+	table.clear(sent) -- (joining told the phone how things stand, before there was one)
 	return s
 end

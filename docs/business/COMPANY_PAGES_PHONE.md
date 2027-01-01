@@ -24,8 +24,8 @@ smallest phones (568×262 and 320×510).
 | `Phone/CallPage` | Two lines under the green button; a long call is tighter on the two smallest phones only |
 | `Phone/WalletView` | "Job, Long Lawn Company" under a job's payment; the company's own payments get 📈 and a capital |
 
-Tests: `tests/companypages.luau`, on a pretend phone (`companyphone`) with a stand-in server (`companyserver`). The stand-in follows
-the refusals in `COMPANY_STEP_1.md`. **It is not the game's server**, so these tests don't show that the real one works.
+Tests: `tests/companypages.luau`, on a pretend phone (`companyphone`). Since 2026-12-31 they run on the game's own `CompanyService` (`companyserver`), in place of the stand-in the pages were drawn on. All 32 pass.
+Only the jobs themselves are pretended there; `tests/company.luau` has the real ones.
 
 ## What the server has to send (Gameplay)
 

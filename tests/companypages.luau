@@ -178,7 +178,7 @@ return function(T: { test: any, eq: any, measure: any })
 		p.tap("Visit")
 		eq(s.invite, "Show")
 		eq(p.directions.name, "the Enterprise Center")
-		eq(`{p.directions.at.X} {p.directions.at.Z} {p.directions.radius}`, "100 20 10", "the server's place")
+		eq(`{p.directions.at.X} {p.directions.at.Z} {p.directions.radius}`, "100 20 8", "the server's place")
 		eq(p.toast(), "Follow the gold trail to the Enterprise Center")
 		-- the same from the app
 		p.directions = nil

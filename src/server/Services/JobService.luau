@@ -315,6 +315,7 @@ type Job = {
 	-- of this step that are theirs, which the guide leads to last (HelperService)
 	helped: { [number]: number }?,
 	theirs: { [number]: boolean }?,
+	visit: string?, -- (Level 17) a stop of this contract's visit, for the player's own company (Config/Companies)
 }
 
 local JobService = {}
@@ -366,6 +367,7 @@ type CompletedInfo = {
 	percent: number,
 	skills: { [string]: number },
 	stop: Stopped?, -- (Level 15) the job was a stop of a whole property
+	company: { [string]: any }?, -- (Level 17) what it did for the player's company (Util/CompanyRules.jobDone)
 }
 local completedCallbacks: { (player: Player, info: CompletedInfo) -> () } = {}
 -- (Milestone 7A) callback(player, props) whenever a route's packages on the bike change: one prop
@@ -424,6 +426,10 @@ local Stops = {
 	Properties = require(ReplicatedStorage.Shared.Config.Properties),
 	HelperWork = require(ReplicatedStorage.Shared.Util.HelperWork),
 	Rules = require(ReplicatedStorage.Shared.Util.PropertyRules),
+	-- (Level 17, off) the stops of a company's visits: ordinary jobs, so it's the call that says so (`job.visit`)
+	Companies = require(ReplicatedStorage.Shared.Config.Companies),
+	CompanyRules = require(ReplicatedStorage.Shared.Util.CompanyRules),
+	companyName = nil :: ((player: Player) -> string?)?, -- as it may be shown (CompanyService)
 	WAITS = "The rest waits on your phone  ·  carry on any time", -- (a stop put aside)
 	Beds = require(ReplicatedStorage.Shared.Config.Beds),
 	yards = {} :: { [string]: boolean }, -- the stops that are front yards (Config/WorkSites `yards`)
@@ -4751,7 +4757,13 @@ end
 
 -- (Level 15) A stop of a whole property, for the phone: which one it is of how many (this one counted, in the
 -- order they're done), the pay for all of them, and whether it can still be put aside for nothing.
+-- (Level 17) The same for a stop of a company's visit.
 function Stops.info(data: any, job: Job): { [string]: any }?
+	if job.visit then
+		local info = Stops.CompanyRules.stopInfo(data, job.visit, job.jobId, os.time())
+		info.free = job.phase == "Travel"
+		return info
+	end
 	local property = if Jobs[job.jobId].stopOf then Stops.Properties.ofStop(job.jobId) else nil
 	if not property then
 		return nil
@@ -4768,11 +4780,21 @@ function Stops.info(data: any, job: Job): { [string]: any }?
 	}
 end
 
+-- Is this job one of several stops: of a whole property (Level 15), or of a company's visit (Level 17)?
+function Stops.isStop(job: Job): boolean
+	return job.visit ~= nil or Jobs[job.jobId].stopOf ~= nil
+end
+
+-- (Level 17) The company's name, on a stop that's done for it.
+function Stops.companyOf(player: Player, job: Job): string?
+	return if job.visit and Stops.companyName then Stops.companyName(player) else nil
+end
+
 -- (Level 15) A stop starts without a call, so its work never begins by surprise: not in its first seconds, when
 -- "Carry on later" must still be there to tap (the last lawn can be next to this one), and not while riding or
 -- driving past. Stopping there counts, as for any job.
 function Stops.mayBegin(player: Player, job: Job): boolean
-	if not Jobs[job.jobId].stopOf then
+	if not Stops.isStop(job) then
 		return true
 	elseif os.clock() - job.acceptedAt < Stops.Properties.LATER_SECONDS then
 		return false
@@ -4961,7 +4983,8 @@ local function send(player: Player, message: string?)
 			packages = if job.parcels then #job.parcels else nil,
 			delivered = if job.parcels then delivered(job) else nil,
 			count = Led.count(job), -- (2026-12-28) "3 of 10 windows", "6 pieces left"
-			stop = if Jobs[job.jobId].stopOf then Stops.info(PlayerDataService.get(player), job) else nil,
+			stop = if Stops.isStop(job) then Stops.info(PlayerDataService.get(player), job) else nil,
+			company = Stops.companyOf(player, job),
 			gear = job.gear.items, -- the pro items in use on this job (named on the job card)
 			unitLabel = unitLabel,
 			unitHint = unitHint,
@@ -5725,6 +5748,7 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 		gear = gear,
 		carModels = carModels,
 		visiting = if site and site.rounds then carModels else nil,
+		visit = call.visit,
 		run = if pallets then ForkliftTasks.new(pallets.tasks) else nil,
 	}
 	if pallets then
@@ -5772,12 +5796,17 @@ end
 -- messages, invitations) comes now.
 function JobService.between(player: Player): boolean
 	local job = jobs[player]
-	return job ~= nil and job.phase == "Travel" and Jobs[job.jobId].stopOf ~= nil
+	return job ~= nil and job.phase == "Travel" and Stops.isStop(job)
 end
 
 -- Does the player have a job that everything else waits for?
 function JobService.onJob(player: Player): boolean
 	return jobs[player] ~= nil and not JobService.between(player)
+end
+
+-- (Level 17) The player's company's name, as it may be shown: `fn` is asked at each of its stops (CompanyService).
+function JobService.setCompanyName(fn: (player: Player) -> string?)
+	Stops.companyName = fn
 end
 
 -- "Carry on later": the stop they were heading to is let go. No star, no pay. False: it had begun.
@@ -5891,8 +5920,20 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		leveledUp = levelAfter > levelBefore,
 		stars = Reputation.apply(starsBefore, Reputation.FINISHED) - starsBefore,
 		stop = stop,
+		company = Stops.companyOf(player, job),
 	})
-	EconomyService.addCash(player, pay, `Job: {def.displayName}`, { kind = "Pay", id = job.jobId })
+	-- (Level 17) one that goes into the company's books says so in the Wallet (EconomyService.setWording)
+	local forCompany = false
+	if Stops.Companies.open() then
+		local ok, booked = pcall(Stops.CompanyRules.isBooked, data, job.jobId, job.visit, os.time())
+		forCompany = ok and booked
+	end
+	EconomyService.addCash(
+		player,
+		pay,
+		`{if forCompany then Stops.Companies.WALLET else "Job"}: {def.displayName}`,
+		{ kind = "Pay", id = job.jobId }
+	)
 	if tip > 0 then
 		EconomyService.addCash(
 			player,
@@ -5908,9 +5949,26 @@ function JobService.complete(player: Player, qualityOverride: number?)
 	ProgressionService.addXp(player, xp)
 	ReputationService.recordJobFinished(player)
 	local stopped: Stopped? = nil
+	local noted: { [string]: any }? = nil
 	PlayerDataService.update(player, function(d)
-		if def.stopOf then
+		if def.stopOf and not job.visit then
 			stopped = Stops.Rules.stopDone(d, job.jobId, os.time()) -- (never the stop without its pay)
+		end
+		if Stops.Companies.open() then
+			-- (Level 17) the visit's stop, the books and the wait, in the same update. Whatever goes wrong there, the
+			-- job still ends: its pay is in already, and it would be paid again.
+			local ok, result = pcall(Stops.CompanyRules.jobDone, d, {
+				jobId = job.jobId,
+				npcId = job.npcId,
+				pay = pay,
+				visit = job.visit,
+				part = stopped ~= nil and not stopped.last,
+			}, os.time())
+			if ok then
+				noted = result
+			else
+				warn(`[JobService] the company's books, {job.jobId}: {result}`)
+			end
 		end
 		local stats = d.Stats
 		stats.BaseEarnings += pay
@@ -5941,6 +5999,7 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		-- (Milestone 10.4) this job, once: weekly goals count each job at most once per goal
 		key = string.format("%s-%.3f", job.callId, job.acceptedAt),
 		stop = stopped, -- (Level 15) of a whole property
+		company = noted, -- (Level 17) and what it did for the player's company
 	}
 	for _, callback in completedCallbacks do
 		task.spawn(callback, player, info)

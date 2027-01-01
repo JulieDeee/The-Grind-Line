@@ -217,6 +217,17 @@ local DEFINITIONS: { [string]: "RemoteEvent" | "RemoteFunction" } = {
 	-- Client -> server: (action, value?) with "CarryOn", "Later", "GiveUp", "Heard", "Come", "NotNow", "Take",
 	-- "Regular" (value: "Yes" or "No") or "Close"; returns { ok, message?, ... }.
 	PropertyAct = "RemoteFunction",
+	-- (Level 17, CompanyService; docs/business/COMPANY_STEP_1.md section 4) A player's own company. How it stands for
+	-- this player, { open, level, cash, prices, kinds, ready, places, company }; { open = false } while the switch is
+	-- off, and nil before the save loads.
+	GetCompany = "RemoteFunction",
+	-- Client -> server: (action, request) with "Answer", "CheckName", "Register", "Unit", "Sign", "Start", "Later",
+	-- "Skip", "End", "Rename" or "Kind"; returns { ok, reason?, message?, view }.
+	CompanyAct = "RemoteFunction",
+	-- Server -> client: (why, view, extra): "State", "Stop" or "Books" after a change; "Call" while Mr. Langford calls
+	-- (`extra`: { npcId, line, seconds }; nil: over); "Desk" when they use a desk's button (`extra`: { desk, unit?,
+	-- says?, at, near }); "Registered"; "Finished" after a contract's last stop (`extra`: { name, npcId, pay }).
+	CompanyUpdate = "RemoteEvent",
 	-- (Config/Helper, HelperService; off) The helper. Client -> server: what this player is offered, { open, have,
 	-- offer ("Robux" | "Cash" | "Have" | nil), robux, cash }; { open = false } while the switch is off. `trial`: only for
 	-- a tester, whether their trial helper is on.

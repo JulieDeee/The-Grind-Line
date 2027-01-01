@@ -7,6 +7,7 @@
 --       real = { "JobService", "TrainingService" },     -- loaded from src/server/Services
 --       services = { ForkliftService = myStandIn },     -- the test's own; any other is an empty one
 --       patch = { Levels = function(source) return source end }, -- (optional) a config changed as it loads
+--       engine = { TextService = myStandIn }, -- (optional) the engine's own services this one doesn't have
 --       prepare = function(world) end, -- (optional) puts things on the map first: world.part(name, x, y, z, attributes)
 --   })
 --   local player = world.join({ TotalXP = 100000 }); world.advance(1); world.sent -- what clients were sent
@@ -392,6 +393,10 @@ function Sandbox.new(options)
 			end,
 		},
 	}
+
+	for name, given in options.engine or {} do
+		services[name] = given
+	end
 
 	-- remotes: what each player was sent (world.sent), and a way to send what a client would
 	local remotes = {}

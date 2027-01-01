@@ -140,6 +140,9 @@ The dog then settles by its bowl, the marker goes, and the bar says "2 of 5 dogs
    - **Nothing from the phone's own scripts is needed:** the call card's change is in Studio since version 174.
    - **Main is ahead of Studio on purpose** (Department 12, 2026-12-31): PhoneController, HudController, PropertyApp, CallPage, WalletView, Config/Apps and Config/IconPacks have the Level 17
      business pages there. They stay out. If one of the seven is ever needed, take it from commit 547127a8 or ask Department 12.
+   - **Take every script of this turn from commit 5412b2ec, not from main** (Gameplay, 2026-12-31). The company's server part is on main since then, switched off (`Levels.COMPANIES`), and it changed
+     CallService, EconomyService, JobService, MessageService, PropertyService, `Server` (init), Config/Achievements, Config/Calls, Config/Economy, Config/Levels, Net, AchievementLogic, Dialogue and Metrics.
+     It goes into Studio in a turn of its own.
 3. **The timings,** each job at least twice with the free tools.
 4. **Julie's answers in, then QA with the switch on,** then a save of its own to open it.
 5. **Then Levels 17, 18 and 19,** in that order: `LEVEL_17_PLAN.md` and `LEVEL_18_AND_19_PLAN.md`, both written 2026-12-31.

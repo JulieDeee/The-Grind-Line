@@ -63,6 +63,11 @@ Levels.DOG_WALKS = true
 -- the Home app and the save's homes work exactly as they did before it.
 Levels.HOMES_FOR_SALE = false
 
+-- (Level 17: docs/business/COMPANY_STEP_1.md; the plan approved by Julie, 2026-12-31) A player's own company. Off
+-- until Julie opens it, and never on while levels stop before 17 (a test checks): every step is refused, no
+-- customer calls about one, and nothing reads or writes a save's `Companies`.
+Levels.COMPANIES = false
+
 -- The highest level in the game. Each step up needs its own XP_TO_NEXT entry.
 Levels.MAX_LEVEL = if not Levels.V6
 	then 10

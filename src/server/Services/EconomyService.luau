@@ -33,11 +33,35 @@ end
 -- the item and this entry together). Call sendHistory afterwards.
 EconomyService.logTransaction = logTransaction
 
+-- (Level 17) The payments as their phone shows them: `wording` may put other words in a line's reason (a company's
+-- name, as it is today: CompanyService). What's saved stays as it was.
+local wording: ((player: Player) -> ((reason: string) -> string)?)? = nil
+function EconomyService.setWording(fn: (player: Player) -> ((reason: string) -> string)?)
+	wording = fn
+end
+local function historyOf(player: Player): { any }?
+	local data = PlayerDataService.get(player)
+	if not data then
+		return nil
+	end
+	local words = if wording then wording(player) else nil
+	if not words then
+		return data.Bank.Transactions
+	end
+	local out = {}
+	for i, line in data.Bank.Transactions do
+		local shown = table.clone(line)
+		shown.reason = words(line.reason)
+		out[i] = shown
+	end
+	return out
+end
+
 -- Sends the player's payment list to their phone's Bank app.
 function EconomyService.sendHistory(player: Player)
-	local data = PlayerDataService.get(player)
-	if data then
-		Net.event("BankHistory"):FireClient(player, data.Bank.Transactions)
+	local history = historyOf(player)
+	if history then
+		Net.event("BankHistory"):FireClient(player, history)
 	end
 end
 
@@ -92,8 +116,7 @@ function EconomyService.Start()
 		if not limiter:allow(player) then
 			return nil
 		end
-		local data = PlayerDataService.get(player)
-		return data and data.Bank.Transactions or nil
+		return historyOf(player)
 	end
 end
 

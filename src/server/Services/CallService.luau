@@ -24,6 +24,8 @@
 --     app: about half of calls lean to it in the same way (Calls.focusFor). Saved; "Any" removes it.
 --   * (Level 15) Whole properties (Config/Properties, PropertyService): now and then one calls in an ordinary
 --     call's place, and while one is being done the next stop follows a finished one without a call.
+--   * (Level 17, off) A company's visits (Config/Companies, CompanyService) go on the same way, and never ring: the
+--     player starts them. The jobs of a contract that's open don't ring for its owner meanwhile.
 --   * Off duty (the switch in the Grind Line app): no calls ring. Going off duty while a call rings
 --     declines it (no penalty); a job already taken carries on. Back on duty, a call comes a few
 --     seconds later. Off duty lasts for the session.
@@ -36,6 +38,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Calls = require(ReplicatedStorage.Shared.Config.Calls)
+local Companies = require(ReplicatedStorage.Shared.Config.Companies)
 local Jobs = require(ReplicatedStorage.Shared.Config.Jobs)
 local DogWalks = require(ReplicatedStorage.Shared.Config.DogWalks)
 local NPCs = require(ReplicatedStorage.Shared.Config.NPCs)
@@ -90,7 +93,8 @@ type State = {
 	firstRings: number,
 	firstAt: number,
 	firstWaitFrom: number?,
-	goOn: boolean?, -- (Level 15) a stop of a whole property is done: the next one starts at nextAt
+	-- (Level 15) a stop of a whole property is done, or (Level 17) of a company's visit: the next one starts at nextAt
+	goOn: ("Property" | "Visit")?,
 	heldTo: number?, -- (Level 15) calls wait until then for a visit to Mr. Langford (CallService.hold)
 }
 
@@ -105,25 +109,43 @@ export type PropertyHooks = {
 	changed: (player: Player) -> (), -- the next stop won't follow by itself now: the property waits on the phone
 }
 
+-- (Level 17) And what CompanyService does for them.
+export type VisitHooks = {
+	ended: (player: Player, call: CallInfo, finished: boolean) -> number?, -- seconds to the next stop
+	goOn: (player: Player) -> boolean, -- starts the next stop; false: none is free
+	changed: (player: Player) -> (), -- the next stop won't follow by itself now
+	signed: (player: Player) -> { [string]: boolean }, -- the jobs of the contracts that are open
+	greeting: (player: Player, npcId: string, jobId: string) -> string?, -- a customer who knows the company's name
+}
+
 local CallService = {}
 
 local states: { [Player]: State } = {}
 local properties: PropertyHooks? = nil
+local visits: VisitHooks? = nil
 local firstSpawn: { [Player]: number } = {} -- os.clock() when each player's character first spawned
 local nextId = 0
 local rng = Random.new()
 
 -- (Level 15) The next stop of a whole property won't follow by itself any more; the phone is told, so "Carry on"
--- shows. False: none was about to.
+-- shows. False: none was about to. (Level 17) The same for a company's visit.
 local function dontGoOn(player: Player, s: State): boolean
-	if not s.goOn then
+	local whose = s.goOn
+	if not whose then
 		return false
 	end
 	s.goOn = nil
-	if properties then
+	if whose == "Visit" and visits then
+		visits.changed(player)
+	elseif whose == "Property" and properties then
 		properties.changed(player)
 	end
 	return true
+end
+
+-- (Level 17) The jobs of this player's open contracts: no customer calls them about one of those.
+function CallService.signedJobs(player: Player): { [string]: boolean }
+	return if visits then visits.signed(player) else {}
 end
 
 local function stateOf(s: State): Calls.CallState
@@ -217,9 +239,19 @@ local function ring(
 	end
 	-- (11.6) what the customer says is worked out before the site is reserved, so an error there
 	-- never leaves a reservation behind; and a site someone else just took isn't rung about
-	local line = Dialogue.lineFor(NPCs[npcId], jobId, ContactService.history(player, npcId), Jobs, function(n)
+	local history = ContactService.history(player, npcId)
+	local function pick(n: number): number
 		return rng:NextInteger(1, n)
-	end, Detailing.nextDoorLine(jobId, JobService.carsPerLot(player, siteId))) -- (Level 14: cars on two lots)
+	end
+	local instead = Detailing.nextDoorLine(jobId, JobService.carsPerLot(player, siteId)) -- (Level 14: cars on two lots)
+	-- (Level 17) now and then somebody who knows the company's name, if it fits
+	local greeting = if visits and not property then visits.greeting(player, npcId, jobId) else nil
+	local line = if greeting
+		then Dialogue.lineFor(NPCs[npcId], jobId, history, Jobs, pick, instead, greeting)
+		else nil
+	if not line or #line > Companies.GREETING_LETTERS then
+		line = Dialogue.lineFor(NPCs[npcId], jobId, history, Jobs, pick, instead)
+	end
 	if not JobService.reserve(player, siteId, hold) then
 		return
 	end
@@ -352,7 +384,9 @@ end
 function CallService.offersFor(player: Player, focus: string?): ({ Calls.Offer }, boolean)
 	local level = ProgressionService.getLevel(player)
 	local stars = ReputationService.getStars(player)
-	local open = CallService.callableJobs(player) -- (2026-12-23) for Calls.outgrown
+	local open = CallService.callableJobs(player, true) -- (2026-12-23) for Calls.outgrown
+	-- (Level 17) never one under contract; its older version doesn't come back in its place either (`open`)
+	local signed = CallService.signedJobs(player)
 	local s = states[player]
 	local quiet = Calls.quieted(if s then s.finishedAt else {}, Jobs) -- (Level 15)
 	local out = {}
@@ -364,6 +398,7 @@ function CallService.offersFor(player: Player, focus: string?): ({ Calls.Offer }
 				job
 				and not job.pending -- (Wave A) nothing rings before Julie approves its pay and XP
 				and not job.stopOf -- (Level 15) a property's stop: the property calls (PropertyHooks.due)
+				and not signed[jobId]
 				and level >= job.unlockLevel
 				and not Calls.outgrown(job, open, Jobs) -- never both versions of one route
 				and not quiet[jobId]
@@ -394,7 +429,8 @@ end
 -- The six-level window isn't checked here: it only chooses what rings (offersFor), and older work
 -- still rings when the window is short (Calls.widen). A job retired at this level (Calls.retired)
 -- isn't called about any more, so it isn't named either.
-function CallService.callableJobs(player: Player): { [string]: boolean }
+-- (Level 17) Nor is one under contract (CallService.signedJobs), unless `signedToo`: that's done on a visit.
+function CallService.callableJobs(player: Player, signedToo: boolean?): { [string]: boolean }
 	local level = ProgressionService.getLevel(player)
 	local stars = ReputationService.getStars(player)
 	local out = {}
@@ -418,6 +454,9 @@ function CallService.callableJobs(player: Player): { [string]: boolean }
 		if Calls.outgrown(Jobs[jobId], out, Jobs) then
 			out[jobId] = nil
 		end
+	end
+	for jobId in if signedToo then {} else CallService.signedJobs(player) do
+		out[jobId] = nil
 	end
 	return out
 end
@@ -687,6 +726,7 @@ local function callBack(player: Player, s: State, callId: string)
 			local siteId = JobService.siteFor(call.npcId, call.jobId, player)
 			if
 				Calls.canCallBack(call)
+				and not CallService.signedJobs(player)[call.jobId] -- (Level 17) under contract since it rang
 				and npc
 				and siteId
 				and JobService.isFree(siteId, player)
@@ -774,13 +814,18 @@ local function endAssignment(player: Player, finished: boolean, reason: string)
 	if finished then
 		s.finishedAt[Calls.key(s.active.npcId, s.active.jobId)] = s.callCount -- (Level 11, L1)
 	end
-	local jobId = s.active.jobId
+	local call = s.active
 	s.active = nil
 	local now = os.clock()
 	local gap = rng:NextNumber(Calls.AFTER_JOB_MIN_SECONDS, Calls.AFTER_JOB_MAX_SECONDS)
-	-- (Level 15) a whole property goes on with its next stop
-	local wait = if properties then properties.ended(player, jobId, finished, reason) else nil
-	s.goOn = if wait then true else nil
+	-- (Level 15) a whole property goes on with its next stop, (Level 17) and so does a company's visit
+	local wait
+	if call.visit then
+		wait = if visits then visits.ended(player, call, finished) else nil
+	elseif properties then
+		wait = properties.ended(player, call.jobId, finished, reason)
+	end
+	s.goOn = if not wait then nil elseif call.visit then "Visit" else "Property"
 	gap = wait or gap
 	if reason == "Quit" then
 		table.insert(s.quitTimes, 1, now)
@@ -817,16 +862,21 @@ function CallService.setProperties(hooks: PropertyHooks)
 	properties = hooks
 end
 
+-- (Level 17) And a company's visits: CompanyService.
+function CallService.setVisits(hooks: VisitHooks)
+	visits = hooks
+end
+
 -- Has the player a job, or one about to follow? (Not while a whole property waits on the phone.)
 function CallService.goesOn(player: Player): boolean
 	local s = states[player]
-	return s ~= nil and (s.active ~= nil or s.goOn == true)
+	return s ~= nil and (s.active ~= nil or s.goOn ~= nil)
 end
 
 -- Is a property's next stop about to follow the one just finished?
 function CallService.follows(player: Player): boolean
 	local s = states[player]
-	return s ~= nil and s.goOn == true
+	return s ~= nil and s.goOn == "Property"
 end
 
 -- Is the player free for a job without a call now: a property's next stop, one from Mr. Langford's desk?
@@ -835,8 +885,9 @@ function CallService.isFree(player: Player): boolean
 	return s ~= nil and s.ringing == nil and s.active == nil and s.pausedBy == nil
 end
 
--- Starts a stop of a whole property without a call. It isn't one of the recent calls.
-function CallService.take(player: Player, offer: Calls.Offer): boolean
+-- Starts a stop of a whole property without a call, or (Level 17) of a contract's visit (`visit`: the contract). It
+-- isn't one of the recent calls.
+function CallService.take(player: Player, offer: Calls.Offer, visit: string?): boolean
 	local s = states[player]
 	if not s or not CallService.isFree(player) or not JobService.reserve(player, offer.siteId) then
 		return false
@@ -850,6 +901,7 @@ function CallService.take(player: Player, offer: Calls.Offer): boolean
 		siteId = offer.siteId,
 		status = "Accepted",
 		time = os.time(),
+		visit = visit,
 	}
 	s.active = call
 	s.lastCaller = offer.npcId
@@ -1039,8 +1091,9 @@ function CallService.Start()
 					elseif s.goOn and not s.active then
 						-- (Level 15) also while off duty: it's work they're in the middle of
 						if clock >= s.nextAt then
+							local hooks: any = if s.goOn == "Visit" then visits else properties
 							s.goOn = nil
-							if properties and not properties.goOn(player) then
+							if hooks and not hooks.goOn(player) then
 								s.nextAt = clock + Calls.AFTER_JOB_MIN_SECONDS
 							end
 						end

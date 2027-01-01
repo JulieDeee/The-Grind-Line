@@ -40,14 +40,16 @@ end
 
 -- The line a customer says, offering `jobId`. `pick(n)` returns a whole number from 1 to n.
 -- `words` gives each job's {work} and {done} words. `instead`: what they need this time, in place of
--- the job's own lines (a detail over two lots).
+-- the job's own lines (a detail over two lots). `greeting`: in place of all their own lines (a customer who knows
+-- the player's company, Config/Companies).
 function Dialogue.lineFor(
 	customer: Customer,
 	jobId: string,
 	history: History,
 	words: { [string]: JobWords },
 	pick: (n: number) -> number,
-	instead: string?
+	instead: string?,
+	greeting: string?
 ): string
 	local tier = Dialogue.tierFor(history.jobsDone)
 	local last = history.lastJob and words[history.lastJob]
@@ -63,7 +65,7 @@ function Dialogue.lineFor(
 	if #options == 0 then
 		options = { "{need}" }
 	end
-	local template = options[pick(#options)]
+	local template = greeting or options[pick(#options)]
 
 	local needs = customer.needs[jobId]
 	local need = instead or if needs and #needs > 0 then needs[pick(#needs)] else "Could you help me out?"

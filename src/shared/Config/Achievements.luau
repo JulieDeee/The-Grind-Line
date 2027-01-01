@@ -412,6 +412,23 @@ if Levels.HOMES_FOR_SALE then
 	table.insert(Achievements.LIST, Achievements.FIRST_HOME)
 end
 
+-- (Level 17; named on the company's pages) In the collection once companies are open. Its picture
+-- (assets/Medals/FirstCompany.png) waits for Julie's own yes: until it's uploaded it's a drawn medal.
+Achievements.FIRST_COMPANY = {
+	id = "FirstCompany",
+	name = "Open for Business",
+	description = "Register your first company.",
+	category = "Business",
+	group = "Business",
+	icon = "🏪",
+	emblem = "1",
+	rarity = "Silver",
+	requirement = { stat = "CompaniesOwned", count = 1, unit = "company", units = "companies" },
+} :: Achievement
+if Levels.COMPANIES then
+	table.insert(Achievements.LIST, Achievements.FIRST_COMPANY)
+end
+
 -- (Level 15; docs/gameplay/ROWING_PLAN.md section 5) Rowing's five, in the collection once it's open. The counts are the
 -- ones on Julie's pictures (assets/Medals/Row*.png), which aren't uploaded yet: until then they're drawn medals.
 local function rows(id: string, name: string, count: number, rarity: Rarity): Achievement

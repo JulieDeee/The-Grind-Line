@@ -107,6 +107,16 @@ AchievementLogic.STATS = {
 		end
 		return n
 	end,
+	-- (Level 17) the companies they have (Util/CompanyRules)
+	CompaniesOwned = function(data: any): number
+		local saved = if type(data) == "table" then data.Companies else nil
+		local list = if type(saved) == "table" then saved.List else nil
+		local n = 0
+		for _, company in if type(list) == "table" then list else {} do
+			n += if type(company) == "table" then 1 else 0
+		end
+		return n
+	end,
 	GoalWeeks = function(data: any): number
 		return savedCount(data, "Goals", "Weeks")
 	end,
