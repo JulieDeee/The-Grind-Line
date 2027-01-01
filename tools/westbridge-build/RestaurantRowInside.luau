@@ -183,7 +183,6 @@ local L = {
 	olive = look(92, 102, 60, M.Leather), walnut = look(92, 62, 40, M.Wood), cloth = look(242, 234, 214),
 	creamTile = look(238, 230, 210, M.CeramicTiles), terracotta = look(176, 92, 62), clayShade = look(178, 96, 64, M.SmoothPlastic, FINE),
 	wineBottle = look(40, 66, 44, M.Glass, { transparency = 0.15, collide = false, shadow = false }),
-	leafy = look(74, 116, 58, M.Grass, FINE), pot = look(176, 92, 62, M.SmoothPlastic, FINE),
 	oilGlass = look(176, 150, 52, M.Glass, { transparency = 0.2, collide = false, shadow = false }),
 	-- WB Grill: oxblood leather, dark oak, black paint (no Metal), the glass guard, the back bar's coolers and bottles
 	oxblood = look(100, 36, 34, M.Leather), darkOak = look(74, 50, 34, M.Wood), blackPaint = look(32, 32, 34, M.SmoothPlastic, { reflectance = 0.03 }),
@@ -240,8 +239,8 @@ local SETTING = {
 	napkinOnPlate = true,
 }
 -- The round bar stool's seat, darkened from its red to a deep oxblood (Julie, APPROVALS_2026-12-31 item 14: "kept, the
--- seat darkened", about RGB 100, 36, 34): its own colours times this, so the black post, ring and base stay black. To
--- be checked in Studio against the picture Julie saw.
+-- seat darkened", about RGB 100, 36, 34): its own colours times this, so the black post, ring and base stay black.
+-- (Tried in Studio on a copy, 2027-01-01, it reads a deep oxblood; but see stool() below: not used yet.)
 local STOOL_TINT = rgb(130, 120, 116)
 local FONT = {
 	menu = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Regular), -- the Row's signs' serif
@@ -361,7 +360,10 @@ local function libIn(parent, kind, r, facing, high, mode, id, o)
 	local m = piece(lib(parent, kind, V(cx, y, cz), facing, how, mode, id), id)
 	return m, y + (size and size.Y or high), { cx - fx, cz - fz, cx + fx, cz + fz }
 end
--- The stool (BarStoolCandidate), walk-through, its seat tinted
+-- The stool (BarStoolCandidate), walk-through, its seat tinted where it has a SurfaceAppearance. The library's stool
+-- has none: one MeshPart coloured by its TextureID, which a part's Color can't tint. Never give it one by script: Studio
+-- then tries to upload the picture as a texture pack, and Roblox refused it (the picture is its maker's: found in Studio,
+-- 2027-01-01). So it stands in its own red until Julie decides.
 local function stool(g, at, facing, id)
 	local s = lib(g, "BarStoolCandidate", at, facing, { height = 2.5 }, "soft", id)
 	if not s then return nil end
@@ -1237,13 +1239,14 @@ function PLACE.trattoria(m)
 	end
 	piece(wineRack(f, AT.P11), "P11")
 	piece(flap(f, AT.P13, 3.6, L.creamTile, L.marble), "P13")
-	-- on the pass, behind its front: basil in terracotta pots, olive oil, a stack of plates (P12's end stays clear for
-	-- Meals Out)
+	-- on the pass, behind its front: potted herbs, olive oil, a stack of plates (P12's end stays clear for Meals Out).
+	-- The herbs are the library's HousePlant, 0.65 tall, each turned its own way (seen in Studio, 2027-01-01: it reads as
+	-- a pot of basil; the balls that stood for them didn't look real)
 	local pass = piece(WB.model(f, "OnThePass"), "P15")
 	local y = FLOOR + 3.6
-	for _, x in { 124.6, 128.0, 132.0, 135.4 } do
-		WB.disc(pass, "Pot", V(x, 0, -884.75), 0.2, y, y + 0.35, L.pot)
-		Build.part(pass, "Basil", V(0.5, 0.5, 0.5), CFrame.new(x, y + 0.55, -884.75), with(L.leafy, { shape = BALL }))
+	for i, x in { 124.6, 128.0, 132.0, 135.4 } do
+		local a = i * 1.9
+		lib(pass, "HousePlant", V(x, y, -884.75), V(math.sin(a), 0, math.cos(a)), { height = 0.65 }, "tiny", "P15")
 	end
 	for _, x in { 126.3, 133.7 } do
 		WB.disc(pass, "OliveOil", V(x, 0, -884.75), 0.1, y, y + 0.5, L.oilGlass)

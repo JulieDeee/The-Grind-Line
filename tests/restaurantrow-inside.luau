@@ -70,6 +70,7 @@ return function(given)
 		TablewareFork = { 0.1, 0.02, 0.62 },
 		TablewareKnife = { 0.1, 0.02, 0.68 },
 		TablewareSpoon = { 0.12, 0.03, 0.55 },
+		HousePlant = { 0.54, 0.65, 0.54 }, -- (the herbs on the trattoria's pass, at 0.65 of its 2.65)
 		-- the bakery's window boxes (the Shell's): the light phlox and catmint at 0.6 of their bed heights
 		ParkPhloxLow = { 1.17, 1.08, 1.15 },
 		ParkCatmintLow = { 1.16, 0.9, 1.16 },
