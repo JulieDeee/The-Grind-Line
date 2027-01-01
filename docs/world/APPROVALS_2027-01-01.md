@@ -21,3 +21,9 @@ Julie, in one message: **"callers lines and dog bowls approved. go ahead and fin
 ## Later the same day
 
 5. **The pizza oven again: not approved as shown.** Julie, on the all-clay one: **"the pizza oven is too bumpy just keep it terracota color and remove the lumps"**. World makes one with a smooth terracotta dome, the rest as before (arch, pale shelf, brick base, black flue). Julie sees pictures before it stays in the game. The lumpy oven's repainted picture isn't uploaded.
+
+6. **An employee's share: 25%, the company keeps 75%.** Julie: **"ok so if they do 1/4 of the work then they only get 25% of the job pay"**. This replaces the 40% and 60% of APPROVALS_2026-12-31 item 16.
+   - How Executive Development carries it out: 25% of the pay of the extra job the employee finishes, never of the whole visit (a quarter of a whole visit could be more than the employee's job brings in). A $280 job pays the employee $70 and the company $210.
+   - The same 25% for the second employee, on every visit, whether it has two stops or three.
+   - Unchanged: one extra stop a visit, only while the player works, no XP, $2,500 to hire, two at the most, jobs of $220 to $315.
+   - The helper: still no share of the pay. The price to hire (199 Robux at 15 and 16, $15,000 from 17) is all they cost.
