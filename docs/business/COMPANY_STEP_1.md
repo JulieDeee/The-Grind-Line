@@ -47,7 +47,7 @@ Companies = {
 				Week = { Id = "2026_53", Jobs = 0, In = 0, Wages = 0 },
 				Lines = {},                  -- the last 20, newest first: { At, Job, From, In, Wages }
 			},
-			Team = {},                       -- from Level 18: person id -> { At, Price, Stops, Earned }
+			Team = {},                       -- from Level 18: COMPANY_HIRING.md section 10
 		},
 	},
 }

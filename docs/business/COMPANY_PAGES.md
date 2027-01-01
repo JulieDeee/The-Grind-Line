@@ -168,6 +168,8 @@ The whole properties' pages, unchanged: "Stop 2 of 3", "Carry on later", the rew
 
 ### 13. Team, and the recruitment desk's card (Level 18)
 
+**The steps behind this page are in `COMPANY_HIRING.md`,** with letting somebody go and the lines that came with it (`WORDS_FOR_JULIE_LEVEL_18.md`, not approved yet).
+
 - **Before Level 18** there's no Team tab, and nothing about employees anywhere.
 - **The desk's jobs board before 18:** "Opens at Level 18".
 - **The desk's card:** two or three people, each with a picture and a name (**placeholders:** Julie chooses the looks and names), and:
