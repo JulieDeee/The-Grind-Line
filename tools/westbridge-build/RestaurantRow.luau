@@ -18,8 +18,8 @@
 -- Rules (section 1.6): each place under 2,000 parts and 16 lights, none casting shadows; signs glow by their
 -- material, no Metal on anything seen (it reads brass on phones), no Fabric on awnings; doors 4 wide; each place its
 -- own model; its fixed panes named "Glass" (washed where their tops are 12 or lower; door leaves are DoorGlass, not
--- washed); awnings and canopies 6 deep at most; a WorkEntrance at each front door. No customers, jobs, pay or
--- JobType: the WorkEntrances' Site is the place's name, read by nothing yet.
+-- washed); awnings and canopies 6 deep at most; they, the balconies and the blade signs walk-through (nobody stands
+-- on them to reach a roof); a WorkEntrance at each front door. No customers, jobs, pay or JobType: the WorkEntrances' Site is the place's name, read by nothing yet.
 -- The four pieces still to be generated (Julie's yes) get marked places, so nothing waits on them: Model
 -- "PiecePlace" (Piece = Parasol, EspressoMachine, BarStool or PizzaOven), pivot where the piece stands, facing its
 -- front. Grind Line Test ONLY; runs inside the kit clone (README.md):
@@ -281,13 +281,15 @@ local function sash(parent, f, xc, w, y0, y1, rail, lintel, sill, fr)
 end
 
 -- A striped awning a0..a1 on face f: fixed to the wall at `y`, `depth` out, its front edge `drop` lower, a valance
--- below the front edge; stripes `n` across. Scallops hang under the valance where `scallop` is set.
+-- below the front edge; stripes `n` across. Scallops hang under the valance where `scallop` is set. Walk-through,
+-- as every awning and canopy here (2027-01-01, in Studio): from a terrace table a player could jump onto one, and
+-- from there by the sills and ledges above to a roof; nobody stands on them now.
 local function awning(parent, f, a0, a1, y, depth, drop, n, c1, c2, scallop)
 	local m = WB.model(parent, "Awning", { Depth = depth })
 	local w = (a1 - a0) / n
 	local len = math.sqrt(depth * depth + drop * drop)
 	for k = 0, n - 1 do
-		local lk = with(if k % 2 == 0 then c1 else c2, { shadow = true })
+		local lk = with(if k % 2 == 0 then c1 else c2, { shadow = true, collide = false })
 		local a = a0 + (k + 0.5) * w
 		-- the sloped cover: from the wall (d 0, y) down to the front (d depth, y - drop)
 		local p0, p1 = fp(f, a, y, 0), fp(f, a, y - drop, depth)
@@ -318,6 +320,7 @@ local function blade(parent, f, a, y0, y1, out, board, s, font, color)
 		then WB.rect(m, "Board", a - 0.12, math.min(f.t + f.out * t0, f.t + f.out * t1), a + 0.12, math.max(f.t + f.out * t0, f.t + f.out * t1), y0, y1 - 0.35, board)
 		else WB.rect(m, "Board", math.min(f.t + f.out * t0, f.t + f.out * t1), a - 0.12, math.max(f.t + f.out * t0, f.t + f.out * t1), a + 0.12, y0, y1 - 0.35, board)
 	p.CastShadow = false
+	p.CanCollide = false -- nobody perches on a blade sign (its top was a step up to the cornices)
 	for _, face in (if f.runsX then { Enum.NormalId.Left, Enum.NormalId.Right } else { Enum.NormalId.Front, Enum.NormalId.Back }) do text(p, face, s, font, color, 1) end
 	onFace(m, f, "Bracket", a - 0.08, a + 0.08, y1 - 0.25, y1, 0, out + 0.2, L.iron)
 	onFace(m, f, "WallPlate", a - 0.3, a + 0.3, y0 - 0.2, y1 + 0.2, 0, 0.1, L.iron)
@@ -346,7 +349,7 @@ local function backWall(m, p, wallLook, top, uppers, frameLook)
 		onFace(d, BK, "Frame", s[1], s[2], s[3], s[4], -0.62, -0.32, with(frameLook, FINE)) -- walk-through: 4 clear
 	end
 	onFace(d, BK, "PushBar", p.back[1] + 0.6, p.back[2] - 0.6, 3.6, 3.8, -0.36, -0.28, L.iron)
-	onFace(d, BK, "Canopy", p.back[1] - 0.8, p.back[2] + 0.8, 9.0, 9.25, 0, 2.2, L.steel)
+	onFace(d, BK, "Canopy", p.back[1] - 0.8, p.back[2] + 0.8, 9.0, 9.25, 0, 2.2, with(L.steel, { collide = false })) -- walk-through (a jump from the bins)
 	onFace(d, BK, "Lamp", (p.back[1] + p.back[2]) / 2 - 0.35, (p.back[1] + p.back[2]) / 2 + 0.35, 9.6, 10.4, 0, 0.35, L.lamp)
 	for _, a in uppers do
 		window(m, BK, a - 1.5, a + 1.5, 15, 19.5, { frame = frameLook, cols = 1, rails = { 17.4 }, fw = 0.22 })
@@ -509,7 +512,14 @@ function FRONTS.trattoria(m, p)
 	wall(m, "FrontWall", true, x0, x1, FRONT, FRONT + 1, 0, p.top, holes, L.ochre)
 	sideWall(m, "PartyWall", 110, 110.5, p.top, L.ochre)
 	sideWall(m, "PartyWall", 149.5, 150, p.top, L.ochre)
-	onFace(m, F, "BaseCourse", x0, x1, FLOOR, 1.6, 0, 0.12, L.travertine)
+	-- the travertine base course between the arched doors, not across them: they open from the floor (built across the
+	-- whole front first, it stood 0.8 high in the doorway: found in Studio, 2027-01-01)
+	local bc = x0
+	for _, xc in ARCHES do
+		onFace(m, F, "BaseCourse", bc, xc - AR - 0.6, FLOOR, 1.6, 0, 0.12, L.travertine)
+		bc = xc + AR + 0.6
+	end
+	onFace(m, F, "BaseCourse", bc, x1, FLOOR, 1.6, 0, 0.12, L.travertine)
 	-- the arched doors: the spandrels, a travertine surround with a keystone, the doors and their lights
 	for i, xc in ARCHES do
 		arch(m, F, xc, AR, AYS, L.ochre, L.travertine, 0.6, true)
@@ -555,7 +565,9 @@ function FRONTS.trattoria(m, p)
 			onFace(m, F, "Shutter", c - 0.85, c + 0.85, 13.4, 19, 0, 0.1, with(L.shutter, { shadow = false }))
 			for y = 13.8, 18.6, 0.8 do onFace(m, F, "Louvre", c - 0.75, c + 0.75, y, y + 0.14, 0.1, 0.16, L.slat) end
 		end
-		onFace(m, F, "Balcony", a - 2.0, a + 2.0, 13.1, 13.4, 0, 1.0, with(L.travertine, { shadow = false }))
+		-- (walk-through, as the awnings: from the festoon frame's rails or the doors' jambs a player could land on one,
+		-- and from there the bakery's cornice is within half a stud of a jump)
+		onFace(m, F, "Balcony", a - 2.0, a + 2.0, 13.1, 13.4, 0, 1.0, with(L.travertine, { shadow = false, collide = false }))
 		onFace(m, F, "BalconyRail", a - 1.9, a + 1.9, 14.5, 14.62, 0.85, 0.97, L.iron)
 		for k = -2, 2 do onFace(m, F, "Baluster", a + k * 0.9 - 0.04, a + k * 0.9 + 0.04, 13.4, 14.5, 0.87, 0.95, L.iron) end
 		if i == 3 then windowLamp(m, F, a, 13.4) end
@@ -612,7 +624,10 @@ function FRONTS.grill(m, p)
 	WB.rect(m, "Coping", x0, FRONT - 0.4, x1 + 0.4, FRONT + 1.0, 26.4, 27, L.stone)
 	WB.rect(m, "Coping", x1 - 1.0, FRONT + 1.0, x1 + 0.4, BACK + 0.4, 26.4, 27, L.stone)
 	WB.rect(m, "Coping", x0, FRONT + 1.0, x0 + 0.5, BACK, 26.4, 27, L.stone)
-	onFace(m, F, "Plinth", x0, x1, FLOOR, 1.4, 0, 0.1, L.granite)
+	-- the granite plinth along the foot of the front, broken at the door (across it, it stood 0.6 high in the doorway:
+	-- found in Studio, 2027-01-01); under the big window it's the window's stall riser
+	onFace(m, F, "Plinth", x0, p.door[1], FLOOR, 1.4, 0, 0.1, L.granite)
+	onFace(m, F, "Plinth", p.door[2], x1, FLOOR, 1.4, 0, 0.1, L.granite)
 	-- the upper floor: tall steel windows under brick arches, their round heads fanned with bars, blinds
 	for i, xc in GRILL_UP do
 		arch(m, F, xc, GR, GYS, L.charBrick, L.archBrick, 0.6, false)
@@ -634,8 +649,9 @@ function FRONTS.grill(m, p)
 	onFace(m, F, "Pier", BIG[2], p.door[1], FLOOR, 10.4, 0, 0.1, L.granite)
 	door(m, F, p.door[1], p.door[2], 8.2, 9.0, L.steel)
 	local canopy = WB.model(m, "Canopy", { Depth = 4 })
-	onFace(canopy, F, "Canopy", x0 + 0.5, x1 - 0.5, 10.6, 11.0, 0, 4.0, L.steel)
-	onFace(canopy, F, "Fascia", x0 + 0.5, x1 - 0.5, 10.6, 11.3, 3.8, 4.0, L.steel)
+	local open = with(L.steel, { collide = false }) -- walk-through, as the awnings (from the festoon frame's rails)
+	onFace(canopy, F, "Canopy", x0 + 0.5, x1 - 0.5, 10.6, 11.0, 0, 4.0, open)
+	onFace(canopy, F, "Fascia", x0 + 0.5, x1 - 0.5, 10.6, 11.3, 3.8, 4.0, open)
 	for _, a in { x0 + 1.5, (x0 + x1) / 2, x1 - 1.5 } do
 		local p0, p1 = fp(F, a, 14.8, 0.05), fp(F, a, 11.05, 3.9)
 		Build.part(canopy, "Tie", V(0.12, 0.12, (p1 - p0).Magnitude), CFrame.lookAt((p0 + p1) / 2, p1), L.iron)
@@ -668,11 +684,27 @@ local function byPath(path)
 	end
 	return node
 end
+-- Each piece set aside keeps its old parent twice: the path (RR_From, to read) and the parent itself (an ObjectValue,
+-- RR_FromParent), which is what remove() goes by. A path alone can name the wrong one where siblings share a name:
+-- Bridge Square's six crossings are each a "Landing", and the boulevard's walk came from the fifth (found in Studio,
+-- 2027-01-01: by the path, remove() would have put the whole walk in the first and left its cut pieces standing).
+local LINK = "RR_FromParent"
 local function setAside(inst)
 	if not inst then return 0 end
 	inst:SetAttribute("RR_From", fullPath(inst.Parent))
+	local link = inst:FindFirstChild(LINK) or Instance.new("ObjectValue")
+	link.Name = LINK
+	link.Value = inst.Parent
+	link.Parent = inst
 	WB.setAside(inst, RR.KEY)
 	return 1
+end
+local function oldParent(c)
+	local link = c:FindFirstChild(LINK)
+	local p = link and link:IsA("ObjectValue") and link.Value
+	if p and p:IsDescendantOf(game) then return p end
+	local to = c:GetAttribute("RR_From")
+	return to and byPath(to)
 end
 local function restore()
 	local keep = game:GetService("ServerStorage"):FindFirstChild("GreyboxReplaced")
@@ -681,8 +713,7 @@ local function restore()
 	if g then
 		-- first the pieces the Lane left where it cut a sidewalk (RR_Cut), so the whole walk goes back
 		for _, c in g:GetChildren() do
-			local to = c:GetAttribute("RR_From")
-			local parent = to and byPath(to)
+			local parent = oldParent(c)
 			if parent then
 				for _, q in parent:GetChildren() do
 					if q:GetAttribute("RR_Cut") then q:Destroy() end
@@ -690,10 +721,11 @@ local function restore()
 			end
 		end
 		for _, c in g:GetChildren() do
-			local to = c:GetAttribute("RR_From")
-			local parent = to and byPath(to)
+			local parent = oldParent(c)
 			if parent then
 				c:SetAttribute("RR_From", nil)
+				local link = c:FindFirstChild(LINK)
+				if link then link:Destroy() end
 				c.Parent = parent
 				back += 1
 			else

@@ -2770,6 +2770,48 @@ test("the Copper Spoon's dry store can't be climbed: smooth guards round its she
 	eq(src:find('R(fs, "ClimbGuard", s[1], s[2], s[3], s[4], FLOOR, s[5], CLIMB_GUARD)', 1, true) ~= nil, true, "the sacks' guard in the place")
 	eq(src:find("{ Enum.NormalId.Front }, true)", 1, true) ~= nil, true, "the floor's sacks don't collide")
 end)
+test("Restaurant Row: no sill across a door, nobody stands on an awning, and remove() finds each piece's own parent (World, 2027-01-01)", function()
+	-- (World, in Studio) The trattoria's base course and the grill's plinth ran across their doors, 0.8 and 0.6 high;
+	-- from a terrace table a player could jump onto an awning (from the bins, onto a back door's canopy; from a jamb
+	-- or the festoon frame, onto a balcony) and climb by the ledges above to a roof; and Bridge Square's six crossings are each a "Landing", so by its path alone the
+	-- boulevard's walk would have gone back into the wrong one (tools/westbridge-build/RestaurantRow.luau)
+	local src = require("@lune/fs").readFile("tools/westbridge-build/RestaurantRow.luau")
+	-- the base course: between the arched doors, each opening (its centre ± AR) clear of every piece
+	local arches = {}
+	for x in (src:match("local ARCHES = { ([%d%., ]+) }") or ""):gmatch("[%d%.]+") do table.insert(arches, tonumber(x)) end
+	local ar = tonumber(src:match("local AR, AYS = ([%d%.]+),"))
+	eq(#arches == 3 and ar == 3.3, true, "the arched doors read")
+	eq(src:find('onFace(m, F, "BaseCourse", x0, x1,', 1, true), nil, "no base course across the whole front")
+	eq(src:find('onFace(m, F, "BaseCourse", bc, xc - AR - 0.6, FLOOR, 1.6, 0, 0.12, L.travertine)', 1, true) ~= nil, true, "the base course stops at each door's jamb")
+	local bc, pieces = 110, {}
+	for _, xc in arches do
+		table.insert(pieces, { bc, xc - ar - 0.6 })
+		bc = xc + ar + 0.6
+	end
+	table.insert(pieces, { bc, 150 })
+	for _, xc in arches do
+		for _, p in pieces do eq(p[2] <= xc - ar or p[1] >= xc + ar, true, `a piece of the base course in the door at {xc}`) end
+	end
+	-- the grill's plinth: both sides of the door, not across it
+	eq(src:find('onFace(m, F, "Plinth", x0, x1,', 1, true), nil, "no plinth across the whole front")
+	eq(src:find('onFace(m, F, "Plinth", x0, p.door[1], FLOOR, 1.4, 0, 0.1, L.granite)', 1, true) ~= nil
+		and src:find('onFace(m, F, "Plinth", p.door[2], x1, FLOOR, 1.4, 0, 0.1, L.granite)', 1, true) ~= nil, true, "the plinth stops at the door")
+	-- awnings and canopies, front and back: walk-through
+	eq(src:find("local lk = with(if k % 2 == 0 then c1 else c2, { shadow = true, collide = false })", 1, true) ~= nil, true, "the awnings' covers")
+	eq(src:find('"Canopy", p.back[1] - 0.8, p.back[2] + 0.8, 9.0, 9.25, 0, 2.2, with(L.steel, { collide = false }))', 1, true) ~= nil, true, "the back doors' canopies")
+	eq(src:find("local open = with(L.steel, { collide = false })", 1, true) ~= nil
+		and src:find('onFace(canopy, F, "Canopy", x0 + 0.5, x1 - 0.5, 10.6, 11.0, 0, 4.0, open)', 1, true) ~= nil
+		and src:find('onFace(canopy, F, "Fascia", x0 + 0.5, x1 - 0.5, 10.6, 11.3, 3.8, 4.0, open)', 1, true) ~= nil, true, "the grill's canopy")
+	-- the trattoria's balconies (a step from a jamb or the festoon frame, then the bakery's cornice) and the blade signs
+	eq(src:find('"Balcony", a - 2.0, a + 2.0, 13.1, 13.4, 0, 1.0, with(L.travertine, { shadow = false, collide = false }))', 1, true) ~= nil, true, "the balconies")
+	local blade = src:match("local function blade%(.-\nend\n") or ""
+	eq(blade:find("p.CanCollide = false", 1, true) ~= nil, true, "the blade signs' boards")
+	-- each piece set aside keeps its parent itself, and remove() goes by it before the path
+	eq(src:find("link.Value = inst.Parent", 1, true) ~= nil, true, "the set-aside piece keeps its parent")
+	local _, uses = src:gsub("local parent = oldParent%(c%)", "")
+	eq(uses, 2, "remove() finds the parent by the link, for the cut pieces and for the piece itself")
+	eq(src:find("local parent = to and byPath(to)", 1, true), nil, "no parent by its path alone")
+end)
 test("Level 12's yard jobs: the customer's home, its own lawn, then its front beds", function()
 	local WorkSites = require("../src/shared/Config/WorkSites")
 	for jobId, want in
