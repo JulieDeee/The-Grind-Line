@@ -328,12 +328,19 @@ counts a contract's job as an ordinary one; only the wait and the books stand st
     a `Hinge` and a `Slab` in each), swinging in. The sign: a part `UnitSign`, tagged so too, with SurfaceGui `Sign` and TextLabel `Name`. The unit's Model is tagged `BusinessUnit`, its floor `UnitFloor`.
   - **Not `HomeDoor`:** `InteriorDraw` looks for that tag. **Not `Door`:** `DoorService` opens those for everybody.
   - **Still to write:** the owner's door, the sign's name and the unit's own inside. "Look at this unit" must then go for that unit's owner, on their own screen: it stands beside the door's own "Open", and Roblox shows one of the two.
-- **Hiring (Level 18).** Only the 40% and 60%, the $315 limit a stop and the place in the save. The steps wait for a design.
+- **Hiring (Level 18).** Only the 40% and 60%, the $315 limit a stop and the place in the save. The design is `COMPANY_HIRING.md`. Gameplay has read it: it can be built, with changes sent to Department 05.
 - **Car Care (Level 18)** has no contracts and no ready names. It shows as "Opens at Level 18" before that, and isn't offered from 18 on until it has them.
 - **Contracts waiting for jobs:** the new park, the trail and the square, and Town Hall and Bridge Square have jobs that aren't built; the Community Center's two wait for Level 17's and 18's jobs. Each one is offered by
   itself once its jobs can ring. Ready with Level 16 open: Fernway's, the city's parks, the Travel Center, Town Hall and the lanes.
-- **The helper** comes along on whole properties only, not on a contract's stops, as the plan says.
-- **Contacts, fixed by Department 12** (f632c198, on branch `phone/company-finds`): a call's "what it paid" looked for "Job: Lawn Mowing", and a job in the company's books reads "Job, Long Lawn Company: Lawn
+- **The helper** comes along on whole properties' stops. Fernway's contract is made of those, so the helper comes there too, and on no other contract (`HelperService` looks at the job's `stopOf`).
+- **Contacts, fixed by Department 12** (on main since 45c1807b): a call's "what it paid" looked for "Job: Lawn Mowing", and a job in the company's books reads "Job, Long Lawn Company: Lawn
   Mowing". So that call showed the standard pay, without the tip.
+
+**For Gameplay, from that reading (proposed, nothing built)**
+
+- **Before Level 17 opens:** a number `Needs` on the company, 1 when missing. A server that knows less than it says leaves the whole company alone. `settle` rebuilds the contracts, the unit, the week and the
+  book lines, so a later server's additions there would be lost otherwise.
+- **Before Level 17 opens:** a kind shows, and can be registered, only when a contract that could be signed at that level is `ready`; its "First contract" is the one they'd really be offered.
+- **With Car Care's contracts:** `CompanyService`'s `nearestFree` must ask `JobService.carsReady`, and the stop must hold its cars (`chooseCars`), as a call does. None of the nine contracts today has such a job.
 
 **Before it opens:** its own Studio turn, switched off; then played with the switch on, with two players; and the real name filter tried in Grind Line Test.
