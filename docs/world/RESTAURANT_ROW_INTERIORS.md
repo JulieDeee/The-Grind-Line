@@ -64,7 +64,7 @@ None of the four uses anything from The Copper Spoon's dining room. That rules o
 - **The heart of the room:** a white marble-look pass across the back of the dining room, with eight pizza-bar stools in front. Behind it the kitchen is open, with the wood-fired oven in the middle (an all-clay dome and arch on a brick base), so the room is gathered round the fire. The oven's place stays empty until Julie says yes to its pictures. Basil in small terracotta pots and olive oil stand on the pass.
 - **On the walls:** a tall wine rack on the west wall, and the Lemons and Olive Branch prints.
 - **Lights:** terracotta pendants over the tables and the bar, and a warm light in the oven's mouth once the oven is in.
-- **Behind:** a cold room in the kitchen's corner, the dry store by the back door, two stalls in one washroom.
+- **Behind:** a cold room in the kitchen's corner, the dry store by the back door, and a washroom with one wide open stall and no stall door.
 
 ### WB Grill: the grill bar
 
@@ -73,16 +73,20 @@ None of the four uses anything from The Copper Spoon's dining room. That rules o
 - **The bar:** dark oak on the east wall, inside the door, with five round bar stools, beer taps and a back bar of oak shelves, bottles and a mirror.
 - **The open grill:** at the back, behind a dark brick counter with a thick oak ledge and a glass guard. The charcoal grill, griddle and fryers stand under one black hood.
 - **Lights:** black cage pendants.
-- **Behind:** the kitchen and cold room; two stalls in one washroom beside the booths.
+- **Behind:** the kitchen and cold room; a washroom beside the booths, with one wide open stall and no stall door.
 
 ## Changes from World's drawn rooms
 
 Each change keeps the rooms World listed in 1.3. Each is there so the 6-wide aisles fit, or so a guest never passes behind a counter.
 
 1. **Fountain Coffee:** the counter's back wall moves from z −882 to −881 (one stud more for the café, enough for the nook and a 6-wide way to the washroom door). The kitchen and washroom split at x 58, as drawn.
-2. **Piazza Kitchen:** the kitchen is open behind the pass, so the oven is seen from the room ("round a wood-fired pizza oven at the pass"). The pass runs at z −886 to −883.5 and the kitchen behind it to the back wall. The cold room is a walk-in in the kitchen's west corner. "The store" is the dry store shelving by the back door. The washrooms take x 140 to 149.5 from z −882 (drawn from −880), so their door opens off the dining room.
-3. **WB Grill:** the back is mirrored. The washrooms go to the west (x 150.5 to 161, beside the booths) and the kitchen to the east (x 161.3 to 189). That way the bar on the east wall leads staff straight into the kitchen, and guests reach the washroom door down the booth aisle without passing the bar. In place of loose tables between the booths and the bar, the window has two high tables end to end, and the grill counter has a chef's counter of five stools. Loose tables left no 6-wide way through the room.
+2. **Piazza Kitchen:** the kitchen is open behind the pass, so the oven is seen from the room ("round a wood-fired pizza oven at the pass"). The pass runs at z −886 to −883.5 and the kitchen behind it to the back wall. The cold room is a walk-in in the kitchen's west corner. "The store" is the dry store shelving by the back door. The washroom takes x 140 to 149.5 from z −882 (drawn from −880), so its door opens off the dining room.
+3. **WB Grill:** the back is mirrored. The washroom goes to the west (x 150.5 to 161, beside the booths) and the kitchen to the east (x 161.3 to 189). That way the bar on the east wall leads staff straight into the kitchen, and guests reach the washroom door down the booth aisle without passing the bar. In place of loose tables between the booths and the bar, the window has two high tables end to end, and the grill counter has a chef's counter of five stools. Loose tables left no 6-wide way through the room.
 4. **For World, Piazza Kitchen's front door:** the elevation in picture 48 draws the arched doors' leaves 3.3 wide (between mullions at the door's middle ± 1.65). The middle door at x 130 is the one that opens, and its leaf must be 4 wide (1.6: every door a job goes through is 4 wide). The doors at 117 and 143 stay shut, with the banquettes in front.
+5. **Piazza Kitchen's and WB Grill's washrooms:** one wide open stall each, not two, with no stall door (Julie at the Travel Center, 2026-12-25; see "Doors" below).
+   - **Where:** the stall stands in the back corner away from the door, open to the north. It's 4.0 × 5.9 at Piazza Kitchen (x 145.5 to 149.5) and 4.5 × 5.9 at WB Grill (x 150.5 to 155).
+   - **Its size:** narrower than the Travel Center's 5.4, because the door's clear area takes the rest of the width. It's deeper than either of the two stalls drawn before (4.4), with about 2.8 clear in front of the toilet.
+   - **The grill's vanity** moves east by 0.75 (x 155.25 to 161), so it clears the stall.
 
 ## The piece lists
 
@@ -168,7 +172,7 @@ Positions are world studs (x east, z north as −). "Centre" is the middle of ea
 | P19 | combi oven | 122, -874.5 | 3 × 3 | the square (north) | CateringCombi | have |
 | P20 | dish station (sink, dishwasher, racks) | 137.72, -882.35 | 4.25 × 2.3 | the back (south) | parts; EventDishCrates | parts |
 | P21 | dry store shelf (flour, tins, wine) | 139.07, -877.1 | 1.55 × 8.2 | west | Copper Spoon's shelving (code) | parts |
-| P22 | two stalls (working doors) | 147.55, -877.42 | 3.9 × 8.85 | west | TCRestroomTwoStall's stalls, along the east wall | have |
+| P22 | one wide open stall, no stall door (its toilet on the back wall) | 147.5, -875.95 | 4 × 5.9 | the square (north) | parts: the Travel Center's one open stall (restroom()), its unseen guards and CameraZone; SawyerToilet, GrabBar | parts |
 | P23 | vanity with two basins, hand dryer | 142.78, -873.9 | 5.25 × 1.8 | the square (north) | TCRestroomTwoStall's vanity | have |
 
 ### WB Grill
@@ -192,8 +196,8 @@ Positions are world studs (x east, z north as −). "Centre" is the middle of ea
 | G15 | range and combi oven, side by side on the west wall | 162.8, -879.75 | 3 × 7.5 | east | CateringRange, CateringCombi | have |
 | G16 | cold room (white panels, a door on its north face) | 185.9, -875.75 | 6.2 × 5.5 | the square (north) | Copper Spoon's WalkIns (parts) | parts |
 | G17 | dish station (sink, dishwasher, glass racks) | 180.55, -874.15 | 4.5 × 2.3 | the square (north) | parts; EventGlassRacks | parts |
-| G18 | two stalls (working doors) | 152.35, -877.42 | 3.7 × 8.85 | east | TCRestroomTwoStall's stalls, along the west wall | have |
-| G19 | vanity with two basins, hand dryer | 157.5, -873.9 | 6 × 1.8 | the square (north) | TCRestroomTwoStall's vanity | have |
+| G18 | one wide open stall, no stall door (its toilet on the back wall) | 152.75, -875.95 | 4.5 × 5.9 | the square (north) | parts: the Travel Center's one open stall (restroom()), its unseen guards and CameraZone; SawyerToilet, GrabBar | parts |
+| G19 | vanity with two basins, hand dryer | 158.12, -873.9 | 5.75 × 1.8 | the square (north) | TCRestroomTwoStall's vanity | have |
 
 ### Walls this plan assumes
 
@@ -201,8 +205,8 @@ The shell is World's. The plan takes the outer walls as 1 thick, so the inside f
 
 - **Fountain Coffee:** the counter's back wall at z −881.15 to −880.85, with the staff door at x 51 to 55 and the washroom door at 64.5 to 68.5. The kitchen and washroom wall at x 57.85 to 58.15.
 - **Buttercup Bakery:** the glass wall at z −889 to −888.7, with a glazed door at x 104.5 to 108.5. The back rooms' wall at z −879.15 to −878.85, with doors at x 86.5 to 90.5 (dispatch), 94 to 98 (cold room) and 101.5 to 105.5 (washroom). Walls at x 91.85 to 92.15 and 100.85 to 101.15 behind it.
-- **Piazza Kitchen:** the washrooms' west wall at x 139.85 to 140.15 from z −883.5 back. Their north wall at z −882.15 to −881.85 from x 144.5 to 149.5, with the door at 140.15 to 144.5.
-- **WB Grill:** the washrooms' east wall at x 161 to 161.3 from z −883.5 back. Their north wall at z −882.15 to −881.85, with the door at x 156 to 160.
+- **Piazza Kitchen:** the washroom's west wall at x 139.85 to 140.15 from z −883.5 back. Its north wall at z −882.15 to −881.85 from x 144.5 to 149.5, with the door at 140.15 to 144.5.
+- **WB Grill:** the washroom's east wall at x 161 to 161.3 from z −883.5 back. Its north wall at z −882.15 to −881.85, with the door at x 156 to 160.
 
 ### Doors and their clear areas
 
@@ -214,6 +218,8 @@ The shell is World's. The plan takes the outer walls as 1 thick, so the inside f
 | WB Grill | x 182.5 to 187.5 (x 181.5 to 188.5, z −904 to −899) | x 173 to 177 (x 172 to 178, z −876 to −873) | washroom door x 155 to 161 both sides; the cold room's door x 182.9 to 188.9; the bar flap x 183.8 to 187.8 behind the bar |
 
 The counter flaps are 3 wide. That is narrower than the guide's 3.5 walker, so the guide's way never goes behind a counter, while a player on a job can still use the flap.
+
+**Washroom doors swing out, and no stall has a door.** Julie asked for both at the Travel Center on 2026-12-25, after cleaning its restrooms: "can we remove the doors on the stalls and the doors going into the bathrom should swing out", then "lets make it just one stall each". So all four places' washroom doors swing out, into the room they open from, and each door's 5-deep clear area on that side holds its swing. Piazza Kitchen's and WB Grill's washrooms have one wide open stall each (P22, G18), built from parts like the Travel Center's (TravelCenter.luau, `restroom()`): a SawyerToilet on the back wall with its grab bars and paper holder, no stall door, unseen guards over the stall's walls and round the toilet, a lower unseen ceiling, and the CameraZone (MaxZoom 5, NoClimbing).
 
 ## The generated pieces (in Studio, hidden)
 

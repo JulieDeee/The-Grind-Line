@@ -188,18 +188,18 @@ table.insert(PLACES, {
 	key = "trattoria", name = "Piazza Kitchen", feel = "the family trattoria round its oven",
 	box = { 110.5, -904, 149.5, -873 },
 	walls = {
-		{ 139.85, -883.5, 140.15, -873 }, -- the washrooms' west wall (the kitchen's east side)
-		{ 144.5, -882.15, 149.5, -881.85 }, -- the washrooms' north wall: the door 140.15 to 144.5
+		{ 139.85, -883.5, 140.15, -873 }, -- the washroom's west wall (the kitchen's east side)
+		{ 144.5, -882.15, 149.5, -881.85 }, -- the washroom's north wall: the door 140.15 to 144.5
 	},
 	rooms = {
 		{ "guest", "the dining room", { 110.5, -904, 149.5, -882.15 } },
 		{ "staff", "the open kitchen", { 110.5, -883.5, 139.85, -873 } },
-		{ "wc", "the two washrooms", { 140.15, -881.85, 149.5, -873 } },
+		{ "wc", "the washroom", { 140.15, -881.85, 149.5, -873 } },
 	},
 	floors = {
 		{ "the dining room", "pale cotto (terracotta) tiles", { 220, 164, 126 }, true },
 		{ "the open kitchen", "light grey quarry tiles", { 196, 194, 188 } },
-		{ "the washrooms", "cream tiles", { 236, 230, 218 } },
+		{ "the washroom", "cream tiles", { 236, 230, 218 } },
 	},
 	front = { door = { 127.5, 132.5 }, clear = { 126.5, -904, 133.5, -899 } },
 	back = { door = { 133, 137 }, clear = { 132, -878, 138, -873 }, drop = { 132, -876, 138, -873 } },
@@ -211,7 +211,7 @@ table.insert(PLACES, {
 		{ "the pass flap, dining side", { 116, -891, 121, -886 } },
 	},
 	targets = {},
-	lights = { { "pendants over the banquette tables (terracotta shades)", 6 }, { "pendants over the pizza bar", 2 }, { "a warm light in the oven's mouth (with the oven)", 1 }, { "the kitchen", 2 }, { "the washrooms", 1 } },
+	lights = { { "pendants over the banquette tables (terracotta shades)", 6 }, { "pendants over the pizza bar", 2 }, { "a warm light in the oven's mouth (with the oven)", 1 }, { "the kitchen", 2 }, { "the washroom", 1 } },
 	pieces = {
 		-- the banquettes along the front, below the arched doors' glass; three tables for four on each
 		{ id = "P1", name = "banquette (olive-green leather, high back)", r = { 110.5, -904, 126.3, -902 }, kind = "solid", status = "parts", lib = "parts", face = "S", high = 3.8 },
@@ -244,8 +244,8 @@ table.insert(PLACES, {
 		{ id = "P19", name = "combi oven", r = { 120.5, -876.0, 123.5, -873.0 }, kind = "solid", status = "have", lib = "CateringCombi", face = "N", high = 6.0 },
 		{ id = "P20", name = "dish station (sink, dishwasher, racks)", r = { 135.6, -883.5, 139.85, -881.2 }, kind = "solid", status = "parts", lib = "parts; EventDishCrates", face = "S", high = 3.6 },
 		{ id = "P21", name = "dry store shelf (flour, tins, wine)", r = { 138.3, -881.2, 139.85, -873.0 }, kind = "solid", status = "parts", lib = "Copper Spoon's shelving (code)", face = "W", high = 6.5 },
-		-- the two washrooms
-		{ id = "P22", name = "two stalls (working doors)", r = { 145.6, -881.85, 149.5, -873.0 }, kind = "solid", status = "have", lib = "TCRestroomTwoStall's stalls, along the east wall", face = "W", high = 7.0 },
+		-- the washroom: one wide open stall, no stall door (Julie at the Travel Center, 2026-12-25)
+		{ id = "P22", name = "one wide open stall, no stall door (its toilet on the back wall)", r = { 145.5, -878.9, 149.5, -873.0 }, kind = "solid", status = "parts", lib = "parts: the Travel Center's one open stall (restroom()), its unseen guards and CameraZone; SawyerToilet, GrabBar", face = "N", high = 7.0 },
 		{ id = "P23", name = "vanity with two basins, hand dryer", r = { 140.15, -874.8, 145.4, -873.0 }, kind = "solid", status = "have", lib = "TCRestroomTwoStall's vanity", face = "N", high = 3.0 },
 	},
 })
@@ -257,20 +257,20 @@ table.insert(PLACES, {
 	key = "grill", name = "WB Grill", feel = "the grill bar",
 	box = { 150.5, -904, 189, -873 },
 	walls = {
-		{ 161.0, -883.5, 161.3, -873 }, -- the washrooms' east wall (the kitchen's west side)
-		{ 150.5, -882.15, 156.0, -881.85 }, -- the washrooms' north wall: the door 156 to 160
+		{ 161.0, -883.5, 161.3, -873 }, -- the washroom's east wall (the kitchen's west side)
+		{ 150.5, -882.15, 156.0, -881.85 }, -- the washroom's north wall: the door 156 to 160
 		{ 160.0, -882.15, 161.0, -881.85 },
 	},
 	rooms = {
 		{ "guest", "the dining room and bar", { 150.5, -904, 189, -882.15 } },
 		{ "staff", "behind the bar", { 183.8, -897.6, 189, -883.5 } },
 		{ "staff", "the open grill and kitchen", { 161.3, -883.5, 189, -873 } },
-		{ "wc", "the two washrooms", { 150.5, -881.85, 161.0, -873 } },
+		{ "wc", "the washroom", { 150.5, -881.85, 161.0, -873 } },
 	},
 	floors = {
 		{ "the dining room and behind the bar", "light polished concrete", { 186, 183, 177 }, true },
 		{ "the open grill and kitchen", "grey quarry tiles", { 194, 192, 186 } },
-		{ "the washrooms", "pale grey tiles", { 230, 228, 224 } },
+		{ "the washroom", "pale grey tiles", { 230, 228, 224 } },
 	},
 	front = { door = { 182.5, 187.5 }, clear = { 181.5, -904, 188.5, -899 } },
 	back = { door = { 173, 177 }, clear = { 172, -878, 178, -873 }, drop = { 172, -876, 178, -873 } },
@@ -281,7 +281,7 @@ table.insert(PLACES, {
 		{ "the bar flap, behind the bar", { 183.8, -897.6, 187.8, -892.6 } },
 	},
 	targets = {},
-	lights = { { "pendants over the bar (black cages)", 4 }, { "pendants over the booths", 2 }, { "pendants over the long table", 3 }, { "the grill line and kitchen", 2 }, { "the washrooms", 1 } },
+	lights = { { "pendants over the bar (black cages)", 4 }, { "pendants over the booths", 2 }, { "pendants over the long table", 3 }, { "the grill line and kitchen", 2 }, { "the washroom", 1 } },
 	pieces = {
 		-- two booths along the west wall, back to back
 		{ id = "G1", name = "booth bench (oxblood leather, high back)", r = { 150.5, -904, 155.0, -902.0 }, kind = "solid", status = "parts", lib = "parts", face = "S", high = 4.4 },
@@ -308,9 +308,9 @@ table.insert(PLACES, {
 		{ id = "G15", name = "range and combi oven, side by side on the west wall", r = { 161.3, -883.5, 164.3, -876.0 }, kind = "solid", status = "have", lib = "CateringRange, CateringCombi", face = "E", high = 6.0 },
 		{ id = "G16", name = "cold room (white panels, a door on its north face)", r = { 182.8, -878.5, 189.0, -873.0 }, kind = "solid", status = "parts", lib = "Copper Spoon's WalkIns (parts)", face = "N", high = 9.0 },
 		{ id = "G17", name = "dish station (sink, dishwasher, glass racks)", r = { 178.3, -875.3, 182.8, -873.0 }, kind = "solid", status = "parts", lib = "parts; EventGlassRacks", face = "N", high = 3.6 },
-		-- the two washrooms
-		{ id = "G18", name = "two stalls (working doors)", r = { 150.5, -881.85, 154.2, -873.0 }, kind = "solid", status = "have", lib = "TCRestroomTwoStall's stalls, along the west wall", face = "E", high = 7.0 },
-		{ id = "G19", name = "vanity with two basins, hand dryer", r = { 154.5, -874.8, 160.5, -873.0 }, kind = "solid", status = "have", lib = "TCRestroomTwoStall's vanity", face = "N", high = 3.0 },
+		-- the washroom: one wide open stall, no stall door (Julie at the Travel Center, 2026-12-25)
+		{ id = "G18", name = "one wide open stall, no stall door (its toilet on the back wall)", r = { 150.5, -878.9, 155.0, -873.0 }, kind = "solid", status = "parts", lib = "parts: the Travel Center's one open stall (restroom()), its unseen guards and CameraZone; SawyerToilet, GrabBar", face = "N", high = 7.0 },
+		{ id = "G19", name = "vanity with two basins, hand dryer", r = { 155.25, -874.8, 161.0, -873.0 }, kind = "solid", status = "have", lib = "TCRestroomTwoStall's vanity", face = "N", high = 3.0 },
 	},
 })
 
