@@ -333,7 +333,7 @@ counts a contract's job as an ordinary one; only the wait and the books stand st
 - **Contracts waiting for jobs:** the new park, the trail and the square, and Town Hall and Bridge Square have jobs that aren't built; the Community Center's two wait for Level 17's and 18's jobs. Each one is offered by
   itself once its jobs can ring. Ready with Level 16 open: Fernway's, the city's parks, the Travel Center, Town Hall and the lanes.
 - **The helper** comes along on whole properties only, not on a contract's stops, as the plan says.
-- **Contacts, for Department 12:** a call's "what it paid" looks for "Job: Lawn Mowing" (`Phone/CallHistory.paid`), and a job in the company's books now reads "Job, Long Lawn Company: Lawn Mowing". So
-  that call would show no pay.
+- **Contacts, fixed by Department 12** (f632c198, on branch `phone/company-finds`): a call's "what it paid" looked for "Job: Lawn Mowing", and a job in the company's books reads "Job, Long Lawn Company: Lawn
+  Mowing". So that call showed the standard pay, without the tip.
 
 **Before it opens:** its own Studio turn, switched off; then played with the switch on, with two players; and the real name filter tried in Grind Line Test.
