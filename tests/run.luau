@@ -36951,6 +36951,8 @@ require("./company")({ test = test, eq = eq, bench = _G.propertyBench })
 -- and the three bike lanes at Levels 16, 18 and 19 (Gameplay, 2026-12-31)
 require("./bikelanes")({ test = test, eq = eq })
 require("./restaurantrow")({ test = test, eq = eq })
+-- Restaurant Row's insides, World's builder against Interior Design's plan and Gameplay's names (World, 2027-01-01)
+require("./restaurantrow-inside")({ test = test, eq = eq })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

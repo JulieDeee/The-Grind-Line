@@ -87,7 +87,9 @@ local LOOK = Hospitality.Look
 --   the water goblet above the knife, the champagne flute to its right and nearer the guest: both
 --   above and to the right of the plate (off a runner), standing flush on the table.
 -- The setting takes 2.4 by 1.6 of the table (the napkin's outer edge to the flute).
--- opts: charger and china (looks), napkin (a colour), dish (an asset name), dishFit (default 0.56).
+-- opts: charger and china (looks), napkin (a colour), dish (an asset name), dishFit (default 0.56); noFlute (no
+-- champagne flute: Piazza Kitchen's trattoria tables) and napkinOnPlate (the napkin folded on the plate, not beside
+-- the fork), both added for Restaurant Row (2027-01-01) and changing nothing where they're left out.
 function Hospitality.placeSetting(parent, at, y, dir, opts)
 	opts = opts or {}
 	local m = WB.model(parent, "PlaceSetting")
@@ -98,8 +100,14 @@ function Hospitality.placeSetting(parent, at, y, dir, opts)
 	WB.disc(m, "Well", c, 0.3, y + 0.08, y + 0.085, LOOK.well)
 	if opts.dish then Hospitality.prop(m, opts.dish, c + V(0, 0.085, 0), -dir, nil, "tiny", opts.dishFit or 0.56) end
 	local nap = deco(opts.napkin or LOOK.napkin)
-	Build.part(m, "Napkin", V(0.3, 0.04, 0.54), f * CFrame.new(-1.08, 0.02, 0), nap)
-	Build.part(m, "NapkinFold", V(0.2, 0.025, 0.54), f * CFrame.new(-1.03, 0.052, 0), deco(nap.color:Lerp(Color3.new(1, 1, 1), 0.25)))
+	if opts.napkinOnPlate then
+		-- (Restaurant Row, 2027-01-01) folded on the plate, so two settings side by side fit a table for four
+		Build.part(m, "Napkin", V(0.62, 0.05, 0.36), f * CFrame.new(0, 0.11, 0.04), nap)
+		Build.part(m, "NapkinFold", V(0.62, 0.03, 0.16), f * CFrame.new(0, 0.15, -0.02), deco(nap.color:Lerp(Color3.new(1, 1, 1), 0.25)))
+	else
+		Build.part(m, "Napkin", V(0.3, 0.04, 0.54), f * CFrame.new(-1.08, 0.02, 0), nap)
+		Build.part(m, "NapkinFold", V(0.2, 0.025, 0.54), f * CFrame.new(-1.03, 0.052, 0), deco(nap.color:Lerp(Color3.new(1, 1, 1), 0.25)))
+	end
 	local T = Hospitality.TABLEWARE
 	local function laid(kind, x, z, lift, facing)
 		return Hospitality.prop(m, kind, (f * CFrame.new(x, lift or 0, z)).Position, facing or f.LookVector, nil, "tiny")
@@ -108,7 +116,7 @@ function Hospitality.placeSetting(parent, at, y, dir, opts)
 	laid(T.knife, 0.8, 0.02)
 	laid(T.spoon, 0, -0.74, 0.021, -f.RightVector)
 	laid(T.goblet, 0.86, -0.5)
-	laid(T.flute, 1.12, -0.27)
+	if not opts.noFlute then laid(T.flute, 1.12, -0.27) end
 	return m
 end
 

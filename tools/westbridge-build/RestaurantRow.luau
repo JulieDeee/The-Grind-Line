@@ -13,8 +13,8 @@
 -- Built in stages, each its own section (Executive Development, 2026-12-31): Shell (the four places' walls, floors,
 -- roofs and fronts), Site (the frontage walk, the corner strip, the east strip), Terraces (on the square's south
 -- walk), Lane (the back yards, the service lane and the drive, with Transportation & Logistics' three kerbs:
--- docs/world/RESTAURANT_ROW_VANS.md, Executive Development's ruling of 2026-12-31), Inside (Interior Design's plan:
--- after Julie has seen the fronts).
+-- docs/world/RESTAURANT_ROW_VANS.md, Executive Development's ruling of 2026-12-31), Inside (Interior Design's plan,
+-- picture 51, by Gameplay's names for the wiping jobs: its own module, RestaurantRowInside.luau, 2027-01-01).
 -- Rules (section 1.6): each place under 2,000 parts and 16 lights, none casting shadows; signs glow by their
 -- material, no Metal on anything seen (it reads brass on phones), no Fabric on awnings; doors 4 wide; each place its
 -- own model; its fixed panes named "Glass" (washed where their tops are 12 or lower; door leaves are DoorGlass, not
@@ -23,7 +23,7 @@
 -- The four pieces still to be generated (Julie's yes) get marked places, so nothing waits on them: Model
 -- "PiecePlace" (Piece = Parasol, EspressoMachine, BarStool or PizzaOven), pivot where the piece stands, facing its
 -- front. Grind Line Test ONLY; runs inside the kit clone (README.md):
---   require(kit.RestaurantRow).build("Shell")   -- or "Site", "Terraces", "Lane" (after the Shell), "All"
+--   require(kit.RestaurantRow).build("Shell")   -- or "Site", "Terraces", "Lane", "Inside" (after the Shell), "All"
 --   require(kit.RestaurantRow).report()          -- read-only
 --   require(kit.RestaurantRow).remove()          -- takes it all out and puts back what it set aside
 -- What it sets aside (never deletes) goes to ServerStorage.GreyboxReplaced.RestaurantRow, each piece with its old
@@ -1226,7 +1226,17 @@ local function lane()
 		#notes > 0 and ("; " .. table.concat(notes, "; ")) or "")
 end
 
-local SECTIONS = { { "Shell", shell }, { "Site", site }, { "Terraces", terraces }, { "Lane", lane } }
+-- The insides (Interior Design's plan): RestaurantRowInside.luau, required only when they're built
+local function insides()
+	return require(script.Parent.RestaurantRowInside).build({
+		places = PLACES,
+		placeModel = placeModel,
+		section = section,
+		piecePlace = piecePlace,
+	})
+end
+
+local SECTIONS = { { "Shell", shell }, { "Site", site }, { "Terraces", terraces }, { "Lane", lane }, { "Inside", insides } }
 
 function RR.build(which)
 	which = which or "All"

@@ -1,0 +1,347 @@
+--!nocheck
+-- (World Development, 2027-01-01) Restaurant Row's insides (tools/westbridge-build/RestaurantRowInside.luau), built
+-- outside Roblox on Gameplay's loader (tests/built-map) and checked against Interior Design's plan
+-- (tools/westbridge-plan/restaurant-row-interiors.luau) and Gameplay's names for the wiping jobs
+-- (docs/gameplay/RESTAURANT_ROW_NAMES.md, src/shared/Config/Floors.luau). The library's pieces are boxes at the size
+-- they stand at (Lune can't scale a model). Run by tests/run.luau.
+return function(given)
+	local test, eq = given.test, given.eq
+	local fs = require("@lune/fs")
+	local luau = require("@lune/luau")
+	local roblox = require("@lune/roblox")
+	local BuiltMap = require("./built-map")
+	local Floors = require("../src/shared/Config/Floors")
+	local V, CF = roblox.Vector3, roblox.CFrame
+	local FLOOR, DOOR_TOP = 0.8, 8.4
+	local JOB = { coffee = "CoffeeInside", bakery = "BakeryInside", trattoria = "PiazzaInside", grill = "GrillInside" }
+
+	-- Interior Design's plan, as Gameplay's test reads it
+	local source = fs.readFile("tools/westbridge-plan/restaurant-row-interiors.luau")
+	local cut = source:find("local function hit(a, b)", 1, true)
+	local PLAN = luau.load(source:sub(1, cut - 1) .. "\nreturn PLACES\n", { injectGlobals = true })()
+	-- each piece by the builder's key (a piece with no id: the id before it and "+")
+	local byId, placeOf = {}, {}
+	for _, p in PLAN do
+		local prev
+		for _, pc in p.pieces do
+			local key = if pc.id ~= "" then pc.id else prev .. "+"
+			if pc.id ~= "" then prev = pc.id end
+			byId[key], placeOf[key] = pc, p.key
+		end
+	end
+
+	-- the builder's own tables (its top level needs only its looks)
+	local function builderTables()
+		local env = {}
+		for k, v in roblox do env[k] = v end
+		env.script = { Parent = setmetatable({}, { __index = function(_, k) return k end }) }
+		env.require = function() return { V = V.new, rgb = roblox.Color3.fromRGB } end
+		local text = fs.readFile("tools/westbridge-build/RestaurantRowInside.luau")
+		return luau.load(text, { debugName = "RestaurantRowInside", environment = env, injectGlobals = true })()
+	end
+
+	-- the library's pieces it takes: width, height, depth in their own frames, as they stand (the real ones are scaled
+	-- down to fit their places in Studio; these already fit)
+	local STANDS = {
+		BarStoolCandidate = { 1.31, 2.5, 1.32 },
+		EspressoMachineCandidate = { 1.55, 1.8, 2.24 },
+		TCPosTerminal = { 0.8, 1.0, 0.7 },
+		TCCoffeeBrewer = { 1.0, 1.8, 1.2 },
+		CateringMiniFridge = { 1.8, 2.8, 1.7 },
+		SawyerToilet = { 1.5, 2.7, 2.4 },
+		SawyerVanity = { 2.0, 3.0, 1.8 },
+		CateringCombi = { 2.8, 3.2, 2.2 },
+		CateringRange = { 3.6, 3.2, 2.8 },
+		CateringDeckOven = { 5.5, 5.5, 2.9 },
+		CateringDisplay = { 4.4, 4.4, 2.4 },
+		CateringMixer = { 2.0, 4.2, 2.2 },
+		CateringDecorating = { 2.6, 1.2, 1.8 },
+		CateringCake = { 1.0, 0.9, 1.0 },
+		CateringCupcakes = { 0.8, 0.5, 0.7 },
+		CateringMacarons = { 0.8, 0.5, 0.7 },
+		CateringCakeSmall = { 0.8, 0.55, 0.7 },
+		BakeryRollTray = { 1.6, 0.4, 0.75 },
+		BakeryLoafRow = { 2.0, 0.7, 1.0 },
+		BakeryBaguettes = { 2.0, 0.6, 1.0 },
+		EventDishCrates = { 1.6, 1.0, 1.6 },
+		EventGlassRacks = { 1.6, 0.8, 1.6 },
+		TablewareGoblet = { 0.3, 0.6, 0.3 },
+		TablewareFlute = { 0.21, 0.72, 0.21 },
+		TablewareFork = { 0.1, 0.02, 0.62 },
+		TablewareKnife = { 0.1, 0.02, 0.68 },
+		TablewareSpoon = { 0.12, 0.03, 0.55 },
+	}
+
+	local workspace, builder = BuiltMap.restaurantRow()
+	local library = workspace.Parent:GetService("ServerStorage").GrindLineAssets
+	for name, s in STANDS do
+		local model = roblox.Instance.new("Model")
+		model.Name = name
+		local part = roblox.Instance.new("Part")
+		part.Name = name
+		part.Size = V.new(s[1], s[2], s[3])
+		part.CFrame = CF.new(0, s[2] / 2, 0)
+		part.Parent = model
+		model.Parent = library
+	end
+	local built, line = pcall(builder.build, "Inside")
+	local row = workspace.Westbridge.RestaurantRow
+
+	-- boxes, square to the world
+	local function extent(cf, size)
+		local h, r, u, l = size / 2, cf.RightVector, cf.UpVector, cf.LookVector
+		return V.new(
+			math.abs(r.X) * h.X + math.abs(u.X) * h.Y + math.abs(l.X) * h.Z,
+			math.abs(r.Y) * h.X + math.abs(u.Y) * h.Y + math.abs(l.Y) * h.Z,
+			math.abs(r.Z) * h.X + math.abs(u.Z) * h.Y + math.abs(l.Z) * h.Z
+		)
+	end
+	local function boxOf(item)
+		local lo, hi = V.one * math.huge, V.one * -math.huge
+		local parts = if item:IsA("BasePart") then { item } else item:GetDescendants()
+		for _, p in parts do
+			if p:IsA("BasePart") then
+				local e = extent(p.CFrame, p.Size)
+				lo, hi = lo:Min(p.CFrame.Position - e), hi:Max(p.CFrame.Position + e)
+			end
+		end
+		return if lo.X == math.huge then nil else lo, hi
+	end
+	local function within(lo, hi, r, by)
+		return lo.X >= r[1] - by and hi.X <= r[3] + by and lo.Z >= r[2] - by and hi.Z <= r[4] + by
+	end
+	-- whether a part's plan meets r (touching isn't meeting)
+	local function meets(lo, hi, r)
+		return lo.X < r[3] - 1e-3 and hi.X > r[1] + 1e-3 and lo.Z < r[4] - 1e-3 and hi.Z > r[2] + 1e-3
+	end
+	local function insideOf(key)
+		for _, p in builder.PLACES do
+			if p.key == key then return row[p.model]:FindFirstChild("Inside"), row[p.model], p end
+		end
+	end
+	local function inDoor(part)
+		local a = part.Parent
+		while a and not a:IsA("Workspace") do
+			if a.Name == "Door" and a:HasTag("Door") then return true end
+			a = a.Parent
+		end
+		return false
+	end
+
+	test("Restaurant Row's insides: they build, in each of the four places", function()
+		assert(built, tostring(line))
+		for _, p in PLAN do
+			local m = insideOf(p.key)
+			assert(m, p.name .. " has no Inside")
+			for _, part in { "Walls", "Floors", "Guests", "Front", "Kitchen", "Washroom" } do
+				assert(m:FindFirstChild(part), `{p.name}'s Inside has no {part}`)
+			end
+		end
+		assert(not line:find("NOT IN THE LIBRARY", 1, true), line)
+	end)
+
+	test("Restaurant Row's insides: the builder's places and walls are Interior Design's plan", function()
+		local T = builderTables()
+		for key, pc in byId do
+			local at = T.AT[key]
+			assert(at, key .. " has no place in the builder")
+			for i = 1, 4 do eq(at[i], pc.r[i], `{key}'s place ({i})`) end
+		end
+		for key in T.AT do assert(byId[key], key .. " isn't in the plan") end
+		for _, p in PLAN do
+			local walls = T.WALLS[p.key]
+			eq(#walls, #p.walls, p.name .. "'s inside walls")
+			for i, w in p.walls do
+				for j = 1, 4 do eq(walls[i][j], w[j], `{p.name}'s wall {i} ({j})`) end
+			end
+		end
+	end)
+
+	test("Restaurant Row's insides: every piece of the plan is there, in its place", function()
+		local found = {}
+		for _, p in PLAN do
+			for _, d in insideOf(p.key):GetDescendants() do
+				local id = d:GetAttribute("PlanId")
+				if id then
+					assert(byId[id], `{d:GetFullName()}'s PlanId {id} isn't in the plan`)
+					eq(placeOf[id], p.key, `{id}'s place`)
+					found[id] = true
+					local pc = byId[id]
+					local r = pc.r
+					local lo, hi = boxOf(d)
+					-- (the plan's markers for the chairs and the place settings are points: those are placed by their tables)
+					if lo and r[3] - r[1] > 0.2 then
+						local guest = d.Parent and d.Parent.Name == "Guests"
+						-- (Bridge Square's café table, as on the terraces: 2.6 high, so 3.01 across, not the plan's 2.6)
+						local cafe = pc.lib and pc.lib:find("CafeTable", 1, true) and d.Name == "Table"
+						assert(within(lo, hi, r, if cafe then 0.21 elseif guest then 1e-3 else 0.15),
+							string.format("%s (%s) runs out of its place: %.2f,%.2f to %.2f,%.2f in %s,%s to %s,%s", id, d.Name, lo.X, lo.Z, hi.X, hi.Z, r[1], r[2], r[3], r[4]))
+					end
+				end
+			end
+		end
+		for key in byId do
+			if key ~= "P9" then assert(found[key], key .. " (" .. byId[key].name .. ") isn't built") end
+		end
+	end)
+
+	test("Restaurant Row's insides: what's wiped is in Guests, by Gameplay's names, each as high as planned", function()
+		local WANT = {
+			coffee = { Table = 3, Chair = 14, Counter = 1 },
+			bakery = { Display = 2, Counter = 2 },
+			trattoria = { Counter = 2, Chair = 12, Stool = 8 },
+			grill = { Table = 4, Bar = 1, Counter = 1, Stool = 18 },
+		}
+		for _, p in PLAN do
+			local names = Floors.BY_JOB[JOB[p.key]].fixtures.names
+			local g = insideOf(p.key).Guests
+			local n = {}
+			for _, c in g:GetChildren() do
+				assert(names[c.Name], `{p.name}: Guests.{c.Name} isn't a name Gameplay's job finds`)
+				n[c.Name] = (n[c.Name] or 0) + 1
+				local id = c:GetAttribute("PlanId")
+				assert(id, `{p.name}: Guests.{c.Name} has no PlanId`)
+				local pc = byId[id]
+				if pc.high and c.Name ~= "Chair" and c.Name ~= "Stool" then
+					local _, hi = boxOf(c)
+					assert(math.abs(hi.Y - (FLOOR + pc.high)) < 1e-3, string.format("%s %s's top: %.3f, not %.3f", p.name, id, hi.Y, FLOOR + pc.high))
+				end
+				for _, d in c:GetDescendants() do
+					assert(not (d:IsA("Model") and names[d.Name]), `{p.name}: {c.Name} holds another {d.Name}`)
+				end
+				if c.Name == "Chair" or c.Name == "Stool" then
+					for _, d in c:GetDescendants() do
+						if d:IsA("BasePart") then assert(not d.CanCollide, `{p.name}: {id}'s {c.Name} isn't walk-through ({d.Name})`) end
+					end
+				end
+			end
+			for name, count in WANT[p.key] do eq(n[name] or 0, count, `{p.name}'s {name}s`) end
+			for name in n do assert(WANT[p.key][name], `{p.name}: an unplanned {name}`) end
+		end
+	end)
+
+	test("Restaurant Row's insides: nothing solid within 5 over a seat or a table", function()
+		for _, p in PLAN do
+			local m, place = insideOf(p.key)
+			local solid = {}
+			for _, d in place:GetDescendants() do
+				if d:IsA("BasePart") and d.CanCollide then table.insert(solid, d) end
+			end
+			for _, c in m.Guests:GetChildren() do
+				if c.Name == "Table" or c.Name == "Chair" or c.Name == "Stool" then
+					local lo, hi = boxOf(c)
+					local r = { lo.X, lo.Z, hi.X, hi.Z }
+					for _, d in solid do
+						if not d:IsDescendantOf(c) then
+							local a, b = boxOf(d)
+							if a.Y >= hi.Y - 1e-3 and a.Y < hi.Y + 5 and meets(a, b, r) then
+								error(string.format("%s: %s over %s's %s, %.2f up", p.name, d:GetFullName(), c:GetAttribute("PlanId"), c.Name, a.Y - hi.Y))
+							end
+						end
+					end
+				end
+			end
+		end
+	end)
+
+	test("Restaurant Row's insides: the doors' clear areas are clear", function()
+		for _, p in PLAN do
+			local m = insideOf(p.key)
+			local areas = { { "the front door", p.front.clear }, { "the back door", p.back.clear } }
+			for _, c in p.clears do table.insert(areas, c) end
+			for _, d in m:GetDescendants() do
+				if d:IsA("BasePart") and d.CanCollide and not inDoor(d) then
+					local lo, hi = boxOf(d)
+					if lo.Y < DOOR_TOP - 1e-3 and hi.Y > FLOOR + 0.05 then -- (the floors' tiles aren't in the way)
+						for _, a in areas do
+							assert(not meets(lo, hi, a[2]), `{p.name}: {d:GetFullName()} stands in {a[1]}'s clear area`)
+						end
+					end
+				end
+			end
+		end
+	end)
+
+	test("Restaurant Row's insides: the wiping jobs' free ends and Meals Out's end of the pass stay bare", function()
+		local BARE = {
+			bakery = { { "the west window display's end by the door", { 83.5, -904, 86.0, -902.5 }, FLOOR + 2.6 }, { "the east window display's end by the door", { 94.0, -904, 96.5, -902.5 }, FLOOR + 2.6 } },
+			trattoria = { { "Meals Out's end of the pass", { 112.5, -886.0, 115.0, -883.5 }, FLOOR + 3.6 } },
+		}
+		for key, list in BARE do
+			local m = insideOf(key)
+			for _, b in list do
+				for _, d in m:GetDescendants() do
+					if d:IsA("BasePart") and d.Transparency < 0.99 then
+						local lo, hi = boxOf(d)
+						if hi.Y > b[3] + 1e-3 and lo.Y < b[3] + 4 and meets(lo, hi, b[2]) then
+							error(`{key}: {d:GetFullName()} stands on {b[1]}`)
+						end
+					end
+				end
+			end
+		end
+	end)
+
+	test("Restaurant Row's insides: lights within the plan and casting no shadows; parts under 2,000 a place", function()
+		for _, p in PLAN do
+			local m, place = insideOf(p.key)
+			local planned = 0
+			for _, l in p.lights do planned += l[2] end
+			local lights, all, parts = 0, 0, 0
+			for _, d in m:GetDescendants() do
+				if d:IsA("Light") then
+					lights += 1
+					assert(not d.Shadows, `{p.name}: {d.Parent:GetFullName()}'s light casts shadows`)
+				end
+			end
+			for _, d in place:GetDescendants() do
+				if d:IsA("Light") then all += 1 end
+				if d:IsA("BasePart") then parts += 1 end
+			end
+			assert(lights <= planned, `{p.name}: {lights} lights inside, the plan's {planned}`)
+			assert(all <= 16, `{p.name}: {all} lights in all`)
+			-- (the library's pieces are one box each here; their meshes in Studio are a few parts more)
+			assert(parts < 1800, `{p.name}: {parts} parts`)
+		end
+	end)
+
+	test("Restaurant Row's insides: no Metal or Fabric, and no glass the window job would wash", function()
+		local BANNED = { Metal = true, CorrodedMetal = true, DiamondPlate = true, Foil = true, Fabric = true }
+		for _, p in PLAN do
+			for _, d in insideOf(p.key):GetDescendants() do
+				if d:IsA("BasePart") then
+					assert(not BANNED[d.Material.Name], `{p.name}: {d:GetFullName()} is {d.Material.Name}`)
+					assert(d.Name ~= "Glass" and d.Name ~= "TransomGlass", `{p.name}: {d:GetFullName()} is named for the window job`)
+				end
+			end
+		end
+	end)
+
+	test("Restaurant Row's insides: the washroom doors work and swing out; the climbing guards are unseen", function()
+		for _, p in PLAN do
+			local m = insideOf(p.key)
+			local doors = 0
+			for _, d in m:GetDescendants() do
+				if d:IsA("Model") and d.Name == "Door" and d:HasTag("Door") then
+					doors += 1
+					assert(d:FindFirstChild("Hinge") and d:FindFirstChild("Slab"), `{p.name}: a door without its Hinge and Slab`)
+					eq(d:GetAttribute("OpenAngle"), 95, `{p.name}'s washroom door's swing (out, to the north)`)
+					-- it swings toward -z: its slab runs east from its hinge, in a wall along x with the washroom south
+					assert(d.Slab.CFrame.Position.X > d.Hinge.CFrame.Position.X and d.Slab.Size.X > d.Slab.Size.Z, `{p.name}: the door's slab doesn't run east from its hinge`)
+				elseif d:IsA("BasePart") and (d.Name == "ClimbGuard" or d.Name:sub(1, 4) == "Over") then
+					eq(d.Transparency, 1, d:GetFullName() .. "'s look")
+					assert(d.CanCollide and not d.CanQuery and not d.CanTouch, d:GetFullName() .. " isn't an unseen guard")
+				end
+			end
+			eq(doors, 1, p.name .. "'s working doors")
+		end
+	end)
+
+	test("Restaurant Row's insides: the pizza oven's place waits, empty", function()
+		local k = insideOf("trattoria").Kitchen
+		local spot = k:FindFirstChild("PiecePlace")
+		assert(spot, "no place for the oven")
+		eq(spot:GetAttribute("Piece"), "PizzaOven", "the place's piece")
+		eq(#spot:GetChildren(), 0, "what's in the oven's place")
+	end)
+end
