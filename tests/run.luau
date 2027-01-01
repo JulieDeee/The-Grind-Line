@@ -21732,6 +21732,66 @@ do
 		eq(#CallHistory.missed(later), 0, "none waiting")
 	end)
 
+	-- (2026-12-31) The list gave a later job's pay to the one that was given up, and the later one lost its tip.
+	test("call history: a job given up never takes a later one's pay", function()
+		local function job(id: string): string?
+			return ({ sweep = "Floor sweep", route = "Parcel route" } :: { [string]: string })[id]
+		end
+		local function who(id: string): string?
+			return ({ collins = "Mr. Collins", foster = "Mrs. Foster" } :: { [string]: string })[id]
+		end
+		local calls = {
+			call("again", "foster", "sweep", "Finished", 300),
+			call("missed", "foster", "sweep", "Missed", 200),
+			call("gaveUp", "collins", "sweep", "NotFinished", 100),
+		}
+		local payments = {
+			{ amount = 20, reason = "Tip: Mrs. Foster", time = 351 },
+			{ amount = 250, reason = "Job: Floor sweep", time = 350 },
+		}
+		local paid = CallHistory.paid(calls, payments, job, who)
+		eq(paid.gaveUp, nil, "nothing was paid for it")
+		eq(paid.again, 270, "hers: its own pay and tip")
+		-- a route cut short did pay, before the next call
+		calls[3] = call("route", "collins", "route", "NotFinished", 100)
+		calls[1] = call("again", "foster", "route", "Finished", 300)
+		payments = {
+			{ amount = 400, reason = "Job: Parcel route", time = 350 },
+			{ amount = 120, reason = "Job: Parcel route (3 of 5)", time = 150 },
+		}
+		paid = CallHistory.paid(calls, payments, job, who)
+		eq(paid.route, 120, "what it paid")
+		eq(paid.again, 400, "and the next one's own")
+	end)
+
+	-- (Gameplay, 2026-12-31; Level 17, off)
+	test("call history: a job in the company's books shows its pay too", function()
+		local function job(id: string): string?
+			return ({ lawn = "Lawn mowing", route = "Parcel route" } :: { [string]: string })[id]
+		end
+		local function who(): string
+			return "Mr. Russo"
+		end
+		local function one(reason: string, jobId: string?): number?
+			local calls = { call("a", "russo", jobId or "lawn", "Finished", 100) }
+			local payments = {
+				{ amount = 30, reason = "Tip: Mr. Russo", time = 151 },
+				{ amount = 300, reason = reason, time = 150 },
+			}
+			return CallHistory.paid(calls, payments, job, who).a
+		end
+		eq(one("Job: Lawn mowing"), 330, "as ever")
+		eq(one("Job, Long Lawn Company: Lawn mowing"), 330, "with the company's name")
+		eq(one("Job, Juniper & Son: Lawn mowing"), 330, "")
+		eq(one("Job, O'Neil's - No. 1: Lawn mowing"), 330, "every sign a name may have")
+		eq(one("Job, Company: Lawn mowing"), 330, "as it's saved")
+		eq(one("Job, Long Lawn Company: Parcel route (2 of 5)", "route"), 330, "")
+		eq(one("Job, Lawn mowing: Parcel route"), nil, "a company called after a job")
+		eq(one("Job, Long Lawn Company: Lawn mowing at the park"), nil, "another job")
+		eq(one("Company: Lawn mowing"), nil, "not a job")
+		eq(one("Jobs: Lawn mowing"), nil, "")
+	end)
+
 	test("call history: a finished job shows what was actually paid, tip included", function()
 		local payments = {
 			{ amount = 45, reason = "Tip: Mr. Collins", time = 652 },

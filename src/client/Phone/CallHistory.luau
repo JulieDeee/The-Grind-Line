@@ -125,10 +125,22 @@ function CallHistory.missed(customers: { Customer }): { Customer }
 	return list
 end
 
--- What each finished (or part-finished) call actually paid, by call id: the job's payment
--- ("Job: <job name>", or "Job: <job name> (3 of 5)" for a delivery route) and the customer's tip
--- ("Tip: <customer name>") right after it. Payments are matched oldest first, each used once, so
--- the same job done twice gets its own two payments. A call with no payment found is left out.
+-- Is this a job's own payment? "Job: Lawn Mowing", or "Job: Parcel Route (3 of 5)" for a delivery route cut
+-- short; (Level 17) "Job, Long Lawn Company: Lawn Mowing" for one in the player's company's books. No company's
+-- name has a colon in it.
+local function isPay(reason: string, job: string): boolean
+	local kind, name = string.match(reason, "^([^:]+): (.+)$")
+	if not kind or not name or (kind ~= "Job" and string.sub(kind, 1, 5) ~= "Job, ") then
+		return false
+	end
+	return name == job or string.sub(name, 1, #job + 2) == `{job} (`
+end
+
+-- What each finished (or part-finished) call actually paid, by call id: the job's payment (`isPay`)
+-- and the customer's tip ("Tip: <customer name>") right after it. Payments are matched oldest first,
+-- each used once, so the same job done twice gets its own two payments. A job is over before the next
+-- call, so one that was given up never takes a later one's pay (2026-12-31). A call with no payment
+-- found is left out.
 function CallHistory.paid(
 	recent: { Call },
 	payments: { Payment },
@@ -139,8 +151,16 @@ function CallHistory.paid(
 	local used: { [number]: boolean } = {}
 	-- oldest first
 	local calls = {}
+	local before: { [string]: number } = {} -- when the player's next job began to ring
+	local last: Call? = nil
 	for i = #recent, 1, -1 do
 		local call = recent[i]
+		if ANSWERED[call.status] then
+			if last and not last.property then -- (a whole property's stops can go on after other calls)
+				before[last.id] = call.time
+			end
+			last = call
+		end
 		if call.status == "Finished" or call.status == "NotFinished" then
 			table.insert(calls, call)
 		end
@@ -169,11 +189,9 @@ function CallHistory.paid(
 	for _, one in jobs do
 		local call, job = one.call, jobName(one.jobId)
 		if job then
-			local exact = `Job: {job}`
-			local route = `Job: {job} (`
 			local payIndex = earliest(function(p)
-				return p.amount > 0 and (p.reason == exact or string.sub(p.reason, 1, #route) == route)
-			end, call.time)
+				return p.amount > 0 and isPay(p.reason, job)
+			end, call.time, before[call.id])
 			if payIndex then
 				used[payIndex] = true
 				local pay = payments[payIndex]
