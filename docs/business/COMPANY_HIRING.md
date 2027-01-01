@@ -56,11 +56,11 @@ there would be nothing to give. It also leaves the player's own calls alone.
 | Kind | How many | On average | The company keeps | For example |
 |---|---|---|---|---|
 | Grounds Care | 10 (9) | $241 | $181 | Commons Flower Beds $280, Welcome Sign Garden $250 |
-| Cleaning | 16 (15) | $278 | $209 | The Academy's floors and windows $315, Spa $250 |
-| Property Care | 8 (7) | $251 | $188 | 1 Willow Crescent's yard and fence $315, Gateway Drive bike lane $220 |
+| Cleaning | 23 (22) | $261 | $196 | The Academy's floors and windows $315, Spa $250 |
+| Property Care | 9 (8) | $251 | $188 | 1 Willow Crescent's yard and fence $315, Gateway Drive bike lane $220 |
 | Car Care | 3 (3) | $262 | $197 | Employees' Cars $315, Tow Truck Wash $250, Truck Stop Wash $220 |
 
-(Counted with every approved job, open or not. In brackets: those that are written today. Park Paths, Sitting Area Care and Square Wash aren't yet. Car Care's three are written but not open.)
+(At Level 20, counted with every approved job, open or not. In brackets: those that are written today. Park Paths, Sitting Area Care and Square Wash aren't yet. Car Care's three are written but not open.)
 
 **How it's picked,** by the server, at random, from that list without:
 1. any job in an open contract,
@@ -104,16 +104,16 @@ A quarter isn't always a whole dollar. `splitPay` rounds the wage to the nearest
 
 | One employee, Level 20 | 95 s between jobs | 60 s | A quick player |
 |---|---|---|---|
-| Grounds Care | $486 | $544 | $691 |
-| Cleaning | $554 | $620 | $786 |
-| Property Care | $524 | $590 | $748 |
-| Car Care | $506 | $565 | $715 |
+| Grounds Care | $508 | $572 | $727 |
+| Cleaning | $541 | $607 | $770 |
+| Property Care | $545 | $616 | $782 |
+| Car Care | $521 | $582 | $738 |
 | **$2,500 is back in** | 4½ to 5 hours | 4 to 4½ hours | 3 to 3½ hours |
 
 - **That's about what the plan first said** ($500 to $600 each, up to $800). The jobs are smaller than it counted, and the company now keeps more of each.
-- **An owner with two employees** makes 23% to 31% more an hour than players do today; 31% for a quick player who also has the helper. The plan had 24% to 32%.
-- **By Level 20 the first employee has paid for themselves:** about $3,000 brought in by then, for $2,500.
-- **The $315 limit still matters.** If every stop paid $315, two employees would add $2,020 an hour for the quickest owner. With this list it's about $1,540. Without the limit it could be $3,400.
+- **An owner with two employees** makes 26% to 34% more an hour than players do today; 34% for a quick player who also has the helper. The plan had 24% to 32%.
+- **By Level 20 the first employee has paid for themselves:** about $3,100 brought in by then, for $2,500.
+- **The $315 limit still matters.** If every stop paid $315, two employees would add $2,130 an hour for the quickest owner. With this list it's about $1,630. Without the limit it could be $3,600.
 
 ## 5. What you see of them
 

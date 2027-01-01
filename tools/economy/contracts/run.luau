@@ -6,7 +6,7 @@
 -- From the project folder: first each part (they can run side by side), then the report from all of them.
 --   lune run tools/economy/contracts/run -- --dir <folder> --level 17 --set Grounds
 --       --set: Ordinary, Today, Grounds, Cleaning, Property, Short, or a LATER contract; --level: 15 (a check), 17 to 20
---       --sessions N (default 120, 50 ordinary calls each), --rev <git rev> (default gameplay/level16)
+--       --sessions N (default 120, 50 ordinary calls each), --rev <git rev> (default main)
 --   lune run tools/economy/contracts/run -- --dir <folder> --report
 --   lune run tools/economy/contracts/run -- --list 20    the jobs a player of that level can get, with pay and time
 --
@@ -34,7 +34,7 @@ local function arg(name: string): string?
 end
 local SESSIONS = tonumber(arg("--sessions") or "") or 120
 local CALLS = 50
-local REV = arg("--rev") or "gameplay/level16"
+local REV = arg("--rev") or "main"
 local EPOCH = 1_800_000_000
 
 local L = Harness.loader(REV, {
@@ -577,16 +577,8 @@ local SKILL = {
 	Property = "PropertyMaintenance",
 	CarCare = "AutomotiveCare",
 }
--- Two bike lanes were written after the revision the sessions were run on: kind, level, pay.
-local SINCE = { { "Property", 16, 220 }, { "Property", 18, 250 } }
 local function employeeJobs(kind: string, level: number): (number, number)
 	local pay, n = 0, 0
-	for _, late in if Jobs.MarketBikeLanePainting then {} else SINCE do
-		if late[1] == kind and late[2] <= level then
-			pay += late[3]
-			n += 1
-		end
-	end
 	for id, job in Jobs do
 		if type(job) ~= "table" or job.id ~= id or not job.unlockLevel or not job.skills or job.stopOf then
 			continue
