@@ -106,8 +106,8 @@ table.insert(PLACES, {
 		{ id = "F18", name = "store shelving (beans, cups, syrups, milk crates)", r = { 41.0, -874.3, 49.8, -873.0 }, kind = "solid", status = "parts", lib = "Copper Spoon's shelving (code)", face = "N", high = 6.5 },
 		{ id = "F19", name = "dish station (two-bowl sink, glass washer, rack shelf)", r = { 56.0, -880.85, 57.85, -873.0 }, kind = "solid", status = "parts", lib = "parts", face = "W", high = 3.6 },
 		-- the washroom
-		{ id = "F20", name = "toilet, grab bars", r = { 66.9, -875.6, 69.3, -873.0 }, kind = "solid", status = "have", lib = "SawyerToilet, GrabBar", face = "N", high = 2.8 },
-		{ id = "F21", name = "vanity and mirror", r = { 58.15, -879.7, 60.2, -876.7 }, kind = "solid", status = "have", lib = "SawyerVanity", face = "E", high = 3.0 },
+		{ id = "F20", name = "toilet, grab bars (in the corner, its back to the east wall)", r = { 66.6, -875.8, 69.5, -873.0 }, kind = "solid", status = "have", lib = "SawyerToilet (1.6 wide, 2.9 deep), GrabBar on the back wall beside it", face = "W", high = 3.2 },
+		{ id = "F21", name = "vanity and mirror", r = { 58.15, -879.6, 60.3, -876.6 }, kind = "solid", status = "have", lib = "SawyerVanity (2.9 along the wall, 2.1 deep)", face = "E", high = 3.6 },
 	},
 })
 
@@ -177,8 +177,8 @@ table.insert(PLACES, {
 		{ id = "B20", name = "store shelving (flour, sugar, boxes)", r = { 70.5, -878.85, 72.0, -873 }, kind = "solid", status = "parts", lib = "Copper Spoon's shelving and sacks (code)", face = "E", high = 6.5 },
 		{ id = "B21", name = "cake dispatch table (buttercup-yellow cake boxes)", r = { 72.0, -878.85, 79.7, -877.05 }, kind = "solid", status = "parts", lib = "parts; CateringCake, CateringCupcakes", face = "S", high = 3.0 },
 		{ id = "B22", name = "cold room racks", r = { 99.35, -878.85, 100.85, -873 }, kind = "solid", status = "parts", lib = "Copper Spoon's shelving (code)", face = "W", high = 6.5 },
-		{ id = "B23", name = "toilet, grab bars", r = { 107.0, -875.5, 109.3, -873 }, kind = "solid", status = "have", lib = "SawyerToilet, GrabBar", face = "N", high = 2.8 },
-		{ id = "B24", name = "vanity and mirror", r = { 107.6, -878.7, 109.5, -876.6 }, kind = "solid", status = "have", lib = "SawyerVanity", face = "W", high = 3.0 },
+		{ id = "B23", name = "toilet, grab bars (in the corner, its back to the east wall)", r = { 106.6, -875.6, 109.5, -873 }, kind = "solid", status = "have", lib = "SawyerToilet (1.6 wide, 2.9 deep), GrabBar on the back wall beside it", face = "W", high = 3.2 },
+		{ id = "B24", name = "vanity and mirror, on the east wall", r = { 107.4, -878.8, 109.5, -875.9 }, kind = "solid", status = "have", lib = "SawyerVanity (2.9 along the wall, 2.1 deep)", face = "W", high = 3.6 },
 	},
 })
 

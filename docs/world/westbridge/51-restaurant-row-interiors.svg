@@ -99,8 +99,8 @@
 <rect x="42.0" y="387.5" width="88.0" height="23.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
 <rect x="42.0" y="453.0" width="88.0" height="13.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
 <rect x="192.0" y="387.5" width="18.5" height="78.5" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
-<rect x="301.0" y="440.0" width="24.0" height="26.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
-<rect x="213.5" y="399.0" width="20.5" height="30.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="298.0" y="438.0" width="29.0" height="28.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="213.5" y="400.0" width="21.5" height="30.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
 <rect x="144.0" y="281.0" width="45.0" height="25.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1.6" opacity="0.95"/>
 <rect x="195.0" y="292.0" width="11.0" height="10.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1.6" opacity="0.95"/>
 <rect x="210.0" y="282.0" width="28.0" height="23.0" fill="#fbd2a0" stroke="#c46a10" stroke-width="1.6" opacity="0.95"/>
@@ -125,8 +125,8 @@
 <text x="86.0" y="402.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">17</text>
 <text x="86.0" y="463.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">18</text>
 <text x="201.2" y="430.3" font-size="9" text-anchor="middle" fill="#222" font-weight="600">19</text>
-<text x="313.0" y="456.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">20</text>
-<text x="223.7" y="417.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">21</text>
+<text x="312.5" y="455.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">20</text>
+<text x="224.2" y="418.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">21</text>
 <rect x="42.0" y="146.0" width="50.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
 <rect x="142.0" y="466.0" width="40.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
 <text x="184.5" y="138.0" font-size="14" text-anchor="middle" font-weight="700" fill="#1d1d1d">Fountain Coffee: the neighbourhood coffee house</text>
@@ -193,8 +193,8 @@
 <rect x="337.0" y="407.5" width="15.0" height="58.5" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
 <rect x="352.0" y="407.5" width="77.0" height="18.0" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
 <rect x="625.5" y="407.5" width="15.0" height="58.5" fill="#cfe0f5" stroke="#2f62a8" stroke-width="1"/>
-<rect x="702.0" y="441.0" width="23.0" height="25.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
-<rect x="708.0" y="409.0" width="19.0" height="21.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="698.0" y="440.0" width="29.0" height="26.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
+<rect x="706.0" y="408.0" width="21.0" height="29.0" fill="#cfe8c4" stroke="#3f7a33" stroke-width="1"/>
 <text x="414.5" y="167.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">1</text>
 <text x="649.5" y="167.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">2</text>
 <text x="362.0" y="247.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">3</text>
@@ -217,8 +217,8 @@
 <text x="344.5" y="440.3" font-size="9" text-anchor="middle" fill="#222" font-weight="600">20</text>
 <text x="390.5" y="420.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">21</text>
 <text x="633.0" y="440.3" font-size="9" text-anchor="middle" fill="#222" font-weight="600">22</text>
-<text x="713.5" y="457.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">23</text>
-<text x="717.5" y="423.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">24</text>
+<text x="712.5" y="456.5" font-size="9" text-anchor="middle" fill="#222" font-weight="600">23</text>
+<text x="716.5" y="426.0" font-size="9" text-anchor="middle" fill="#222" font-weight="600">24</text>
 <rect x="507.0" y="146.0" width="50.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
 <rect x="442.0" y="466.0" width="40.0" height="10.0" fill="#ffffff" stroke="#c46a10" stroke-width="2"/>
 <text x="532.0" y="138.0" font-size="14" text-anchor="middle" font-weight="700" fill="#1d1d1d">Buttercup Bakery: the country bakery</text>
@@ -532,7 +532,7 @@
 <rect x="32" y="806" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
 <text x="45.0" y="814.2" font-size="10" fill="#222">19  dish station (two-bowl sink, glass washer, rack shelf)</text>
 <rect x="32" y="818" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
-<text x="45.0" y="826.6" font-size="10" fill="#222">20  toilet, grab bars</text>
+<text x="45.0" y="826.6" font-size="10" fill="#222">20  toilet, grab bars (in the corner, its back to the east w…</text>
 <rect x="32" y="830" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
 <text x="45.0" y="839.0" font-size="10" fill="#222">21  vanity and mirror</text>
 <text x="414.0" y="540.0" font-size="15" font-weight="700" fill="#1d1d1d">Buttercup Bakery</text>
@@ -585,9 +585,9 @@
 <rect x="414" y="843" width="9" height="9" fill="#cfe0f5" stroke="#2f62a8"/>
 <text x="427.0" y="851.4" font-size="10" fill="#222">22  cold room racks</text>
 <rect x="414" y="855" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
-<text x="427.0" y="863.8" font-size="10" fill="#222">23  toilet, grab bars</text>
+<text x="427.0" y="863.8" font-size="10" fill="#222">23  toilet, grab bars (in the corner, its back to the east w…</text>
 <rect x="414" y="868" width="9" height="9" fill="#cfe8c4" stroke="#3f7a33"/>
-<text x="427.0" y="876.2" font-size="10" fill="#222">24  vanity and mirror</text>
+<text x="427.0" y="876.2" font-size="10" fill="#222">24  vanity and mirror, on the east wall</text>
 <text x="796.0" y="540.0" font-size="15" font-weight="700" fill="#1d1d1d">Piazza Kitchen</text>
 <text x="796.0" y="557.0" font-size="11" fill="#444">32 seats inside · 12 lights · swept floor 494</text>
 <rect x="796" y="562" width="12" height="12" fill="#dca47e" stroke="#888"/>

@@ -115,8 +115,8 @@ Positions are world studs (x east, z north as −). "Centre" is the middle of ea
 | F17 | combi oven on a stand, worktable, hand-wash basin | 45.4, -879.7 | 8.8 × 2.3 | the back (south) | CateringCombi; the worktable and basin from parts | have |
 | F18 | store shelving (beans, cups, syrups, milk crates) | 45.4, -873.65 | 8.8 × 1.3 | the square (north) | Copper Spoon's shelving (code) | parts |
 | F19 | dish station (two-bowl sink, glass washer, rack shelf) | 56.92, -876.92 | 1.85 × 7.85 | west | parts | parts |
-| F20 | toilet, grab bars | 68.1, -874.3 | 2.4 × 2.6 | the square (north) | SawyerToilet, GrabBar | have |
-| F21 | vanity and mirror | 59.17, -878.2 | 2.05 × 3 | east | SawyerVanity | have |
+| F20 | toilet, grab bars (in the corner, its back to the east wall) | 68.05, -874.4 | 2.9 × 2.8 | west | SawyerToilet (1.6 wide, 2.9 deep), GrabBar on the back wall beside it | have |
+| F21 | vanity and mirror | 59.22, -878.1 | 2.15 × 3 | east | SawyerVanity (2.9 along the wall, 2.1 deep) | have |
 
 ### Buttercup Bakery
 
@@ -144,8 +144,8 @@ Positions are world studs (x east, z north as −). "Centre" is the middle of ea
 | B20 | store shelving (flour, sugar, boxes) | 71.25, -875.92 | 1.5 × 5.85 | east | Copper Spoon's shelving and sacks (code) | parts |
 | B21 | cake dispatch table (buttercup-yellow cake boxes) | 75.85, -877.95 | 7.7 × 1.8 | the back (south) | parts; CateringCake, CateringCupcakes | parts |
 | B22 | cold room racks | 100.1, -875.92 | 1.5 × 5.85 | west | Copper Spoon's shelving (code) | parts |
-| B23 | toilet, grab bars | 108.15, -874.25 | 2.3 × 2.5 | the square (north) | SawyerToilet, GrabBar | have |
-| B24 | vanity and mirror | 108.55, -877.65 | 1.9 × 2.1 | west | SawyerVanity | have |
+| B23 | toilet, grab bars (in the corner, its back to the east wall) | 108.05, -874.3 | 2.9 × 2.6 | west | SawyerToilet (1.6 wide, 2.9 deep), GrabBar on the back wall beside it | have |
+| B24 | vanity and mirror, on the east wall | 108.45, -877.35 | 2.1 × 2.9 | west | SawyerVanity (2.9 along the wall, 2.1 deep) | have |
 
 ### Piazza Kitchen
 
