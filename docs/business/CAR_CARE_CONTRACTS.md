@@ -55,7 +55,7 @@ What an owner makes an hour over players today, by `tools/economy/contracts`, 95
 - **Tried and left out: Ms. Jensen's tow trucks** with her body shop ($500 a visit). An owner would make the same as players today, so the contract would be worth nothing. It stays an ordinary call, and one of the jobs an
   employee can do.
 - **These times are estimates** for the five new car jobs. The table is run again when Gameplay has timed them, before Level 18 opens.
-- **With an employee:** $405 to $570 more an hour each (`COMPANY_HIRING.md` section 4).
+- **With an employee:** $505 to $715 more an hour each (`COMPANY_HIRING.md` section 4).
 
 ## 4. One small exception, which Gameplay says yes to
 

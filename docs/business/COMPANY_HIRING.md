@@ -2,8 +2,8 @@
 
 Department 05, 2026-12-31. **On paper only: nothing here is built.** Gameplay read it the same day: everything can be built, and what it found is worked in. It fills in what `COMPANY_STEP_1.md` section 8 leaves open ("The steps wait for a design").
 
-**Julie has decided** (`docs/world/APPROVALS_2026-12-31.md`, items 13 and 16): two employees at the most, the first at 18 and the second at 20; $2,500 to hire; they work only while the player works; no XP;
-the employee keeps 40% of their stop and the company 60%; $315 at the most for a stop.
+**Julie has decided** (`docs/world/APPROVALS_2026-12-31.md`, item 13, and `APPROVALS_2027-01-01.md`, item 6): two employees at the most, the first at 18 and the second at 20; $2,500 to hire; they work only while the player works; no XP;
+the employee keeps 25% of their stop and the company 75%; $315 at the most for a stop.
 
 **Julie still decides:** who the people are (section 2), what letting somebody go costs (section 6), and the new words (`WORDS_FOR_JULIE_LEVEL_18.md`).
 
@@ -17,8 +17,8 @@ the employee keeps 40% of their stop and the company 60%; $315 at the most for a
 | 4 | Starts the next contract visit, as always | The server picks Ben's stop and saves it. "Ben's stop: Commons Flower Beds, for Ms. Tran" |
 | 5 | Begins work at the first stop | Ben steps in beside them, stays a few seconds, and walks off to his own stop |
 | 6 | Does their own stops, as always | Nothing else changes. The visit's page shows Ben's stop under theirs |
-| 7 | Finishes the visit's last stop | In the same moment Ben's stop is done and paid. "Ben finished Commons Flower Beds. $168 for the company" |
-| 8 | Looks in the Business app | Team: "14 stops · brought in $1,848 for the company". Books: what came in, the wages, what was kept |
+| 7 | Finishes the visit's last stop | In the same moment Ben's stop is done and paid. "Ben finished Commons Flower Beds. $210 for the company" |
+| 8 | Looks in the Business app | Team: "14 stops · brought in $2,310 for the company". Books: what came in, the wages, what was kept |
 
 - **Only at the jobs board,** as registering is only at its desk. The phone shows the way there; it doesn't hire.
 - **A company is needed, a unit isn't.** An open contract isn't either, but an employee only works on contract visits, so the card for a player without one adds "Sign a contract first, so there's work to do" and
@@ -55,10 +55,10 @@ there would be nothing to give. It also leaves the player's own calls alone.
 
 | Kind | How many | On average | The company keeps | For example |
 |---|---|---|---|---|
-| Grounds Care | 10 (9) | $241 | $145 | Commons Flower Beds $280, Welcome Sign Garden $250 |
-| Cleaning | 16 (15) | $278 | $167 | The Academy's floors and windows $315, Spa $250 |
-| Property Care | 8 (7) | $251 | $151 | 1 Willow Crescent's yard and fence $315, Gateway Drive bike lane $220 |
-| Car Care | 3 (3) | $262 | $157 | Employees' Cars $315, Tow Truck Wash $250, Truck Stop Wash $220 |
+| Grounds Care | 10 (9) | $241 | $181 | Commons Flower Beds $280, Welcome Sign Garden $250 |
+| Cleaning | 16 (15) | $278 | $209 | The Academy's floors and windows $315, Spa $250 |
+| Property Care | 8 (7) | $251 | $188 | 1 Willow Crescent's yard and fence $315, Gateway Drive bike lane $220 |
+| Car Care | 3 (3) | $262 | $197 | Employees' Cars $315, Tow Truck Wash $250, Truck Stop Wash $220 |
 
 (Counted with every approved job, open or not. In brackets: those that are written today. Park Paths, Sitting Area Care and Square Wash aren't yet. Car Care's three are written but not open.)
 
@@ -88,30 +88,32 @@ employee sits out.
 
 ## 4. The money
 
-For a stop of $280, the employee's wage is $112 and the company keeps $168 (`Economy.splitPay`).
+For a stop of $280, the employee's wage is $70 and the company keeps $210 (`Economy.splitPay`). It's 25% of the employee's own stop, never of the visit.
+
+A quarter isn't always a whole dollar. `splitPay` rounds the wage to the nearest dollar, and the company gets the rest: $220 is $55 and $165, $250 is $63 and $187, $315 is $79 and $236.
 
 | | |
 |---|---|
-| **The Wallet** | + $168: "Company: Commons Flower Beds (Ben)". It doesn't begin with "Job", because the phone's list of calls would take it for the player's own pay |
-| **The books** | Came in $280, wages $112. One more job, and a line in the last 20 with its wage |
+| **The Wallet** | + $210: "Company: Commons Flower Beds (Ben)". It doesn't begin with "Job", because the phone's list of calls would take it for the player's own pay |
+| **The books** | Came in $280, wages $70. One more job, and a line in the last 20 with its wage |
 | **Customers served** | The customer of Ben's stop counts, like any job the company does |
-| **Team** | One more stop, $168 more brought in |
+| **Team** | One more stop, $210 more brought in |
 | **Never** | XP, skill, stars, tips, a weekly goal, the player's own job counts, or lifetime earnings (the work history calls that what the player earned by working) |
 
 **What it adds an hour,** by `tools/economy/contracts`, with the jobs each kind really has for an employee. Two employees add twice as much.
 
 | One employee, Level 20 | 95 s between jobs | 60 s | A quick player |
 |---|---|---|---|
-| Grounds Care | $388 | $436 | $553 |
-| Cleaning | $444 | $496 | $629 |
-| Property Care | $420 | $472 | $599 |
-| Car Care | $405 | $451 | $572 |
-| **$2,500 is back in** | 5½ to 6½ hours | 5 to 6 hours | 4 to 4½ hours |
+| Grounds Care | $486 | $544 | $691 |
+| Cleaning | $554 | $620 | $786 |
+| Property Care | $524 | $590 | $748 |
+| Car Care | $506 | $565 | $715 |
+| **$2,500 is back in** | 4½ to 5 hours | 4 to 4½ hours | 3 to 3½ hours |
 
-- **That's less than the plan said** ($500 to $600 each, up to $800). The plan counted an employee's stop at the size of the player's average job. `LEVEL_17_BUSINESS_PLAN.md` section 9 is corrected.
-- **An owner with two employees** makes 19% to 26% more an hour than players do today; 27% for a quick player who also has the helper. The plan had 24% to 32%.
-- **By Level 20 the first employee has nearly paid for themselves:** about $2,400 of the $2,500 by then.
-- **The $315 limit still matters.** If every stop paid $315, two employees would add $1,615 an hour for the quickest owner. With this list it's about $1,235.
+- **That's about what the plan first said** ($500 to $600 each, up to $800). The jobs are smaller than it counted, and the company now keeps more of each.
+- **An owner with two employees** makes 23% to 31% more an hour than players do today; 31% for a quick player who also has the helper. The plan had 24% to 32%.
+- **By Level 20 the first employee has paid for themselves:** about $3,000 brought in by then, for $2,500.
+- **The $315 limit still matters.** If every stop paid $315, two employees would add $2,020 an hour for the quickest owner. With this list it's about $1,540. Without the limit it could be $3,400.
 
 ## 5. What you see of them
 
@@ -175,9 +177,9 @@ For a stop of $280, the employee's wage is $112 and the company keeps $168 (`Eco
 | **Jobs board's card** | Page 13 as approved, with the three people. Before 18 the board says "Opens at Level 18" |
 | **Company page** | One more next step, after "Get a place of your own": "You can hire somebody now" · **Show me the way**. From 20 once more for the second |
 | **Contracts, a visit not begun** | Under the stops: "Ben does one more stop" |
-| **Contracts, a visit begun** | Ben's picture, "Commons Flower Beds, for Ms. Tran", "$168 for the company", "Working while you do" |
+| **Contracts, a visit begun** | Ben's picture, "Commons Flower Beds, for Ms. Tran", "$210 for the company", "Working while you do" |
 | **The job card while working** | Nothing new. It's full already |
-| **After the last stop** | One notice for each employee: "Ben finished Commons Flower Beds. $168 for the company" |
+| **After the last stop** | One notice for each employee: "Ben finished Commons Flower Beds. $210 for the company" |
 | **Team** | Each person with their stops and what they've brought in; **Let Ben go** when tapped; "A second employee: Level 20" |
 | **Books** | The three rows with the wages. An employee's job has their name in its line: "Ms. Tran · Ben · Jan 3" |
 
@@ -191,14 +193,14 @@ Every new sentence is in `WORDS_FOR_JULIE_LEVEL_18.md`.
 Team = {
 	Places = { { At = 0, Price = 2500, Currency = "Cash" } },   -- one for each $2,500 paid, two at the most
 	People = {                                                  -- everybody who has ever worked here, by person id
-		Ben = { At = 0, Here = true, Stops = 14, Earned = 1848, Last = "CommonsFlowerBeds" },
+		Ben = { At = 0, Here = true, Stops = 14, Earned = 2310, Last = "CommonsFlowerBeds" },
 	},
 }
 Needs = 2                                                       -- on the company, written by the first hire
 Contracts.FernwayProperties.Team = { Ben = { Job = "CommonsFlowerBeds", From = "Tran" } }   -- only while a visit is begun
 ```
 
-- `Earned` is the company's 60%. `Last` is the last job finished, so the next one is different.
+- `Earned` is the company's 75%. `Last` is the last job finished, so the next one is different.
 - **Put right on reading:** counts as everywhere; never more people `Here` than `Places` (the longest there stay); a visit's `Team` keeps only people who are `Here` and jobs that exist, and is emptied with `Done`.
 - **A person this server doesn't know:** the whole company is left alone, as with an unknown contract.
 - **A book line has the person too:** `By = "Ben"`, for "Ms. Tran · Ben · Jan 3".

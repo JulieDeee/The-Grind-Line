@@ -2,7 +2,7 @@
 
 Department 05, 2026-12-31. Nothing here is in the game. **One yes to everything is enough;** each line also stands alone. The designs behind it: `COMPANY_HIRING.md` and `CAR_CARE_CONTRACTS.md`.
 
-Already approved and not asked again: two employees at the most, $2,500, 40% and 60%, no XP, the hiring card's four sentences, Car Care at 18.
+Already approved and not asked again: two employees at the most, $2,500, 25% and 75%, no XP, the hiring card's four sentences, Car Care at 18.
 
 ## A. Three choices
 
@@ -12,8 +12,8 @@ Already approved and not asked again: two employees at the most, $2,500, 40% and
 | 2 | **Does swapping somebody cost $2,500 again?** | **No.** The $2,500 pays for the place. You can let Ben go and pick Nora for free. Otherwise one wrong tap costs $2,500 |
 | 3 | **What do you see of an employee?** | **They come along when a visit starts and walk off to their own stop.** You don't watch them work, because you're at another place. When you finish, a notice says what they've done and brought in |
 
-**One number to know:** an employee brings in about **$390 to $500 an hour** for most players, and up to about $630 for a quick one. The plan said about $500 to $600. Employees take smaller jobs than I counted then. $2,500 is
-earned back in about 5 to 6½ hours instead of 4 to 5. I'd leave the price and the 40% and 60% as they are.
+**One number to know:** an employee brings in about **$490 to $620 an hour** for most players, and up to about $790 for a quick one. $2,500 is earned back in about 4 to 5 hours. That's with the 25% and 75% you chose
+on 2027-01-01, and about what the plan first said. I'd leave the price and both limits as they are.
 
 ## B. Hiring: the new words
 
@@ -28,8 +28,8 @@ earned back in about 5 to 6½ hours instead of 4 to 5. I'd leave the price and t
 | After hiring | "Ben starts with your next visit" |
 | Contract, before a visit | "Ben does one more stop" |
 | When a visit starts | "Ben's stop: Commons Flower Beds, for Ms. Tran" |
-| Contract, during a visit | "$168 for the company" · "Working while you do" |
-| When a visit is finished | "Ben finished Commons Flower Beds. $168 for the company" |
+| Contract, during a visit | "$210 for the company" · "Working while you do" |
+| When a visit is finished | "Ben finished Commons Flower Beds. $210 for the company" |
 | Wallet | "Company: Commons Flower Beds (Ben)" |
 | Leaving the rest of a visit, or ending the contract: added to today's question | "Ben's stop ends too, unpaid." |
 | Team, letting somebody go | "Let Ben go" |
