@@ -736,6 +736,8 @@ the office windows (they're architecture).
 - **Business & Economy (Department 05):** the Level 17 design, from `docs/business/BUSINESS_FRAMEWORK_PLAN.md`. Its levels and prices are older than Julie's later decisions (a business at 17, the helper at $15,000 cash from 17), so they're worked out again. Julie is asked whether it gets its own session.
 - **Transportation & Logistics also:** the Academy's rooms, then rowing's way to the next buoy.
 
+**Version 174 is live: Julie published it (2027-01-01, 13:18; the publish took number 175).** It replaces version 172. Home buying's Turn 1 is in it, switched off. Still to hear from a real phone: level-up cards and calls with the new tap pauses. Next in Studio: pictures of the all-clay oven (World, nothing uploaded), three phone fixes (Department 12), then Level 16's first turn, switched off.
+
 **Version 174 is saved, for Julie to publish (Executive Development, 2026-12-31, 19:12).** Version 172, which is live, plus home buying's Turn 1, switched off: 24 changed and 11 new scripts, 559 in all. Nothing is for sale and the studio, Shopping and the wallet work as before. New for players: a tap meant for a call no longer closes a level-up card or a certificate, and a new call takes no taps for half a second. QA passed it with an existing and a new save; a real phone is still to come. Next in Studio: the oven's pictures (World), three phone fixes (Department 12), then Level 16's first turn.
 
 **Version 172 is live: Julie published it (2026-12-31, 17:02; the publish took number 173).** It replaces version 170. Still to hear from a real phone: the Figure Eight with the arrows, the Academy's open rooms, and the garden jobs. Next in Studio: home buying's Turn 1, switched off, with a save of its own.
