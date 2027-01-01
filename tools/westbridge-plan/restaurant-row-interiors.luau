@@ -33,7 +33,8 @@ local STEP = 0.1
 --   "table"  a table top or booth table: solid, and must be reached (its seats are counted)
 --   "chairs" where chairs or stools stand (walk-through, but the 6 aisles are measured from it)
 --   "solid"  stands on the floor (counters, cases, racks, ovens, sofas, booth benches)
---   "gate"   a counter flap: shut for guests, open for staff
+--   "gate"   a counter flap: a shut half door (World builds them shut, so no prompt clashes with the
+--            wiping jobs); staff reach behind every counter from the back door
 --   "flat"   on a counter, wall or ceiling: no footprint (drawn as a mark)
 -- status: "have" (in the shared library, the home catalog or a builder), "parts" (built from parts,
 -- in a builder), "new" (generated, and kept by Julie on 2026-12-31, item 14: in Studio, hidden, under the
@@ -78,11 +79,11 @@ table.insert(PLACES, {
 	lights = { { "pendants over the café tables (green glass shades)", 3 }, { "pendants over the counter", 2 }, { "the nook's table lamp", 1 }, { "the kitchen", 1 }, { "the washroom", 1 } },
 	pieces = {
 		-- three café sets by the front windows (Bridge Square's, as on the terrace: marble tops, green and rattan chairs)
-		{ id = "F1", name = "café table for four", r = { 50.7, -902.3, 53.3, -899.7 }, kind = "table", set = "t1", seats = 4, status = "have", lib = "CafeTable, 4 CafeChair (Bridge Square)", face = "-", high = 2.6 },
+		{ id = "F1", name = "café table for four", r = { 50.495, -902.505, 53.505, -899.495 }, kind = "table", set = "t1", seats = 4, status = "have", lib = "CafeTable (3.01 across), 4 CafeChair (Bridge Square), set out from the table's real size", face = "-", high = 2.6 },
 		{ id = "", name = "its chairs", r = { 48.5, -904, 55.5, -897.65 }, kind = "chairs", set = "t1" },
-		{ id = "F2", name = "café table for four", r = { 57.7, -902.3, 60.3, -899.7 }, kind = "table", set = "t2", seats = 4, status = "have", lib = "CafeTable, 4 CafeChair (Bridge Square)", face = "-", high = 2.6 },
+		{ id = "F2", name = "café table for four", r = { 57.495, -902.505, 60.505, -899.495 }, kind = "table", set = "t2", seats = 4, status = "have", lib = "CafeTable (3.01 across), 4 CafeChair (Bridge Square), set out from the table's real size", face = "-", high = 2.6 },
 		{ id = "", name = "its chairs", r = { 55.5, -904, 62.5, -897.65 }, kind = "chairs", set = "t2" },
-		{ id = "F3", name = "café table for four", r = { 64.7, -902.3, 67.3, -899.7 }, kind = "table", set = "t3", seats = 4, status = "have", lib = "CafeTable, 4 CafeChair (Bridge Square)", face = "-", high = 2.6 },
+		{ id = "F3", name = "café table for four", r = { 64.495, -902.505, 67.505, -899.495 }, kind = "table", set = "t3", seats = 4, status = "have", lib = "CafeTable (3.01 across), 4 CafeChair (Bridge Square), set out from the table's real size", face = "-", high = 2.6 },
 		{ id = "", name = "its chairs", r = { 62.5, -904, 69.5, -897.65 }, kind = "chairs", set = "t3" },
 		-- the counter: a deep green tiled front, a pale marble-look top
 		{ id = "F4", name = "the counter (green tiled front, pale marble-look top)", r = { 50.9, -891.5, 62.0, -889.0 }, kind = "solid", status = "parts", lib = "parts", face = "N", high = 3.6 },
@@ -246,7 +247,9 @@ table.insert(PLACES, {
 		{ id = "P21", name = "dry store shelf (flour, tins, wine)", r = { 138.3, -881.2, 139.85, -873.0 }, kind = "solid", status = "parts", lib = "Copper Spoon's shelving (code)", face = "W", high = 6.5 },
 		-- the washroom: one wide open stall, no stall door (Julie at the Travel Center, 2026-12-25)
 		{ id = "P22", name = "one wide open stall, no stall door (its toilet on the back wall)", r = { 145.5, -878.9, 149.5, -873.0 }, kind = "solid", status = "parts", lib = "parts: the Travel Center's one open stall (restroom()), its unseen guards and CameraZone; SawyerToilet, GrabBar", face = "N", high = 7.0 },
-		{ id = "P23", name = "vanity with two basins, hand dryer", r = { 140.15, -874.8, 145.4, -873.0 }, kind = "solid", status = "have", lib = "TCRestroomTwoStall's vanity", face = "N", high = 3.0 },
+		{ id = "P23", name = "vanity, mirror and hand dryer", r = { 140.15, -875.1, 145.4, -873.0 }, kind = "solid", status = "have", lib = "SawyerVanity (2.9 × 2.1), as in the Travel Center's restrooms; the mirror and hand dryer from parts", face = "N", high = 3.6 },
+		{ id = "P24", name = "the Lemons in a Bowl print, over the way to the washroom", r = { 149.35, -895.0, 149.5, -892.0 }, kind = "flat", status = "have", lib = "LemonsPrint (the home wall prints), 5.9 to 9 up", face = "W" },
+		{ id = "P25", name = "the Olive Branch print, over the way to the washroom", r = { 149.35, -890.3, 149.5, -887.3 }, kind = "flat", status = "have", lib = "OliveBranchPrint (the home wall prints), 5.9 to 9 up", face = "W" },
 	},
 })
 
@@ -310,7 +313,7 @@ table.insert(PLACES, {
 		{ id = "G17", name = "dish station (sink, dishwasher, glass racks)", r = { 178.3, -875.3, 182.8, -873.0 }, kind = "solid", status = "parts", lib = "parts; EventGlassRacks", face = "N", high = 3.6 },
 		-- the washroom: one wide open stall, no stall door (Julie at the Travel Center, 2026-12-25)
 		{ id = "G18", name = "one wide open stall, no stall door (its toilet on the back wall)", r = { 150.5, -878.9, 155.0, -873.0 }, kind = "solid", status = "parts", lib = "parts: the Travel Center's one open stall (restroom()), its unseen guards and CameraZone; SawyerToilet, GrabBar", face = "N", high = 7.0 },
-		{ id = "G19", name = "vanity with two basins, hand dryer", r = { 155.25, -874.8, 161.0, -873.0 }, kind = "solid", status = "have", lib = "TCRestroomTwoStall's vanity", face = "N", high = 3.0 },
+		{ id = "G19", name = "vanity, mirror and hand dryer", r = { 155.25, -875.1, 161.0, -873.0 }, kind = "solid", status = "have", lib = "SawyerVanity (2.9 × 2.1), as in the Travel Center's restrooms; the mirror and hand dryer from parts", face = "N", high = 3.6 },
 	},
 })
 
@@ -624,8 +627,8 @@ for _, P in PLACES do
 	print(string.format("  the guests' floor reached by a 5-wide way (the swept floor): %.0f; narrower floor left out: %.1f in %d places of 0.5 or more", sweptArea, leftOut, #pockets))
 	for _, p in pockets do print(string.format("    left out: %.1f at %s", p[1], rectText(p[2]))) end
 
-	-- 4. behind the counters and in the kitchens: a 4-wide walk, from the back door, the flaps open
-	local b4 = union(walls, solid)
+	-- 4. behind the counters and in the kitchens: a 4-wide walk, from the back door, the flaps shut
+	local b4 = union(walls, solid, gates)
 	local ok4 = G.erode(b4, math.floor((2 - 0.05) / STEP))
 	local reach4 = G.flood(ok4, G.seed(ok4, P.back.clear))
 	local swept4 = G.dilate(reach4, math.floor((2 - 0.05) / STEP))

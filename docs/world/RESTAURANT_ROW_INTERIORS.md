@@ -28,7 +28,7 @@ All four floors are well above the lightness of RGB 145 grey (60), so the sweepi
 | Rule (DOWNTOWN 1.3 and 1.6) | How the script checks it | Result |
 |---|---|---|
 | Aisles of 6 for guests | A 6 × 6 square slides from inside the front door, kept clear of every table, chair zone, counter, counter flap and staff area. It must come within 2 of every table with its chairs, every soft chair, the till and the washroom door. Chair zones keep 0.5 for pulling a chair out. | Every table, seat, till and washroom door is reached in all four |
-| 4 behind counters and in kitchens | A 4 × 4 square slides from the back door with the counter flaps open. It must reach all the floor behind the counters and in the kitchens and back rooms. | All reached in all four |
+| 4 behind counters and in kitchens | A 4 × 4 square slides from the back door with the counter flaps shut, as World builds them. It must reach all the floor behind the counters and in the kitchens and back rooms. | All reached in all four |
 | Doors 4 wide, 5 clear | Every door a job or a guest uses is 4 wide or more. Each has a clear area 5 deep and the door's width plus 1 each side, on both sides of inside doors. No piece stands in any of them. | No piece in any clear area |
 | A clear 6 × 3 inside each back door | The 6 × 3 lies inside the back door's 6 × 5 clear area, all in one room | Yes in all four (coffee: the kitchen; bakery: cake dispatch; trattoria and grill: the kitchen) |
 | No way to the tables behind a counter | The shortest way from the front door to every table, seat and counter, for a walker narrower than the counter flaps, with the flaps open. None may pass behind a counter. (A test with a block put across the coffee nook's way shows the check catching a way through the flap.) | None does |
@@ -62,7 +62,7 @@ None of the four uses anything from The Copper Spoon's dining room. That rules o
 - **Walls and floor:** warm plaster walls, a pale cotto (terracotta) tile floor.
 - **Seats:** olive-green leather banquettes along both halves of the front, under the arched doors' glass. Three tables for four on each, with cream cloths, Bridge Square's green bistro chairs with rattan seats, and place settings on cream ceramic chargers with green napkins.
 - **The heart of the room:** a white marble-look pass across the back of the dining room, with eight pizza-bar stools in front. Behind it the kitchen is open, with the wood-fired oven in the middle (an all-clay dome and arch on a brick base), so the room is gathered round the fire. The oven's place stays empty until Julie says yes to its pictures. Basil in small terracotta pots and olive oil stand on the pass.
-- **On the walls:** a tall wine rack on the west wall, and the Lemons and Olive Branch prints.
+- **On the walls:** a tall wine rack on the west wall. The Lemons in a Bowl and Olive Branch prints hang on the east wall over the way to the washroom (x 149.5, z about −893.5 and −888.8, 5.9 to 9 up), where World placed them.
 - **Lights:** terracotta pendants over the tables and the bar, and a warm light in the oven's mouth once the oven is in.
 - **Behind:** a cold room in the kitchen's corner, the dry store by the back door, and a washroom with one wide open stall and no stall door.
 
@@ -96,9 +96,9 @@ Positions are world studs (x east, z north as −). "Centre" is the middle of ea
 
 | # | Piece | Centre (x, z) | Size | Faces | From | Status |
 |---|---|---|---|---|---|---|
-| F1 | café table for four | 52, -901 | 2.6 × 2.6 | - | CafeTable, 4 CafeChair (Bridge Square) | have |
-| F2 | café table for four | 59, -901 | 2.6 × 2.6 | - | CafeTable, 4 CafeChair (Bridge Square) | have |
-| F3 | café table for four | 66, -901 | 2.6 × 2.6 | - | CafeTable, 4 CafeChair (Bridge Square) | have |
+| F1 | café table for four | 52, -901 | 3.01 × 3.01 | - | CafeTable (3.01 across), 4 CafeChair (Bridge Square), set out from the table's real size | have |
+| F2 | café table for four | 59, -901 | 3.01 × 3.01 | - | CafeTable (3.01 across), 4 CafeChair (Bridge Square), set out from the table's real size | have |
+| F3 | café table for four | 66, -901 | 3.01 × 3.01 | - | CafeTable (3.01 across), 4 CafeChair (Bridge Square), set out from the table's real size | have |
 | F4 | the counter (green tiled front, pale marble-look top) | 56.45, -890.25 | 11.1 × 2.5 | the square (north) | parts | parts |
 | F5 | pastry case, in the counter (glass front, chilled; the bakery trays and cakes inside) | 53.45, -890.25 | - | the square (north) | parts: the pastry case (see the note); BakeryRollTray, CateringCupcakes in it | parts |
 | F6 | till | 56.85, -889.9 | - | the back (south) | TCPosTerminal | have |
@@ -173,7 +173,9 @@ Positions are world studs (x east, z north as −). "Centre" is the middle of ea
 | P20 | dish station (sink, dishwasher, racks) | 137.72, -882.35 | 4.25 × 2.3 | the back (south) | parts; EventDishCrates | parts |
 | P21 | dry store shelf (flour, tins, wine) | 139.07, -877.1 | 1.55 × 8.2 | west | Copper Spoon's shelving (code) | parts |
 | P22 | one wide open stall, no stall door (its toilet on the back wall) | 147.5, -875.95 | 4 × 5.9 | the square (north) | parts: the Travel Center's one open stall (restroom()), its unseen guards and CameraZone; SawyerToilet, GrabBar | parts |
-| P23 | vanity with two basins, hand dryer | 142.78, -873.9 | 5.25 × 1.8 | the square (north) | TCRestroomTwoStall's vanity | have |
+| P23 | vanity, mirror and hand dryer | 142.78, -874.05 | 5.25 × 2.1 | the square (north) | SawyerVanity (2.9 × 2.1), as in the Travel Center's restrooms; the mirror and hand dryer from parts | have |
+| P24 | the Lemons in a Bowl print, over the way to the washroom | - | - | west | LemonsPrint (the home wall prints), 5.9 to 9 up | have |
+| P25 | the Olive Branch print, over the way to the washroom | - | - | west | OliveBranchPrint (the home wall prints), 5.9 to 9 up | have |
 
 ### WB Grill
 
@@ -197,7 +199,7 @@ Positions are world studs (x east, z north as −). "Centre" is the middle of ea
 | G16 | cold room (white panels, a door on its north face) | 185.9, -875.75 | 6.2 × 5.5 | the square (north) | Copper Spoon's WalkIns (parts) | parts |
 | G17 | dish station (sink, dishwasher, glass racks) | 180.55, -874.15 | 4.5 × 2.3 | the square (north) | parts; EventGlassRacks | parts |
 | G18 | one wide open stall, no stall door (its toilet on the back wall) | 152.75, -875.95 | 4.5 × 5.9 | the square (north) | parts: the Travel Center's one open stall (restroom()), its unseen guards and CameraZone; SawyerToilet, GrabBar | parts |
-| G19 | vanity with two basins, hand dryer | 158.12, -873.9 | 5.75 × 1.8 | the square (north) | TCRestroomTwoStall's vanity | have |
+| G19 | vanity, mirror and hand dryer | 158.12, -874.05 | 5.75 × 2.1 | the square (north) | SawyerVanity (2.9 × 2.1), as in the Travel Center's restrooms; the mirror and hand dryer from parts | have |
 
 ### Walls this plan assumes
 
@@ -217,7 +219,7 @@ The shell is World's. The plan takes the outer walls as 1 thick, so the inside f
 | Piazza Kitchen | x 127.5 to 132.5, the middle arch (x 126.5 to 133.5, z −904 to −899) | x 133 to 137 (x 132 to 138, z −876 to −873) | washroom door x 140.15 to 145.5 both sides; the cold room's door x 110.5 to 116.5; the pass flap x 116 to 121 both sides |
 | WB Grill | x 182.5 to 187.5 (x 181.5 to 188.5, z −904 to −899) | x 173 to 177 (x 172 to 178, z −876 to −873) | washroom door x 155 to 161 both sides; the cold room's door x 182.9 to 188.9; the bar flap x 183.8 to 187.8 behind the bar |
 
-The counter flaps are 3 wide. That is narrower than the guide's 3.5 walker, so the guide's way never goes behind a counter, while a player on a job can still use the flap.
+The counter flaps are 3 wide. That is narrower than the guide's 3.5 walker, so the guide's way never goes behind a counter. World builds them as shut half doors, so no door prompt gets in the way of the wiping jobs. Staff reach behind every counter from the back door instead: the 4-wide walk above is checked with every flap shut.
 
 **Washroom doors swing out, and no stall has a door.** Julie asked for both at the Travel Center on 2026-12-25, after cleaning its restrooms: "can we remove the doors on the stalls and the doors going into the bathrom should swing out", then "lets make it just one stall each". So all four places' washroom doors swing out, into the room they open from, and each door's 5-deep clear area on that side holds its swing. Piazza Kitchen's and WB Grill's washrooms have one wide open stall each (P22, G18), built from parts like the Travel Center's (TravelCenter.luau, `restroom()`): a SawyerToilet on the back wall with its grab bars and paper holder, no stall door, unseen guards over the stall's walls and round the toilet, a lower unseen ceiling, and the CameraZone (MaxZoom 5, NoClimbing).
 
