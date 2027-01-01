@@ -288,6 +288,7 @@ local WINDOW_JOBS = {
 	"OakLaneYards",
 	"BirchCourtYards",
 	"CenterOpenHouse", -- (Level 18)
+	"RowWindows",
 }
 -- (Wave A) and their own areas' jobs (Config/Jobs D)
 local BLOWER_JOBS = {
@@ -383,6 +384,7 @@ local WASHER_JOBS = {
 	"CenterOpenHouse",
 	"MarketBikeLanePainting", -- (Levels 16 and 19) washed before they're painted
 	"BoulevardBikeLanePainting",
+	"RowBackYards", -- (Level 19)
 }
 local BROOM_JOBS = {
 	"FloorSweeping",
@@ -434,6 +436,11 @@ local BROOM_JOBS = {
 	"CenterClassroom", -- (Levels 16 to 18)
 	"CenterTestRoom",
 	"CenterOpenHouse",
+	"RowFrontWalk", -- (Level 19)
+	"CoffeeInside",
+	"BakeryInside",
+	"PiazzaInside",
+	"GrillInside",
 }
 -- (Level 13) and the painted parking spaces: a roller comes with the brush, a wider one with the Pro
 local PAINT_JOBS = {
@@ -505,6 +512,12 @@ local TRASH_JOBS = {
 	"TrailGrounds", -- (Level 16)
 	"TheGreen",
 	"CenterTestRoom", -- (Level 17)
+	"CoffeeTerrace", -- (Level 18)
+	"BakeryTerrace",
+	"PiazzaTerrace",
+	"GrillTerrace",
+	"RowFrontWalk", -- (Level 19)
+	"RowBackYards",
 	"HouseCleaning",
 	"HomeCleaning",
 	"CreekTrailLeaves", -- (Level 14)
@@ -553,6 +566,17 @@ local LATER_JOBS = {
 	"TruckStopWashWhole",
 	"CenterTestRoom",
 	"CenterOpenHouse",
+	"RowWindows",
+	"CoffeeTerrace",
+	"BakeryTerrace",
+	"PiazzaTerrace",
+	"GrillTerrace",
+	"RowFrontWalk",
+	"RowBackYards",
+	"CoffeeInside",
+	"BakeryInside",
+	"PiazzaInside",
+	"GrillInside",
 }
 for _, list in
 	{

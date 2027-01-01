@@ -233,6 +233,16 @@ WorkBarriers.BY_JOB = {
 		edges = { E = 0.8, wall = "W" },
 		title = "WET PAINT",
 	},
+	-- (Level 19) Restaurant Row's back yards with their three van bays, at the sidewalks' height, one stud short of
+	-- the service lane, which stays open: the biggest van still gets by (T&L, 2027-01-01,
+	-- docs/world/RESTAURANT_ROW_VANS.md). The tape stands clear of the bin stores. "RowBays": vans' deliveries there.
+	RowBackYards = {
+		boxes = { { x0 = 40, x1 = 190, z0 = -872, z1 = -863, y = 0.8 } },
+		sign = "S",
+		moreSigns = { { side = "S", along = 165 }, { side = "W", along = -865.5 } },
+		refuses = { "RowBays" },
+		edges = { S = 0.5, E = 0.8, W = 0.8, wall = "N" },
+	},
 } :: { [string]: Area }
 WorkBarriers.BY_JOB.SpaPayLaneCleanup = WorkBarriers.BY_JOB.SpaPayLaneWash -- (Level 13) the same lanes
 

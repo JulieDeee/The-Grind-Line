@@ -1,6 +1,6 @@
 # Bike lanes and Restaurant Row's jobs: notes for the departments
 
-*(Gameplay Development, 2026-12-31. The list Julie answers is [BIKE_LANES_AND_RESTAURANT_ROW_JOBS.md](BIKE_LANES_AND_RESTAURANT_ROW_JOBS.md). This page is what whoever builds the jobs needs. Paper only: nothing is built.)*
+*(Gameplay Development, 2026-12-31. The list Julie answers is [BIKE_LANES_AND_RESTAURANT_ROW_JOBS.md](BIKE_LANES_AND_RESTAURANT_ROW_JOBS.md). This page is what whoever builds the jobs needs. Written in code since, switched off; the names the Row's jobs look for: [RESTAURANT_ROW_NAMES.md](RESTAURANT_ROW_NAMES.md).)*
 
 ## Bike lanes
 
@@ -26,9 +26,10 @@
 - **Outside at 18, inside at 19:** the owners get to know the player before they hand over the shop.
 - **What each job covers:** Row Windows, every pane up to 12 studs high; Terraces, the tables and chairs, then litter (Fountain Coffee 6 tables and 24 chairs, the other three 8 and 32 each); Back Yards, litter first, then the pressure washer.
 - **Piazza Kitchen's tables aren't wiped:** they're laid with cloths and place settings.
-- **The back yards and the deliveries never run at the same time,** since the vans park there.
+- **The back yards and the deliveries:** both of today's deliveries go by bicycle and may run while the yards are closed, since the back doors are reached on foot, through the tape (Transportation & Logistics, 2027-01-01, `docs/world/RESTAURANT_ROW_VANS.md`). Deliveries by van, when they come, are turned away meanwhile.
+- **Row Front Walk will probably come out short:** about 75 to 90 s by a walked estimate, against the 105 s approved. The timing in Studio decides.
 - **No bins job:** the bin stores are only there to look at.
-- **Meals Out** (approved) could be Mr. Romano's call, so each owner has three jobs.
+- **Meals Out** (approved) is Mr. Romano's call, so each owner has three jobs.
 - **Nothing new to buy:** broom, cloth, window kit, trash bags and pressure washer are the ones players have by then.
 
 ## The owners' portraits

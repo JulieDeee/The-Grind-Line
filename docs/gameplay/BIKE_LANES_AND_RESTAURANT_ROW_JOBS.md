@@ -1,6 +1,6 @@
 # More bike lanes to paint, and Restaurant Row's jobs
 
-*(Gameplay Development, 2026-12-31. **Approved by Julie the same day,** `docs/world/APPROVALS_2026-12-31.md`, item 20: "yes i like those 4 you pickd" and "approve the bike lanes and the jobs". The three lanes are written, switched off; the Row's jobs wait for its building. None of it is in the game. What the callers say, for Julie to read: [the lines](CALLERS_LINES_FOR_JULIE_2026-12-31.md). Notes for building it: [the notes page](BIKE_LANES_AND_RESTAURANT_ROW_NOTES.md).)*
+*(Gameplay Development, 2026-12-31. **Approved by Julie the same day,** `docs/world/APPROVALS_2026-12-31.md`, item 20: "yes i like those 4 you pickd" and "approve the bike lanes and the jobs". The three lanes are written, switched off. So are the Row's eleven jobs since 2027-01-01, with their lines approved that day; they're played and timed once its building is in the game. None of it is in the game. What the callers say, for Julie to read: [the lines](CALLERS_LINES_FOR_JULIE_2026-12-31.md). Notes for building it: [the notes page](BIKE_LANES_AND_RESTAURANT_ROW_NOTES.md).)*
 
 ## 1. Three bike lanes, each on a street of its own
 
@@ -16,7 +16,7 @@
 
 ## 2. Eleven jobs at Restaurant Row
 
-These wait until the Row is built. The two deliveries at Level 18 are approved already and come on top.
+Written on 2027-01-01, switched off. They open once the Row is built. The two deliveries at Level 18 are approved already and come on top ([their pay and words](RESTAURANT_ROW_FOR_JULIE_2027-01-01.md)).
 
 | Level | Job | Who calls | What the player does | Time | Pay | XP |
 |---|---|---|---|---|---|---|

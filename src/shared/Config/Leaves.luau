@@ -642,6 +642,19 @@ Leaves.WASH_BY_JOB = {
 		minSeconds = 45,
 		ground = "Lakeside Event Rentals vans' apron",
 	},
+	-- (Level 19) Restaurant Row's back yards, x 40..190, z -872..-862, their bin stores left out: the strip along the
+	-- service lane, and what's between the bin stores behind it. The same ground as the yards' litter (Config/Grounds).
+	RowBackYardsWash = {
+		areas = {
+			{ x = 115, z = -865.2, w = 149, d = 4, y = 0.8 },
+			{ x = 75, z = -869.4, w = 52, d = 4.4, y = 0.8 },
+			{ x = 125, z = -869.4, w = 32, d = 4.4, y = 0.8 },
+			{ x = 165, z = -869.4, w = 32, d = 4.4, y = 0.8 },
+		},
+		piles = {},
+		minSeconds = 30,
+		ground = "Restaurant Row back yards",
+	},
 } :: { [string]: Place }
 
 -- (Wave A) The leaves a job clears: its own area (BY_JOB), or its customer's address's (PLACES), as

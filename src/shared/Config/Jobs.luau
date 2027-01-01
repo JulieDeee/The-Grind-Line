@@ -5561,4 +5561,202 @@ for _, id in { "WorkTruckDetail", "TowTruckWash", "TruckStopWash", "TruckStopWas
 	end
 end
 
+-- M9. Restaurant Row (Julie, 2026-12-31: "approve the bike lanes and the jobs"; docs/gameplay/
+-- BIKE_LANES_AND_RESTAURANT_ROW_JOBS.md section 2, the eleven's pay and XP as in its table): outside at Level 18, inside
+-- at 19, each in the order its owner asks for it. Every step is one the game has already; the places are
+-- Config/Windows', Floors', Grounds' and Leaves', from World's RestaurantRow builder and Interior Design's plan. The times
+-- are estimates until each is played in Studio; a pay that comes out differently goes to Julie first.
+local function row(id: string, base: string, def: { [string]: any })
+	local job = commercial(base, {
+		id = id,
+		displayName = def.name,
+		work = def.work,
+		done = def.done,
+		place = def.place, -- (nil: its owner's)
+		order = def.order,
+		unlockLevel = def.level,
+		pending = waitsAt(def.level),
+		pay = def.pay,
+		xp = def.xp,
+		skills = def.skills,
+		estimatedSeconds = def.seconds,
+		minSeconds = def.minSeconds,
+	})
+	job.led = true
+	Jobs[id] = job
+end
+local THE_ROW = "Restaurant Row, Westbridge"
+row("RowWindows", "WindowCleaning", {
+	name = "Row Windows",
+	work = "window cleaning",
+	done = "the windows",
+	place = THE_ROW,
+	order = 225,
+	level = 18,
+	seconds = 120,
+	minSeconds = 50,
+	pay = 250,
+	xp = 185,
+	skills = { Cleaning = 55, PropertyMaintenance = 45, CustomerService = 10 },
+})
+-- The terraces: every table and chair wiped, then the litter.
+for id, want in
+	{
+		CoffeeTerrace = {
+			"Coffee Shop Terrace",
+			226,
+			90,
+			40,
+			190,
+			150,
+			75,
+			"Wipe the 6 tables and their chairs",
+		},
+		BakeryTerrace = { "Bakery Terrace", 227, 105, 45, 220, 165, 90, "Wipe the 8 tables and their chairs" },
+		PiazzaTerrace = { "Piazza Terrace", 228, 105, 45, 220, 165, 90, "Wipe the 8 tables and their chairs" },
+		GrillTerrace = { "Grill Terrace", 229, 105, 45, 220, 165, 90, "Wipe the 8 tables and their chairs" },
+	} :: { [string]: { any } }
+do
+	row(id, "FloorSweeping", {
+		name = want[1],
+		work = "terrace cleaning",
+		done = "the terrace",
+		order = want[2],
+		level = 18,
+		seconds = want[3],
+		minSeconds = want[4],
+		pay = want[5],
+		xp = want[6],
+		skills = { Cleaning = want[7], CustomerService = 10 },
+	})
+	Jobs[id].steps = {} -- (a floor of its own, but nothing on it to sweep)
+	wipeDown(id, 1, want[8])
+	Jobs[id].steps[1].pace = 2.6 -- (a whole terrace of them: a little more care than a desk)
+	addSteps(id, "GroundsCleanup", `{id}Litter`, "Pick up the litter")
+	Jobs[id].steps[2].pace = 1.05 -- each piece by hand, as Produce's lot
+end
+row("RowFrontWalk", "FloorSweeping", {
+	name = "Row Front Walk",
+	work = "sweeping",
+	done = "the front walk",
+	place = THE_ROW,
+	order = 232,
+	level = 19,
+	seconds = 105,
+	minSeconds = 45,
+	pay = 220,
+	xp = 165,
+	skills = { Cleaning = 90, CustomerService = 10 },
+})
+Jobs.RowFrontWalk.steps[1].label = "Sweep the front walk"
+Jobs.RowFrontWalk.steps[1].coverage = 0.7 -- (a walk is quicker to sweep than a room: nothing to go round)
+addSteps("RowFrontWalk", "GroundsCleanup", "RowFrontWalkLitter", "Pick up the litter")
+Jobs.RowFrontWalk.steps[2].pace = 1.05
+row("RowBackYards", "GroundsCleanup", {
+	name = "Row Back Yards",
+	work = "litter pickup and pressure washing",
+	done = "the back yards",
+	place = THE_ROW,
+	order = 233,
+	level = 19,
+	seconds = 120,
+	minSeconds = 50,
+	pay = 250,
+	xp = 185,
+	skills = { PropertyMaintenance = 70, Cleaning = 30, CustomerService = 10 },
+})
+addSteps("RowBackYards", "PressureWashing", "RowBackYardsWash", "Wash the yards")
+Jobs.RowBackYards.steps[2].coverage = 0.65 -- (0.45 is a driveway's; the vans leave more)
+-- The insides: the guests' floor swept, then what the guests use wiped, all from Config/Floors' one place. (The last
+-- figure is how far apart the marks to wipe are.)
+for id, want in
+	{
+		CoffeeInside = {
+			"Coffee Shop Cleaning",
+			234,
+			90,
+			40,
+			190,
+			150,
+			75,
+			"the coffee shop",
+			"counter, tables and chairs",
+			0.7,
+		},
+		BakeryInside = {
+			"Bakery Cleaning",
+			235,
+			75,
+			30,
+			155,
+			130,
+			65,
+			"the bakery",
+			"counters and window displays",
+			0.65,
+		},
+		PiazzaInside = {
+			"Piazza Cleaning",
+			236,
+			120,
+			50,
+			250,
+			185,
+			100,
+			"the dining room",
+			"pizza bar, stools and chairs",
+			0.7,
+		},
+		GrillInside = {
+			"Grill Cleaning",
+			237,
+			120,
+			50,
+			250,
+			185,
+			100,
+			"the grill",
+			"bar, counter, tables and stools",
+			0.8,
+		},
+	} :: { [string]: { any } }
+do
+	row(id, "FloorSweeping", {
+		name = want[1],
+		work = "cleaning",
+		done = want[8],
+		order = want[2],
+		level = 19,
+		seconds = want[3],
+		minSeconds = want[4],
+		pay = want[5],
+		xp = want[6],
+		skills = { Cleaning = want[7], CustomerService = 10 },
+	})
+	Jobs[id].steps[1].coverage = 0.7 -- (small rooms: nearly every bit of the floor)
+	wipeDown(id, 2, `Wipe the {want[9]}`)
+	local wipe = Jobs[id].steps[2]
+	wipe.cellSize, wipe.pace = want[10], 2.4 -- (set to the approved times, from Interior Design's plan; then in Studio)
+end
+-- And the two deliveries (Level 18's list, approved 2026-12-28; Config/Deliveries): their pay is the framework's for an
+-- estimated time, and what their callers say is still Julie's to read.
+Jobs.RestaurantRowRound = routeJob("RestaurantRowRound", {
+	displayName = "Restaurant Row Round",
+	work = "a Restaurant Row round",
+	done = "the round",
+	order = 230,
+	pending = waitsAt(18),
+	pickupName = "Westbridge Produce's counter",
+	tool = "Box",
+})
+Jobs.MealsOut = routeJob("MealsOut", {
+	displayName = "Meals Out",
+	work = "deliveries",
+	done = "the deliveries",
+	order = 231,
+	pending = waitsAt(18),
+	pickupName = "Piazza Kitchen's counter",
+	tool = "Box",
+})
+
 return Jobs

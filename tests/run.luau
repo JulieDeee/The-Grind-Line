@@ -1130,7 +1130,9 @@ end)
 test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is done", function()
 	local WorkSites = require("../src/shared/Config/WorkSites")
 	local fs = require("@lune/fs")
-	local AREAS = { CommercePark = true, MotorRow = true, Commons = true }
+	local AREAS = { CommercePark = true, MotorRow = true, Commons = true, RestaurantRow = true }
+	-- (Levels 18 and 19, off: tests/restaurantrow)
+	local ROW = { Sterling = "130487845825718", Nakamura = "113267745946902", Romano = "92908787407937", Marshall = "135083003886629" }
 	-- Julie's new portraits (2026-12-19), as docs/gameplay/CUSTOMER_PORTRAIT_REGISTER.md lists them
 	local PORTRAITS = {
 		Ortiz = "136379213647585", Becker = "111928550106367", Moretti = "71059082753638",
@@ -1147,8 +1149,12 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 	-- (Level 15, off) Fernway's property manager
 	PORTRAITS.Langford = "134571631716796"
 	eq(register:find("**Mr. Langford,**", 1, true) ~= nil and register:find("Asset 134571631716796", 1, true) ~= nil, true, "his too")
+	for name, assetId in ROW do
+		PORTRAITS[name] = assetId
+		eq(register:find(`| M[rs]s?%. {name} | [^\n]*| {assetId} %(uploaded`) ~= nil, true, `{name}'s id is the register's`)
+	end
 	for name, assetId in PORTRAITS do
-		if name == "Langford" then
+		if name == "Langford" or ROW[name] then
 			continue
 		end
 		eq(register:find(`%*%*M[rs]s?%. {name}%*%*[^\n]*| {assetId} |`) ~= nil, true, `{name}'s id is the register's`)
@@ -1192,7 +1198,8 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 			local garden = untimed == job.unlockLevel and job.pending == true -- (until they're timed)
 			-- (Julie, 2026-12-31) and three more bike lanes, at 16, 18 and 19 (tests/bikelanes: their switches)
 			local lane = PaintedGround.BY_JOB[jobId] ~= nil and job.unlockLevel >= 16
-			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later or ahead or garden or lane, true, `{jobId}: Level 11 to 19`)
+			local row = (ROW[id] ~= nil or jobId == "RestaurantRowRound") and job.unlockLevel >= 18 and job.pending == true
+			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later or ahead or garden or lane or row, true, `{jobId}: Level 11 to 19`)
 			eq(job.xp > 0 and job.pay > 0, true, `{jobId}: its own pay and XP`)
 			local base = job.like or jobId
 			if base == "WindowCleaning" then
@@ -1232,7 +1239,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 			end
 		end
 	end
-	eq(count, 19, "19 Westbridge customers (Level 13's two, and Level 15's Mr. Langford)")
+	eq(count, 23, "23 Westbridge customers (Level 13's two, Level 15's Mr. Langford and Restaurant Row's four)")
 	for _, site in WorkSites.LIST do
 		eq(
 			Jobs[site.jobId] ~= nil and (site.areas ~= nil or site.at ~= nil or site.layout ~= nil or site.fleet ~= nil or site.home ~= nil or site.vehicles ~= nil or site.yards ~= nil or site.rounds == true),
@@ -1436,6 +1443,10 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		CenterFieldNorth = 16, CenterFieldMiddle = 16, CenterFieldSouth = 16,
 		-- and three more bike lanes (tests/bikelanes)
 		MarketBikeLanePainting = 16, NorthAvenueBikeLanePainting = 18, BoulevardBikeLanePainting = 19,
+		-- and Restaurant Row's (tests/restaurantrow)
+		RowWindows = 18, CoffeeTerrace = 18, BakeryTerrace = 18, PiazzaTerrace = 18, GrillTerrace = 18,
+		RestaurantRowRound = 18, MealsOut = 18,
+		RowFrontWalk = 19, RowBackYards = 19, CoffeeInside = 19, BakeryInside = 19, PiazzaInside = 19, GrillInside = 19,
 	}
 	for _, waiting in { EVENTS, LAWNS, CAR_CARE } do
 		for jobId, level in waiting do
@@ -1460,7 +1471,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 116, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, the six gardens, Level 15's seven, the Center's three for 16 to 18, its properties' ten stops, the four events and their three deliveries, Level 16's two lawns, the field's three stops and the dogs at home, car care's eight, three bike lanes; every other one is measured and priced")
+	eq(nPending, 129, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, the six gardens, Level 15's seven, the Center's three for 16 to 18, its properties' ten stops, the four events and their three deliveries, Level 16's two lawns, the field's three stops and the dogs at home, car care's eight, three bike lanes, Restaurant Row's eleven and its two deliveries; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -4249,7 +4260,7 @@ test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named o
 	eq((string.gsub(Jobs.EventSetup.work, "^an? ", "")), "event setup", '"an" too')
 	-- the server: a floor is inside; arriving means standing on it; the update names the work and
 	-- the building's way in
-	eq(js:match("fixtures = place%.fixtures,.-\n\t\t}"):find("indoor = true,", 1, true) ~= nil, true, "floors are inside")
+	eq(js:match("fixtures = place%.fixtures,.-\n\t\t}"):find("indoor = not place.outdoors,", 1, true) ~= nil, true, "floors are inside, but for a walk or a terrace")
 	eq(
 		js:find(
 			"if d <= (if site.indoor then 0 elseif site.floorY then 1.5 else ARRIVE_DISTANCE) then",
@@ -4271,7 +4282,7 @@ test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named o
 	)
 	eq(js:find('entrance:GetAttribute("Site") == address', 1, true) ~= nil, true, "matched by its Site")
 	eq(
-		js:gsub("%s+", " "):find('elseif dirt then stepDef and (LEFT_NAMES[stepDef.kind] or LEFT_NAMES[stepDef.tool]) or "Dusty floor"', 1, true) ~= nil,
+		js:gsub("%s+", " "):find('elseif dirt then stepDef and (LEFT_NAMES[stepDef.kind] or LEFT_NAMES[stepDef.tool]) or (if site.indoor then "Dusty floor" else "Dusty walk")', 1, true) ~= nil,
 		true,
 		"then the nearest dust ((Level 13) or litter, leaves, grimy paving, uncut grass, a garden's weeds and dry soil)"
 	)
@@ -4301,8 +4312,7 @@ test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named o
 		waysIn[site or "?"] = true
 	end
 	for _, file in fs.readDir("tools/westbridge-build") do
-		-- (Restaurant Row's four places have no customers yet, nor jobs: Julie's list for it comes first)
-		if file:match("%.luau$") and file ~= "RestaurantRow.luau" then
+		if file:match("%.luau$") then
 			local src = fs.readFile(`tools/westbridge-build/{file}`)
 			local at = 1
 			while true do
@@ -4323,7 +4333,15 @@ test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named o
 			end
 			for line in src:gmatch("[^\n]+") do
 				local call = line:find("WB.workEntrance(", 1, true)
-				if call and not line:find("function WB.workEntrance(", 1, true) then
+				if call and line:find("p.name, \"front door\")", 1, true) and file == "RestaurantRow.luau" then
+					-- (Level 18) Restaurant Row: each of its four places by its own name
+					local names = 0
+					for name in (src:match("\nlocal PLACES = (%b{})") or ""):gmatch('name = "([^"]+)"') do
+						names += 1
+						wayIn(file, name)
+					end
+					eq(names, 4, "Restaurant Row's four ways in")
+				elseif call and not line:find("function WB.workEntrance(", 1, true) then
 					wayIn(file, line:match('"([^"]+)", "[^"]+"%)%s*$'))
 				end
 			end
@@ -5632,7 +5650,7 @@ test("the 17 customers", function()
 		eq(npc.address ~= "Maplewood Apts 1A", true, `{id} isn't in the player's studio`)
 	end
 	eq(count, 17, "17 customers in Maplewood")
-	eq(westbridge, 19, "(Level 11) and 19 in Westbridge (Level 13's two, and Level 15's Mr. Langford)")
+	eq(westbridge, 23, "(Level 11) and 23 in Westbridge (Level 13's two, Level 15's Mr. Langford and Restaurant Row's four)")
 	eq(kinds.Homeowner, 8, "8 homeowners")
 	eq(kinds.Apartment, 3, "3 apartment residents")
 	eq(kinds.Business, 4, "4 business owners")
@@ -25296,7 +25314,7 @@ test("The Community Center's mixes on the real server: each room's furniture, th
 			end,
 			Jobs = function(source: string): string -- (17 and 18 have no switch yet)
 				local out, n = source:gsub("pending = waitsAt%(def%.level%),", "")
-				eq(n, 2, "the four's one line, and the events'")
+				eq(n, 3, "the four's one line, the events' and Restaurant Row's")
 				return out
 			end,
 		},
@@ -26033,7 +26051,7 @@ test("The events on the real server: every piece set down, the tent to walk unde
 		patch = {
 			Jobs = function(source: string): string -- (they have no switch yet)
 				local out, n = source:gsub("\t\tpending = waitsAt%(def%.level%),\n\t\tpay = def%.pay,", "\t\tpay = def.pay,")
-				eq(n, 2, "the events' one line, and the Center's")
+				eq(n, 3, "the events' one line, the Center's and Restaurant Row's")
 				return out
 			end,
 		},
@@ -27698,7 +27716,7 @@ test("Level 14 open: 73 jobs to choose from, 14 of them deliveries, and work for
 		elseif WANT[npcId] then
 			eq(who[npcId], WANT[npcId], `{npcId}: {WANT[npcId]} jobs`)
 		elseif npc.district == "Westbridge" then
-			eq((who[npcId] or 0) > 0, npcId ~= "Langford", `{npcId}: still has work`)
+			eq((who[npcId] or 0) > 0, npc.levelRequired <= 14, `{npcId}: still has work`)
 			dealers += who[npcId] or 0
 		else
 			maplewood += who[npcId] or 0
@@ -28339,7 +28357,7 @@ test("Level 13 open: 72 jobs to choose from, 16 of them deliveries, and work for
 		elseif WANT[npcId] then
 			eq(who[npcId], WANT[npcId], `{npcId}: {WANT[npcId]} jobs`)
 		elseif npc.district == "Westbridge" then
-			eq((who[npcId] or 0) > 0, npcId ~= "Langford", `{npcId}: still has work`)
+			eq((who[npcId] or 0) > 0, npc.levelRequired <= 13, `{npcId}: still has work`)
 			dealers += who[npcId] or 0
 		else
 			maplewood += who[npcId] or 0
@@ -28660,6 +28678,9 @@ test("Closed work areas: the last 14, their work inside the tape, one at a time 
 		end
 		if jobId == "JunctionOfficeWindows" then
 			continue -- (2026-12-25) glass, not ground: its own test
+		end
+		if job.unlockLevel == 19 then
+			continue -- Restaurant Row's back yards: tests/restaurantrow
 		end
 		n += 1
 		eq(job.unlockLevel == 11 and job.pending == nil, true, `{jobId}: Level 11, measured and offered`)
@@ -36887,6 +36908,7 @@ require("./companypages")({ test = test, eq = eq, measure = _G.builderSans })
 require("./company")({ test = test, eq = eq, bench = _G.propertyBench })
 -- and the three bike lanes at Levels 16, 18 and 19 (Gameplay, 2026-12-31)
 require("./bikelanes")({ test = test, eq = eq })
+require("./restaurantrow")({ test = test, eq = eq })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

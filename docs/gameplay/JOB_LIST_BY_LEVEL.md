@@ -63,7 +63,7 @@
 - **Counted once each,** the whole properties and the field left out: they're special calls.
 - **Maplewood gets its work back.** Without this list and the lawns, Level 15 has two jobs in Maplewood and Level 16 none. With them there are four at 15 and 16 and seven at 17 and 18, beside the eight front yards.
 - **Added on 2026-12-31** (Julie, APPROVALS_2026-12-31 item 20): a bike lane to paint at 16, 18 and 19, and eleven jobs at Restaurant Row at 18 and 19: `BIKE_LANES_AND_RESTAURANT_ROW_JOBS.md`.
-- **Three deliveries wait for new buildings:** Restaurant Row Round, Meals Out, and the Hotel and Office Round (Level 18).
+- **Three deliveries wait for new buildings:** Restaurant Row Round and Meals Out (written 2027-01-01, switched off), and the Hotel and Office Round (Level 18).
 
 ## 2. The Community Center
 

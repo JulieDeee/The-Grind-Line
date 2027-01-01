@@ -510,6 +510,97 @@ Grounds.BY_JOB = {
 			},
 		},
 	},
+	-- (Levels 18 and 19) Restaurant Row (World's builder): each terrace's litter, in the way between its two rows of
+	-- tables and in the gaps in each row (everywhere else is under a chair); the front walk's; and the back yards',
+	-- round their bin stores. The same ground as the terraces' wiping (Config/Floors) and the yards' wash (Leaves).
+	CoffeeTerraceLitter = {
+		{
+			name = "Fountain Coffee terrace",
+			coverage = 1,
+			minSeconds = 5,
+			areas = {
+				{ x0 = 47, x1 = 69, z0 = -920.7, z1 = -916.3, y = 0.8 }, -- between the rows
+				{ x0 = 53.25, x1 = 55.25, z0 = -925, z1 = -921.5, y = 0.8 }, -- and between the tables
+				{ x0 = 53.25, x1 = 55.25, z0 = -916, z1 = -912.5, y = 0.8 },
+				{ x0 = 60.75, x1 = 62.75, z0 = -925, z1 = -921.5, y = 0.8 },
+				{ x0 = 60.75, x1 = 62.75, z0 = -916, z1 = -912.5, y = 0.8 },
+			},
+		},
+	},
+	BakeryTerraceLitter = {
+		{
+			name = "Buttercup Bakery terrace",
+			coverage = 0.65,
+			minSeconds = 5,
+			areas = {
+				{ x0 = 71, x1 = 87, z0 = -920.7, z1 = -916.3, y = 0.8 }, -- between the rows
+				{ x0 = 93, x1 = 109, z0 = -920.7, z1 = -916.3, y = 0.8 },
+				{ x0 = 78, x1 = 80, z0 = -925, z1 = -921.5, y = 0.8 }, -- and between the tables
+				{ x0 = 78, x1 = 80, z0 = -916, z1 = -912.5, y = 0.8 },
+				{ x0 = 100, x1 = 102, z0 = -925, z1 = -921.5, y = 0.8 },
+				{ x0 = 100, x1 = 102, z0 = -916, z1 = -912.5, y = 0.8 },
+			},
+		},
+	},
+	PiazzaTerraceLitter = {
+		{
+			name = "Piazza Kitchen terrace",
+			coverage = 0.65,
+			minSeconds = 5,
+			areas = {
+				{ x0 = 111, x1 = 127, z0 = -920.7, z1 = -916.3, y = 0.8 }, -- between the rows
+				{ x0 = 133, x1 = 149, z0 = -920.7, z1 = -916.3, y = 0.8 },
+				{ x0 = 118, x1 = 120, z0 = -925, z1 = -921.5, y = 0.8 }, -- and between the tables
+				{ x0 = 118, x1 = 120, z0 = -916, z1 = -912.5, y = 0.8 },
+				{ x0 = 140, x1 = 142, z0 = -925, z1 = -921.5, y = 0.8 },
+				{ x0 = 140, x1 = 142, z0 = -916, z1 = -912.5, y = 0.8 },
+			},
+		},
+	},
+	GrillTerraceLitter = {
+		{
+			name = "WB Grill terrace",
+			coverage = 0.6,
+			minSeconds = 5,
+			areas = {
+				{ x0 = 151, x1 = 181, z0 = -920.7, z1 = -916.3, y = 0.8 }, -- between the rows
+				{ x0 = 157.75, x1 = 159.75, z0 = -923.5, z1 = -921, y = 0.8 }, -- and between the tables
+				{ x0 = 157.75, x1 = 159.75, z0 = -916.5, z1 = -914, y = 0.8 },
+				{ x0 = 165, x1 = 167, z0 = -923.5, z1 = -921, y = 0.8 },
+				{ x0 = 165, x1 = 167, z0 = -916.5, z1 = -914, y = 0.8 },
+				{ x0 = 172.25, x1 = 174.25, z0 = -923.5, z1 = -921, y = 0.8 },
+				{ x0 = 172.25, x1 = 174.25, z0 = -916.5, z1 = -914, y = 0.8 },
+			},
+		},
+	},
+	RowFrontWalkLitter = {
+		{
+			name = "Restaurant Row front walk",
+			coverage = 0.55,
+			minSeconds = 5,
+			areas = { -- (as its sweep's, Config/Floors)
+				{ x0 = 30.4, x1 = 189.6, z0 = -910, z1 = -905.4, y = 0.8 },
+				{ x0 = 40.4, x1 = 46.6, z0 = -926, z1 = -910, y = 0.8 },
+				{ x0 = 87.4, x1 = 92.6, z0 = -926, z1 = -910, y = 0.8 },
+				{ x0 = 127.4, x1 = 132.6, z0 = -926, z1 = -910, y = 0.8 },
+				{ x0 = 181.6, x1 = 189.6, z0 = -926, z1 = -910, y = 0.8 },
+				{ x0 = 30.4, x1 = 39.2, z0 = -905.4, z1 = -862.5, y = 0.8 },
+			},
+		},
+	},
+	RowBackYards = {
+		{
+			name = "Restaurant Row back yards",
+			coverage = 0.25,
+			minSeconds = 50,
+			areas = {
+				{ x0 = 40.5, x1 = 189.5, z0 = -867.2, z1 = -863.2, y = 0.8 }, -- along the service lane
+				{ x0 = 49, x1 = 101, z0 = -871.6, z1 = -867.2, y = 0.8 }, -- and between the bin stores
+				{ x0 = 109, x1 = 141, z0 = -871.6, z1 = -867.2, y = 0.8 },
+				{ x0 = 149, x1 = 181, z0 = -871.6, z1 = -867.2, y = 0.8 },
+			},
+		},
+	},
 } :: { [string]: { Place } }
 
 -- (Wave A) The litter places a job works: its own (BY_JOB), or its customer's address's (PLACES),

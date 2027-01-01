@@ -1,6 +1,6 @@
 # What callers say: Level 16, the bike lanes and Restaurant Row
 
-*(Gameplay Development, 2026-12-31, for Julie. No player hears any of it yet.)*
+*(Gameplay Development, 2026-12-31, for Julie. **Approved 2027-01-01** (`docs/world/APPROVALS_2027-01-01.md`): "callers lines and dog bowls approved". No player hears any of it yet. The lines are in the code word for word, and a test holds them to this page.)*
 
 **In short:** 23 lines to read: ten for Level 16, two for the later bike lanes and eleven for Restaurant Row, with the four owners' greetings and a few thank-you messages. Everything can still change.
 

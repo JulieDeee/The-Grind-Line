@@ -232,6 +232,20 @@ MessageTexts.FAMILY = {
 	CenterClassroom = "Inside",
 	CenterTestRoom = "Inside",
 	CenterOpenHouse = "Inside",
+	-- (Levels 18 and 19) Restaurant Row
+	RowWindows = "Windows",
+	CoffeeTerrace = "Terrace",
+	BakeryTerrace = "Terrace",
+	PiazzaTerrace = "Terrace",
+	GrillTerrace = "Terrace",
+	RestaurantRowRound = "Delivery",
+	MealsOut = "Delivery",
+	RowFrontWalk = "Sweeping",
+	RowBackYards = "Outside",
+	CoffeeInside = "Dining",
+	BakeryInside = "Dining",
+	PiazzaInside = "Dining",
+	GrillInside = "Dining",
 	WillowYardsOneToThree = "Lawn",
 	WillowYardsFourToSix = "Lawn",
 	WillowYardsSevenToNine = "Lawn",
@@ -383,6 +397,27 @@ MessageTexts.THANKS = {
 		good = {
 			"Thanks for painting the bike lane.",
 			"The bike lane looks much better. Thanks!",
+		},
+	},
+	-- (Levels 18 and 19) Restaurant Row's terraces, and its four insides (Julie, 2027-01-01)
+	Terrace = {
+		great = {
+			"Every table outside is spotless. Thank you!",
+			"Our terrace filled up as soon as you'd finished. Thank you!",
+		},
+		good = {
+			"Thanks for wiping the tables down.",
+			"The terrace looks much better. Thanks!",
+		},
+	},
+	Dining = {
+		great = {
+			"The whole place is spotless. Thank you!",
+			"Everything shines in here now. Thank you!",
+		},
+		good = {
+			"Thanks for all the cleaning today.",
+			"It looks much better in here. Thanks!",
 		},
 	},
 	Forklift = {
@@ -744,6 +779,14 @@ MessageTexts.WESTBRIDGE_INTROS = {
 		about = { "Ingram" },
 		text = "We supply the driving academy in Commerce Park. Mrs. Ingram runs a tidy ship there and could use your help.",
 		button = directions("the T&L Academy", "TransportAcademy"),
+	},
+	-- Level 18: Restaurant Row's four owners, in one message, as the Motor Row managers (PROPOSED, 2027-01-01: not
+	-- among the lines Julie has read yet; nobody gets it before Level 18 opens)
+	{
+		from = "Moretti",
+		about = { "Sterling", "Nakamura", "Romano", "Marshall" },
+		text = "Restaurant Row is open on Bridge Square! Ms. Sterling, Ms. Nakamura, Mr. Romano and Mr. Marshall all need good help, so I gave them your name.",
+		button = directions("Restaurant Row", "RestaurantRow"),
 	},
 } :: { WestbridgeIntro }
 

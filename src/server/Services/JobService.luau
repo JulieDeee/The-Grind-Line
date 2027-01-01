@@ -1147,7 +1147,7 @@ function SiteMakers.addFloorSites(markers: Folder)
 			keepOut = place.keepOut,
 			rooms = if place.rooms then place.areas else nil,
 			lead = if place.lead then Vector3.new(place.lead[1], place.y, place.lead[2]) else nil,
-			indoor = true,
+			indoor = not place.outdoors,
 		}
 		siteByAddress[key] = id
 	end
@@ -4942,7 +4942,7 @@ local function send(player: Player, message: string?)
 					site.fixtures and site.fixtures.pin
 				) or "Dusty counter" -- (Level 15) "Dusty desk"
 				elseif dirt then stepDef and (LEFT_NAMES[stepDef.kind] or LEFT_NAMES[stepDef.tool])
-					or "Dusty floor"
+					or (if site.indoor then "Dusty floor" else "Dusty walk") -- (Level 19: Restaurant Row's)
 				else pickupName,
 			-- (Level 11, L6) the work, named on the way ("a floor sweep"), whether it's inside, and
 			-- the building's way in, where the guide leads first
