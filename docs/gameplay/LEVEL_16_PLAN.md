@@ -1,10 +1,11 @@
 # Level 16: the plan
 
 *(Gameplay Development, 2026-12-31. The eight jobs are approved: seven by Julie on 2026-12-28, `JOB_LIST_BY_LEVEL.md`, all nine questions, and the bike lane on 2026-12-31, APPROVALS_2026-12-31 item 20. They're built on disk behind their own switch,
-`Levels.LEVEL_16`, off, like Level 15's. Nothing here goes into Studio before Executive Development names a turn, and nothing opens without Julie's word.)*
+`Levels.LEVEL_16`, off, like Level 15's. Their first Studio turn was on 2027-01-01, by Executive Development's order; nothing opens without Julie's word.)*
 
 **In short**
-- **All eight are written, switched off,** and tested on disk (2026-12-31). None has been played or timed in Studio yet.
+- **All eight are played and timed in Studio** (2027-01-01, on a phone view, switched on for the plays only). They're in Edit, switched off and not saved. Times, and what each job would pay by them: section 8.
+- **Six of the eight are quicker than their approved pay stands for,** and that is Julie's to decide. No pay has been changed.
 - **Nothing is missing on the map for Level 16.** The field and the dogs' five spots were looked at in Studio on 2026-12-31, and both are as planned.
 - **One thing had to move, on paper only:** the wedding stood round a tree (section 2).
 - **Julie's list is in section 4.** None of it stops the building.
@@ -83,10 +84,10 @@ The dog then settles by its bowl, the marker goes, and the bar says "2 of 5 dogs
 
 | # | Question | My recommendation |
 |---|---|---|
-| 1 | **The callers' lines for Level 16,** ten in all, on one page with the later bike lanes' and Restaurant Row's (`CALLERS_LINES_FOR_JULIE_2026-12-31.md`). Also Dog Visits' four thank-you messages and its buttons | **Yes, as written** |
+| 1 | **The callers' lines for Level 16,** ten in all, on one page with the later bike lanes' and Restaurant Row's (`CALLERS_LINES_FOR_JULIE_2026-12-31.md`). Also Dog Visits' four thank-you messages and its buttons | **Approved 2027-01-01** ("callers lines and dog bowls approved") |
 | 2 | **The XP from Level 15 to 16** | **8,000** (below) |
-| 3 | **The two dog bowls,** which Julie wants to see in pictures first. World took them on 2026-12-31; Executive Development has them | **Yes** |
-| 4 | **Any job whose measured time doesn't fit its approved pay,** with the old and new figures. The field's pay is one of these from the start | after the timings |
+| 3 | **The two dog bowls** | **Approved 2027-01-01,** in Studio the same day |
+| 4 | **Any job whose measured time doesn't fit its approved pay,** with the old and new figures. The field's pay is one of these from the start | **timed 2027-01-01, section 8** |
 
 **The four new lines** (the other five are on that page since 2026-12-28):
 
@@ -136,13 +137,40 @@ The dog then settles by its bowl, the marker goes, and the bar says "2 of 5 dogs
 ## 7. The order
 
 1. **Level 16 on disk, switched off,** with tests that prove nothing changes while it's off. Done 2026-12-31.
-2. **First Studio turn, still switched off:** the eight jobs' code, the bowls on Julie's yes, and each job played through once on a phone.
+2. **First Studio turn, still switched off** (done 2027-01-01)**:** the eight jobs' code, the bowls on Julie's yes, and each job played through once on a phone.
    - **Nothing from the phone's own scripts is needed:** the call card's change is in Studio since version 174.
    - **Main is ahead of Studio on purpose** (Department 12, 2026-12-31): PhoneController, HudController, PropertyApp, CallPage, WalletView, Config/Apps and Config/IconPacks have the Level 17
      business pages there. They stay out. If one of the seven is ever needed, take it from commit 547127a8 or ask Department 12.
    - **Take every script of this turn from commit 5412b2ec, not from main** (Gameplay, 2026-12-31). The company's server part is on main since then, switched off (`Levels.COMPANIES`), and it changed
      CallService, EconomyService, JobService, MessageService, PropertyService, `Server` (init), Config/Achievements, Config/Calls, Config/Economy, Config/Levels, Net, AchievementLogic, Dialogue and Metrics.
      It goes into Studio in a turn of its own.
-3. **The timings,** each job at least twice with the free tools.
+3. **The timings,** each job at least twice with the free tools. Done 2027-01-01 (section 8).
 4. **Julie's answers in, then QA with the switch on,** then a save of its own to open it.
 5. **Then Levels 17, 18 and 19,** in that order: `LEVEL_17_PLAN.md` and `LEVEL_18_AND_19_PLAN.md`, both written 2026-12-31.
+
+
+## 8. Timed in Studio, 2027-01-01
+
+Level 16 on in the plays only, an iPhone held sideways, the free tools, along the guide's own path, at 57 to 60 frames a second. Time the test walker lost against furniture is taken out. Every job finished at 100% quality and
+paid what was approved.
+
+| Job | Timed (s) | Counts as | Approved | By the time |
+|---|---|---|---|---|
+| Party Linens | 105.8, 106.2 | 105 | $220, 165 XP | the same |
+| Bike lane, Market Street | 98.1, 104.7 | 105 | $220, 165 XP | the same |
+| **Classroom and Forecourt** | 112, 114, 138, 124 | 120 | $315, 180 XP (150 s) | $250, 150 XP |
+| **Wedding Setup** | 120.1, 117.8 | 120 | $315, 225 XP (150 s) | $250, 185 XP |
+| **Trail Grounds** | 178.4, 179.7 | 180 | $405, 280 XP (195 s) | $375, 265 XP |
+| **The Green** | 195.0, 198.2 | 195 | $530, 290 XP (255 s) | $405, 230 XP |
+| **Dog Visits** | 104.6, 105.6 | 105 | $315, 225 XP (150 s) | $220, 165 XP |
+| **The field,** each of three stops | 178.5, 175.2; 182.8, 178.0; 182.1, 173.3 | 180 | none yet: $440, 245 XP stand in (210 s) | $375, 215 XP; in all $1,125, 645 XP |
+
+- **Two ways to settle the six:** the pay follows the time, or the work is made longer and the approved pay stays, as at Level 15 (`LEVEL_15_BUILD.md`). The field's pay was always "by the time".
+- **The classroom's four runs differ** because the test walker catches on the desks, so its time is the least certain of the eight.
+- **The 8,000 XP from 15 to 16 doesn't depend on these times:** it's earned at Level 15, before any of the eight rings.
+
+**Mended in this turn: the gold trail at the Community Center.** Roblox's route finder takes the open doorway between the classroom and the lobby for a wall, and now and then the shut front door too, so the dots
+pointed at the wall. The trail is told both now (`Config/Porches` ROOMS, `Util/GuideRoute`). Checked in Studio with the job on, in and out, and the live Level 15 lobby job is led by the side door as before. The lobby's
+other doorway, to the test room, has the same fault and is left alone: the lobby job's time was taken with the way round. It wants the same entry when Level 17's Test Room job goes in.
+
+**Not checked in Studio:** a rider going round the closed lane's cones, Dog Visits by bike, two players at once, a real phone.

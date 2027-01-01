@@ -195,4 +195,7 @@ return {
 	WelcomeSignGarden = { work = 120.7, min = 35, now = 79.9 },
 	CommerceWayBeds = { work = 110.6, min = 30, now = 75 }, -- (now: reckoned)
 	CreekTrailLeaves = { work = 120.2, min = 50 }, -- 110.2 played, with 12 flowers fewer to water
+	-- Level 16 (2027-01-01). The other six wait for Julie's word on their pay (docs/gameplay/LEVEL_16_PLAN.md, section 8)
+	PartyLinens = { work = 106.0, min = 45 },
+	MarketBikeLanePainting = { work = 101.4, min = 45 },
 }

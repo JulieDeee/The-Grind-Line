@@ -176,6 +176,67 @@ function Porches.way(from: Spot, to: Spot): { before: { Spot }, after: { Spot },
 	return { before = before, after = after, whole = false }
 end
 
+-- (2027-01-01) Rooms whose doorway the route finder can't be trusted on, so the trail pointed at the wall beside it
+-- (the Community Center, found in Studio with Level 16 on): the classroom's open doorway always reads as a wall, and
+-- the shut front door does now and then, on the player's own screen only. `inside` and `outside`: a step before the
+-- doorway on either side, straight across from each other. The inner room first, then the one it opens on to.
+-- The lobby's other doorway, to the test room, reads as a wall too, but the live Level 15 job's time was taken with
+-- the way round, so it stays as it is until that job is timed again.
+export type Room = {
+	x0: number,
+	x1: number,
+	z0: number,
+	z1: number,
+	y: number, -- the floor
+	inside: { number },
+	outside: { number },
+}
+Porches.ROOMS = {
+	-- the classroom (its doorway to the lobby: x 67.7 to 72.3, z -136.2 to -133.9)
+	{
+		x0 = 61,
+		x1 = 91.2,
+		z0 = -158,
+		z1 = -136,
+		y = 1.45,
+		inside = { 70, -139 },
+		outside = { 70, -131 },
+	},
+	-- the lobby (the front door: x 46.5, z -120.2 to -115.8)
+	{
+		x0 = 46.9,
+		x1 = 85.4,
+		z0 = -134.4,
+		z1 = -102,
+		y = 1.45,
+		inside = { 52, -118 },
+		outside = { 41, -118 },
+	},
+} :: { Room }
+
+-- The two ends of the doorway between two places, this side's first, if just one of them is in such a room.
+function Porches.doorway(from: Spot, to: Spot): (Spot?, Spot?)
+	local function within(room: Room, at: Spot): boolean
+		return at.x >= room.x0
+			and at.x <= room.x1
+			and at.z >= room.z0
+			and at.z <= room.z1
+			and math.abs(at.y - room.y) < 6
+	end
+	for _, room in Porches.ROOMS do
+		local leaving = within(room, from)
+		if leaving ~= within(room, to) then
+			local inside = { x = room.inside[1], y = room.y, z = room.inside[2] }
+			local outside = { x = room.outside[1], y = room.y, z = room.outside[2] }
+			if leaving then
+				return inside, outside
+			end
+			return outside, inside
+		end
+	end
+	return nil, nil
+end
+
 -- A route the search made over a porch, though neither of its ends is on it, led round on the lawn before the
 -- flower beds instead (while the leaves were blown at number 2 the trail went over the railing). `from`: where the
 -- route begins. The same list back when it stays off every porch, or goes through the house's own front door.

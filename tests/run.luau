@@ -33335,6 +33335,71 @@ do
 		return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
 	end
 
+	-- (2027-01-01, in Studio with Level 16 on) The route finder takes the classroom's open doorway for a wall, and now
+	-- and then the shut front door, so the dots pointed at the wall. The trail is told both (Config/Porches ROOMS).
+	test("guide: the trail goes through the Community Center classroom's doorway, both ways", function()
+		local Porches = require("../src/shared/Config/Porches")
+		local Floors = require("../src/shared/Config/Floors")
+		local room, lobby = Porches.ROOMS[1], Porches.ROOMS[2]
+		-- both read as shut off: the classroom behind its wall at z -136, and the lobby behind the one at x 46.5
+		local function inLobby(x, z)
+			return x > 46.5 and x < 86 and z > -136 and z < -101
+		end
+		local w = flatWorld(function(x, z)
+			if z < -136 and z > -158.5 and x > 60.5 and x < 91.5 then
+				return "room"
+			end
+			return if inLobby(x, z) then "lobby" else "open"
+		end)
+		w.doorway = Porches.doorway
+		local function crosses(from, to, doors, label)
+			local plan = GuideRoute.plan(w, from, to, nil)
+			eq(plan.whole, true, label)
+			eq(plan.straight, false, label)
+			eq(ends(plan, to), true, `{label}: to the end`)
+			eq(w.slow, 0, `{label}: no search that fails`)
+			local last, through = from, 0
+			for _, p in plan.points do
+				eq(close(last, p) <= GuideRoute.SPACING * 1.5 + 0.01, true, `{label}: no hole`)
+				if last.x > 60 and p.x > 60 and (last.z + 136) * (p.z + 136) < 0 then
+					through += 1
+					eq(math.abs(p.x - 70) < 1.6 and math.abs(last.x - 70) < 1.6, true, `{label}: in the doorway`)
+				elseif inLobby(last.x, last.z) ~= inLobby(p.x, p.z) then
+					through += 1
+					eq(math.abs(p.z + 118) < 1.6 and math.abs(last.z + 118) < 1.6, true, `{label}: by the front door`)
+				end
+				last = p
+			end
+			eq(through, doors, `{label}: through each door once`)
+			return plan
+		end
+		crosses(at(66, -144), at(32, -127), 2, "out to the bricks")
+		crosses(at(88, -152), at(32, -127), 2, "from behind the desks")
+		crosses(at(8, -118), at(66, -144), 2, "in from the street")
+		crosses(at(60, -116), at(84, -150), 1, "from the lobby to the classroom, not out by the front door")
+		crosses(at(84, -150), at(60, -116), 1, "and back")
+		crosses(at(8, -118), at(60, -116), 1, "from the street to the lobby")
+		crosses(at(60, -116), at(32, -127), 1, "from the lobby to the street")
+		-- in the doorway already: on, never back to this side of it first
+		local plan = crosses(at(70, -136.5), at(32, -127), 2, "in the doorway")
+		eq(plan.points[1].z > -136.5, true, "not back into the room")
+		-- within the room, or nowhere near it: nothing changes
+		eq(Porches.doorway(at(66, -144), at(88, -152)), nil)
+		eq(Porches.doorway(at(60, -116), at(75, -108)), nil)
+		eq(Porches.doorway(at(8, -118), at(32, -127)), nil)
+		eq(Porches.doorway({ x = 66, y = 20, z = -144 }, at(8, -118)), nil, "not from over its roof")
+		-- the room is the one that's swept, and either end of the doorway is clear of its walls
+		for _, area in Floors.BY_JOB.CenterClassroom.areas do
+			eq(area.x0 > room.x0 and area.x1 < room.x1 and area.z0 > room.z0 and area.z1 < room.z1, true)
+		end
+		eq(room.y, Floors.BY_JOB.CenterClassroom.y)
+		eq(Porches.doorway(at(70, -139), at(70, -131)) ~= nil, true, "one end inside, one out")
+		eq(Porches.doorway(at(52, -118), at(41, -118)) ~= nil, true, "and the front door's")
+		for _, area in Floors.BY_JOB.CenterLobbyWindows.areas do
+			eq(area.x0 > lobby.x0 and area.x1 < lobby.x1 and area.z0 > lobby.z0, true, "the lobby that's swept")
+		end
+	end)
+
 	test("guide: a route to the job is one search, and nothing changes", function()
 		local w = flatWorld(function()
 			return "open"

@@ -455,6 +455,7 @@ local function computeRoute(from: Vector3, target: Vector3)
 		roomy = dogs,
 		porch = Porches.way,
 		round = Porches.round,
+		doorway = Porches.doorway,
 	}
 	-- on foot, from the ground, never from the height of a jump
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
