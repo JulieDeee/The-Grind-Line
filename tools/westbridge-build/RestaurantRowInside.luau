@@ -178,6 +178,8 @@ local L = {
 	bakeGlass = look(200, 214, 220, M.Glass, { transparency = 0.6, reflectance = 0.08 }),
 	caseGlass = look(210, 222, 228, M.Glass, { transparency = 0.65, reflectance = 0.1 }),
 	cakeBox = look(246, 212, 92, M.Cardboard, FINE), kraft = look(196, 160, 118, M.Cardboard, FINE),
+	cakeLid = look(250, 224, 124, M.Cardboard, FINE), ribbon = look(250, 250, 246, M.SmoothPlastic, FINE),
+	kraft2 = look(176, 140, 100, M.Cardboard, FINE), butterFine = look(244, 210, 104, M.SmoothPlastic, FINE),
 	crust = look(196, 140, 76, M.SmoothPlastic, FINE), tub = look(240, 240, 236, M.Plastic, FINE),
 	-- Piazza Kitchen: olive-green leather, walnut, cream cloths (no Fabric), cream tiles with a terracotta band
 	olive = look(92, 102, 60, M.Leather), walnut = look(92, 62, 40, M.Wood), cloth = look(242, 234, 214),
@@ -209,27 +211,30 @@ local L = {
 	bulb = look(255, 226, 170, M.Neon, FINE), panelGlow = look(250, 248, 240, M.Neon, FINE),
 	doorGreen = look(47, 74, 58), doorWhite = look(246, 244, 238), doorOlive = look(65, 96, 63), doorBlack = look(34, 34, 36),
 }
--- what stands on the store shelves, bottom to top: { looks, length, height }
+-- what stands on the store shelves, bottom to top. Each board holds lots `len` long and `h` high, in turn of `kinds`
+-- and `looks`: "sack" (a gathered top and a printed band round it), "carton" (taped, a label on both faces), "tubs"
+-- (round, with lids), "cups" (sleeves of cups), "bottles", or "lib:<name>" (the library's grocery row). So a shelf reads
+-- as stock, not as coloured blocks (Executive Development, 2027-01-01: Julie's rule that props look real)
 local STOCK = {
 	coffee = {
-		{ { goods(150, 112, 72, M.Cardboard), goods(120, 84, 52, M.Cardboard) }, 1.2, 0.9 }, -- coffee beans in sacks
-		{ { goods(246, 246, 242, M.SmoothPlastic), goods(236, 232, 224, M.Cardboard) }, 0.9, 1.1 }, -- cups and lids
-		{ { goods(150, 86, 36, M.Glass, { transparency = 0.2 }), goods(196, 60, 52, M.Glass, { transparency = 0.2 }), goods(74, 110, 168, M.Plastic) }, 0.8, 0.9 }, -- syrups, milk crates
+		{ kinds = { "sack" }, len = 1.2, h = 0.9, looks = { goods(150, 112, 72, M.Cardboard), goods(120, 84, 52, M.Cardboard) }, band = goods(46, 84, 62) }, -- coffee beans, a green print
+		{ kinds = { "cups", "carton" }, len = 0.9, h = 1.1, looks = { goods(246, 246, 242, M.SmoothPlastic), goods(236, 232, 224, M.Cardboard) } }, -- cups, boxes of lids
+		{ kinds = { "bottles", "bottles", "tubs" }, len = 0.8, h = 0.9, looks = { goods(150, 86, 36, M.Glass, { transparency = 0.2 }), goods(196, 60, 52, M.Glass, { transparency = 0.2 }), goods(240, 240, 236, M.Plastic) }, lid = goods(74, 110, 168) }, -- syrups, milk powder
 	},
 	bakery = {
-		{ { goods(236, 228, 208, M.Cardboard), goods(244, 241, 234, M.Cardboard) }, 1.4, 0.8 }, -- flour and sugar sacks
-		{ { goods(184, 148, 104, M.Cardboard), goods(246, 212, 92, M.Cardboard) }, 1.2, 1.0 }, -- boxes, flat cake boxes
-		{ { goods(206, 178, 138, M.Cardboard), goods(240, 240, 236, M.Plastic) }, 1.0, 0.9 },
+		{ kinds = { "sack" }, len = 1.4, h = 0.8, looks = { goods(236, 228, 208, M.Cardboard), goods(244, 241, 234, M.Cardboard) }, band = goods(74, 110, 168) }, -- flour and sugar, a blue print
+		{ kinds = { "carton" }, len = 1.2, h = 1.0, looks = { goods(184, 148, 104, M.Cardboard) } }, -- boxes
+		{ kinds = { "tubs" }, len = 1.0, h = 0.9, looks = { goods(240, 240, 236, M.Plastic) }, lid = goods(244, 210, 104) }, -- tubs of fillings
 	},
 	cold = {
-		{ { goods(240, 240, 236, M.Plastic), goods(214, 226, 236, M.Plastic) }, 1.2, 0.8 }, -- butter, cream, tubs
-		{ { goods(240, 240, 236, M.Plastic) }, 1.1, 0.7 },
-		{ { goods(246, 212, 92, M.Cardboard), goods(240, 240, 236, M.Plastic) }, 1.0, 0.8 },
+		{ kinds = { "tubs" }, len = 1.2, h = 0.8, looks = { goods(240, 240, 236, M.Plastic), goods(214, 226, 236, M.Plastic) }, lid = goods(74, 110, 168) }, -- butter, cream
+		{ kinds = { "tubs" }, len = 1.1, h = 0.7, looks = { goods(240, 240, 236, M.Plastic) }, lid = goods(244, 210, 104) },
+		{ kinds = { "carton" }, len = 1.0, h = 0.8, looks = { goods(240, 240, 236, M.Cardboard) } },
 	},
 	trattoria = {
-		{ { goods(236, 228, 208, M.Cardboard), goods(206, 178, 138, M.Cardboard) }, 1.4, 0.8 }, -- flour
-		{ { goods(180, 52, 40, M.SmoothPlastic), goods(200, 200, 196, M.SmoothPlastic) }, 0.9, 0.7 }, -- tins of tomatoes
-		{ { goods(40, 66, 44, M.Glass, { transparency = 0.15 }), goods(184, 148, 104, M.Cardboard) }, 1.0, 0.9 }, -- wine, boxes
+		{ kinds = { "sack" }, len = 1.4, h = 0.8, looks = { goods(236, 228, 208, M.Cardboard), goods(206, 178, 138, M.Cardboard) }, band = goods(176, 52, 40) }, -- flour, a red print
+		{ kinds = { "lib:GroceryTinRow", "lib:GroceryJarRow" }, len = 0.9, h = 0.55 }, -- tins of tomatoes, jars
+		{ kinds = { "bottles", "carton" }, len = 1.0, h = 0.9, looks = { goods(40, 66, 44, M.Glass, { transparency = 0.15 }), goods(184, 148, 104, M.Cardboard) } }, -- wine, boxes
 	},
 }
 -- Piazza Kitchen's place settings (Hospitality.placeSetting): a cream ceramic charger, green napkins folded on the
@@ -703,6 +708,28 @@ local function dishRack(parent, at, side, alongX, fill)
 	end
 	return m
 end
+-- a buttercup-yellow cake box in x0..x1, z0..z1 on y, h high: its body, a paler lid a little wider, a white ribbon round
+-- it both ways and a bow; walk-through (it was one yellow block: Executive Development, 2027-01-01)
+local function cakeBox(parent, x0, z0, x1, z1, y, h)
+	R(parent, "CakeBox", x0 + 0.02, z0 + 0.02, x1 - 0.02, z1 - 0.02, y, y + h - 0.1, L.cakeBox)
+	R(parent, "CakeBoxLid", x0, z0, x1, z1, y + h - 0.14, y + h, L.cakeLid)
+	local cx, cz = (x0 + x1) / 2, (z0 + z1) / 2
+	R(parent, "Ribbon", x0 - 0.005, cz - 0.035, x1 + 0.005, cz + 0.035, y, y + h + 0.005, L.ribbon)
+	R(parent, "Ribbon", cx - 0.035, z0 - 0.005, cx + 0.035, z1 + 0.005, y, y + h + 0.005, L.ribbon)
+	for _, d in { -0.08, 0.08 } do Build.part(parent, "Bow", V(0.13, 0.13, 0.13), CFrame.new(cx + d, y + h + 0.05, cz), with(L.ribbon, { shape = BALL })) end
+end
+-- the wrapping counter's paper bags at (x0, z0) on y: a pile of six flat ones, a little askew, and one standing open with
+-- its top folded down, printed round in butter yellow; walk-through
+local function paperBags(parent, x0, z0, y)
+	for k = 0, 5 do
+		local d = if k % 2 == 0 then 0 else 0.03
+		R(parent, "FlatBag", x0 + d, z0 + d, x0 + 0.6 + d, z0 + 0.42 + d, y + k * 0.035, y + (k + 1) * 0.035, if k % 2 == 0 then L.kraft else L.kraft2)
+	end
+	local bx0, bz0 = x0 + 0.72, z0 + 0.1
+	R(parent, "PaperBag", bx0 + 0.02, bz0, bx0 + 0.52, bz0 + 0.3, y, y + 0.62, L.kraft)
+	R(parent, "BagFold", bx0, bz0 - 0.01, bx0 + 0.54, bz0 + 0.31, y + 0.62, y + 0.72, L.kraft2)
+	R(parent, "BagPrint", bx0 + 0.01, bz0 - 0.01, bx0 + 0.53, bz0 + 0.31, y + 0.22, y + 0.36, L.butterFine)
+end
 -- a hand-wash basin with its back on a wall (The Copper Spoon's), its front `front`
 local function handWash(parent, r, front)
 	local m = WB.model(parent, "HandWash")
@@ -725,23 +752,71 @@ local function worktable(parent, name, r, topLook, h, open)
 	end
 	return m
 end
--- goods along a board at y, their fronts 0.15 in: boxes `len` long, 0.15 apart, `h` high (every third a little lower),
--- in turn of `looks`; walk-through (the shelving's guard stands round them)
-local function goodsRow(parent, r, y, looks, len, h)
+-- one lot of goods (a STOCK kind) in the box a0..a1 along a board, b0..b1 across it, from y, h high; lk its look, row
+-- its STOCK row (its band and lid looks), front the way a library row faces. Walk-through (the shelving's guard stands
+-- round them)
+local TAPE, LABEL = goods(206, 170, 120, M.SmoothPlastic), goods(246, 244, 238, M.SmoothPlastic)
+local function lot(parent, kind, alongX, a0, a1, b0, b1, y, h, lk, row, front)
+	local function box(name, s0, s1, c0, c1, y0, y1, l)
+		if alongX then return R(parent, name, s0, c0, s1, c1, y0, y1, l) end
+		return R(parent, name, c0, s0, c1, s1, y0, y1, l)
+	end
+	local function at(s, c) return if alongX then V(s, 0, c) else V(c, 0, s) end
+	local am, bm, len, dep = (a0 + a1) / 2, (b0 + b1) / 2, a1 - a0, b1 - b0
+	if kind == "sack" then
+		box("Sack", a0 + 0.05, a1 - 0.05, b0 + 0.05, b1 - 0.05, y, y + h * 0.82, lk)
+		box("SackTop", a0 + len * 0.15, a1 - len * 0.15, b0 + dep * 0.25, b1 - dep * 0.25, y + h * 0.82, y + h, lk)
+		box("SackPrint", a0 + 0.03, a1 - 0.03, b0 + 0.03, b1 - 0.03, y + h * 0.34, y + h * 0.52, row.band or LABEL)
+	elseif kind == "carton" then
+		box("Carton", a0, a1, b0, b1, y, y + h, lk)
+		box("Tape", a0 - 0.01, a1 + 0.01, bm - 0.08, bm + 0.08, y, y + h + 0.01, TAPE)
+		box("Label", am - len * 0.2, am + len * 0.2, b0 - 0.01, b1 + 0.01, y + h * 0.45, y + h * 0.75, LABEL)
+	elseif kind == "tubs" or kind == "cups" then
+		local rad = math.min(dep / 2 - 0.05, if kind == "cups" then 0.2 else 0.3)
+		local n = math.max(1, math.floor(len / (2 * rad + 0.06)))
+		for i = 1, n do
+			local c = at(a0 + (i - 0.5) * len / n, bm)
+			if kind == "tubs" then
+				WB.disc(parent, "Tub", c, rad, y, y + h * 0.85, lk)
+				WB.disc(parent, "Lid", c, rad + 0.02, y + h * 0.85, y + h * 0.92, row.lid or LABEL)
+			else
+				WB.disc(parent, "Cups", c, rad * 0.8, y, y + h * 0.9, lk)
+				WB.disc(parent, "CupRim", c, rad, y + h * 0.9, y + h, lk)
+			end
+		end
+	elseif kind == "bottles" then
+		local n = math.max(1, math.floor(len / 0.3))
+		for i = 1, n do
+			local c = at(a0 + (i - 0.5) * len / n, bm)
+			WB.disc(parent, "Bottle", c, 0.12, y, y + h * 0.7, lk)
+			WB.disc(parent, "Neck", c, 0.045, y + h * 0.7, y + h, lk)
+		end
+	elseif kind:sub(1, 4) == "lib:" then
+		lib(parent, kind:sub(5), at(am, bm) + V(0, y, 0), front or (if alongX then N else W), { height = h }, "tiny")
+	else
+		box("Stock", a0, a1, b0, b1, y, y + h, lk)
+	end
+end
+-- goods along a board at y, 0.15 in from its edges: lots of the STOCK row `row`, row.len long and 0.15 apart, row.h high
+-- (every third a little lower)
+local function goodsRow(parent, r, y, row, front)
 	local alongX = r[3] - r[1] > r[4] - r[2]
 	local a0, a1 = if alongX then r[1] else r[2], if alongX then r[3] else r[4]
 	local b0, b1 = if alongX then r[2] else r[1], if alongX then r[4] else r[3]
+	local len = row.len
 	local n = math.max(1, math.floor((a1 - a0 - 0.15) / (len + 0.15)))
 	local s = a0 + (a1 - a0 - (n * len + (n - 1) * 0.15)) / 2
 	for k = 1, n do
-		local top = y + h * (if k % 3 == 0 then 0.8 else 1)
-		local lk = looks[(k - 1) % #looks + 1]
-		if alongX then R(parent, "Stock", s, b0 + 0.15, s + len, b1 - 0.15, y, top, lk) else R(parent, "Stock", b0 + 0.15, s, b1 - 0.15, s + len, y, top, lk) end
+		local h = row.h * (if k % 3 == 0 then 0.8 else 1)
+		local kind = row.kinds[(k - 1) % #row.kinds + 1]
+		local lk = row.looks and row.looks[(k - 1) % #row.looks + 1]
+		lot(parent, kind, alongX, s, s + len, b0 + 0.15, b1 - 0.15, y, h, lk, row, front)
 		s += len + 0.15
 	end
 end
--- Shelving (The Copper Spoon's): end panels, four boards, goods on the lower three, in its ClimbGuard to the ceiling
-local function shelving(parent, r, high, lk, stock)
+-- Shelving (The Copper Spoon's): end panels, four boards, goods on the lower three (the library's rows facing `front`),
+-- in its ClimbGuard to the ceiling
+local function shelving(parent, r, high, lk, stock, front)
 	local m = WB.model(parent, "Shelving")
 	local x0, z0, x1, z1 = r[1], r[2], r[3], r[4]
 	local top = FLOOR + high
@@ -753,7 +828,7 @@ local function shelving(parent, r, high, lk, stock)
 	for k, y in { FLOOR + 0.5, FLOOR + 2.5, FLOOR + 4.5, top } do
 		R(m, "Shelf", x0, z0, x1, z1, y - 0.1, y, lk)
 		local row = stock and stock[k]
-		if row then goodsRow(m, r, y, row[1], row[2], row[3]) end
+		if row then goodsRow(m, r, y, row, front) end
 	end
 	guard(m, "ClimbGuard", x0, z0, x1, z1, FLOOR, CEIL)
 	return m
@@ -833,15 +908,36 @@ local function walkIn(parent, r, side, d0, d1, stock)
 	guard(m, "OverTop", x0, z0, x1, z1, top, CEIL)
 	return m
 end
--- a hood over a range or a grill line in r: the canopy y0..y1 (lit strips under it, Neon), a duct to the ceiling, an
--- unseen guard over it
+-- a hood over a range or a grill line in r, its front north and its back on the wall, y0..y1: an open canopy (a skirt on
+-- its front and ends, a roof sloping to the room, a steel edge along its foot), under it a lit strip (Neon) and the grease
+-- filters slanting up to the wall, in panels; a duct with a collar to the ceiling; an unseen guard over it. (It was one
+-- box, which read as a block: Executive Development, 2027-01-01)
 local function hood(parent, r, y0, y1, lk)
 	local m = WB.model(parent, "Hood")
-	local cx = (r[1] + r[3]) / 2
-	R(m, "Canopy", r[1], r[2], r[3], r[4], y0, y1, lk or L.steel)
-	R(m, "HoodLight", r[1] + 0.4, r[2] + 0.3, r[3] - 0.4, r[2] + 0.45, y0 - 0.04, y0, L.glow)
-	R(m, "Duct", cx - 1.0, r[4] - 1.6, cx + 1.0, r[4], y1, CEIL, lk or L.steel)
-	guard(m, "OverTop", r[1], r[2], r[3], r[4], y1, CEIL)
+	lk = lk or L.steel
+	local x0, z0, x1, z1 = r[1], r[2], r[3], r[4]
+	local cx, top = (x0 + x1) / 2, y1 - 0.5
+	R(m, "Canopy", x0, z0, x1, z0 + 0.08, y0, top, lk)
+	R(m, "Canopy", x0, z0 + 0.08, x0 + 0.08, z1, y0, top, lk)
+	R(m, "Canopy", x1 - 0.08, z0 + 0.08, x1, z1, y0, top, lk)
+	R(m, "Canopy", x0, z0 + 0.08, x1, z1, top - 0.1, top, lk)
+	R(m, "Canopy", x0, z0 + 0.8, x1, z1, top, y1, lk)
+	Build.part(m, "CanopySlope", V(x1 - x0, y1 - top, 0.8), CFrame.new(cx, (top + y1) / 2, z0 + 0.4), with(lk, { class = "WedgePart" }))
+	R(m, "Edge", x0 - 0.02, z0 - 0.02, x1 + 0.02, z0 + 0.06, y0, y0 + 0.12, with(L.steel2, FINE))
+	R(m, "HoodLight", x0 + 0.4, z0 + 0.25, x1 - 0.4, z0 + 0.4, top - 0.14, top - 0.1, L.glow)
+	-- the filters: from 1 off the wall, just above the foot, up to the wall under the roof
+	local lo, hi = V(0, y0 + 0.2, z1 - 1.0), V(0, top - 0.15, z1 - 0.05)
+	local run = hi - lo
+	local tilt = CFrame.new(cx, (lo.Y + hi.Y) / 2, (lo.Z + hi.Z) / 2) * CFrame.Angles(-math.atan2(run.Y, run.Z), 0, 0)
+	local w = x1 - x0 - 0.16
+	Build.part(m, "Filters", V(w, 0.05, run.Magnitude), tilt, with(L.grate, FINE))
+	local panels = math.max(1, math.floor(w / 1.6 + 0.5))
+	for k = 1, panels - 1 do
+		Build.part(m, "FilterSeam", V(0.06, 0.07, run.Magnitude), tilt * CFrame.new(-w / 2 + k * w / panels, 0, 0), with(L.chrome, FINE))
+	end
+	R(m, "Duct", cx - 1.0, z1 - 1.6, cx + 1.0, z1, y1, CEIL, lk)
+	R(m, "DuctCollar", cx - 1.1, z1 - 1.7, cx + 1.1, z1, y1, y1 + 0.2, with(L.steel2, FINE))
+	guard(m, "OverTop", x0, z0, x1, z1, y1, CEIL)
 	return m
 end
 -- A dish station in r, its front `front`: a steel counter (the top at FLOOR + 3), two sinks let into it at one end and
@@ -1188,10 +1284,13 @@ function PLACE.bakery(m)
 	piece(pastryCase(f, AT.B7, 4.4, L.powder, L.white, { "BakeryRollTray", "CateringCakeSmall" }, "B7"), "B7")
 	-- the wrapping counter's paper bags, scale and buttercup-yellow cake boxes, all at its back
 	local wrap = piece(WB.model(f, "Wrapping"), "B8")
-	R(wrap, "PaperBags", 94.9, -894.8, 95.7, -894.15, FLOOR + 3.4, FLOOR + 4.4, L.kraft)
+	-- (a pile of flat paper bags and one standing open, printed in butter yellow, in place of one kraft block:
+	-- Executive Development, 2027-01-01)
+	paperBags(wrap, 94.85, -894.8, FLOOR + 3.4)
 	R(wrap, "Scale", 96.6, -894.9, 97.5, -894.2, FLOOR + 3.4, FLOOR + 3.6, L.whiteFine)
 	R(wrap, "ScalePlate", 96.7, -894.85, 97.4, -894.25, FLOOR + 3.6, FLOOR + 3.65, L.chrome)
-	for n = 0, 2 do R(wrap, "CakeBox", 99.4 + n * 0.04, -895.0, 100.6 + n * 0.04, -894.15, FLOOR + 3.4 + n * 0.55, FLOOR + 3.95 + n * 0.55, L.cakeBox) end
+	R(wrap, "ScaleDisplay", 96.85, -894.93, 97.25, -894.9, FLOOR + 3.44, FLOOR + 3.56, L.blackFine)
+	for n = 0, 2 do cakeBox(wrap, 99.4 + n * 0.04, -895.0, 100.6 + n * 0.04, -894.15, FLOOR + 3.4 + n * 0.55, 0.55) end
 	piece(flap(f, AT.B9, 3.4, L.butter, L.butcher), "B9")
 	piece(breadRack(f, AT.B10, 6.2, BREAD, "B10"), "B10")
 	for _, x in { 77.5, 90.0, 102.5 } do pendant(f, x, -899.5, FLOOR + 8.1, "dome") end
@@ -1217,7 +1316,8 @@ function PLACE.bakery(m)
 	local b21 = piece(worktable(k, "DispatchTable", AT.B21, L.white), "B21")
 	for n = 0, 3 do
 		local x = 72.5 + n * 1.35
-		R(b21, "CakeBox", x, -878.6, x + 1.2, -877.5, FLOOR + 3.0, FLOOR + 3.55 + (n % 2) * 0.55, L.cakeBox)
+		cakeBox(b21, x, -878.6, x + 1.2, -877.5, FLOOR + 3.0, 0.55)
+		if n % 2 == 1 then cakeBox(b21, x + 0.03, -878.6, x + 1.23, -877.5, FLOOR + 3.55, 0.55) end
 	end
 	lib(b21, "CateringCake", V(78.0, FLOOR + 3.0, -877.95), S, { most = V(1.2, 1.2, 1.4) }, "tiny", "B21")
 	lib(b21, "CateringCupcakes", V(79.0, FLOOR + 3.0, -877.95), S, { most = V(0.9, 0.8, 1.4) }, "tiny", "B21")
@@ -1314,7 +1414,7 @@ function PLACE.trattoria(m)
 	local _, t19 = libIn(p19, "CateringCombi", AT.P19, N, 6.0, "solid", "P19", { against = true })
 	guard(p19, "OverTop", AT.P19[1], AT.P19[2], AT.P19[3], AT.P19[4], t19, CEIL)
 	piece(dishStation(k, AT.P20, "S", "plates"), "P20")
-	piece(shelving(k, AT.P21, 6.5, L.steel, STOCK.trattoria), "P21")
+	piece(shelving(k, AT.P21, 6.5, L.steel, STOCK.trattoria, W), "P21")
 	ceilingLight(k, 119.0, -879.5, 3, 1.2)
 	ceilingLight(k, 133.0, -879.5, 3, 1.2)
 
