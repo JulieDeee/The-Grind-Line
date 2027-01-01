@@ -3879,7 +3879,44 @@ Jobs.CollectionRouteFour = routeJob("CollectionRouteFour", {
 -- and the other 2 to 14."): Level 13's painting (J8) on the two stretches of bike lane no driveway
 -- crosses, in front of Town Hall and along Commerce Park (Config/PaintedGround): the green, then the
 -- white line at its edge. Only the painted stretch closes (Config/WorkBarriers), and riders pass in
--- the road.
+-- the road. `level` and `pending`: its own; `wash`: the lane's grime comes off first, with the pressure washer
+-- (Config/PaintedGround's first coat); `line`: a white line at its edge.
+local function bikeLane(id: string, want: { [string]: any })
+	Jobs[id] = commercial("FencePainting", {
+		id = id,
+		displayName = `Bike Lane Painting: {want.street}`,
+		work = "bike lane painting",
+		done = "the bike lane",
+		place = `{want.street}, Westbridge`,
+		order = want.order,
+		unlockLevel = want.level,
+		pending = want.pending,
+		pay = want.pay,
+		xp = want.xp,
+		skills = { PropertyMaintenance = want.skill, CustomerService = 10 },
+		estimatedSeconds = want.seconds,
+		minSeconds = want.min,
+	})
+	local rolled = Jobs[id].steps[1]
+	rolled.surface = "Painted"
+	rolled.reach = 1.4
+	rolled.ahead = 3
+	local line = table.clone(rolled)
+	rolled.label, rolled.tool, rolled.cellSize = "Paint the green", "GreenRoller", 1.65
+	line.label, line.tool, line.cellSize = "Paint the white line", "WhiteRoller", 1.8
+	local steps: { Step } = {}
+	if want.wash then
+		local wash = table.clone(Jobs.PressureWashing.steps[1])
+		wash.label, wash.surface, wash.cellSize = "Wash the bike lane", "Painted", 2.6
+		table.insert(steps, wash)
+	end
+	table.insert(steps, rolled)
+	if want.line then
+		table.insert(steps, line)
+	end
+	Jobs[id].steps = steps
+	Jobs[id].lasting = false -- (as J8: the paint is the map's)
+end
 for id, want in
 	{
 		CommerceBikeLanePainting = {
@@ -3902,30 +3939,8 @@ for id, want in
 		},
 	} :: { [string]: { any } }
 do
-	Jobs[id] = commercial("FencePainting", {
-		id = id,
-		displayName = `Bike Lane Painting: {want.street}`,
-		work = "bike lane painting",
-		done = "the bike lane",
-		place = `{want.street}, Westbridge`,
-		order = want.order,
-		unlockLevel = 14,
-		pending = LEVEL_14_WAITS,
-		pay = want.pay,
-		xp = want.xp,
-		skills = { PropertyMaintenance = want.skill, CustomerService = 10 },
-		estimatedSeconds = want.seconds,
-		minSeconds = want.min,
-	})
-	local rolled = Jobs[id].steps[1]
-	rolled.surface = "Painted"
-	rolled.reach = 1.4
-	rolled.ahead = 3
-	local line = table.clone(rolled)
-	rolled.label, rolled.tool, rolled.cellSize = "Paint the green", "GreenRoller", 1.65
-	line.label, line.tool, line.cellSize = "Paint the white line", "WhiteRoller", 1.8
-	Jobs[id].steps = { rolled, line }
-	Jobs[id].lasting = false -- (as J8: the paint is the map's)
+	want.level, want.pending, want.line = 14, LEVEL_14_WAITS, true
+	bikeLane(id, want)
 end
 
 -- K6. The two homes: Level 13's yard and driveway, then the back fence's weathered boards painted, the
@@ -4460,6 +4475,50 @@ local function waitsAt(level: number): boolean?
 		elseif level == 15 then LEVEL_15_WAITS
 		elseif level == 16 then LEVEL_16_WAITS
 		else true
+end
+
+-- K5b. Three more bike lanes (Julie, 2026-12-31: "approve the bike lanes and the jobs"; docs/gameplay/
+-- BIKE_LANES_AND_RESTAURANT_ROW_JOBS.md), one at 16, at 18 and at 19. The times are estimates until each is played
+-- in Studio; a pay that comes out differently goes to Julie first.
+for id, want in
+	{
+		MarketBikeLanePainting = {
+			order = 222,
+			level = 16,
+			street = "Market Street",
+			wash = true,
+			pay = 220,
+			xp = 165,
+			skill = 90,
+			seconds = 105,
+			min = 45,
+		},
+		NorthAvenueBikeLanePainting = {
+			order = 223,
+			level = 18,
+			street = "North Avenue",
+			pay = 250,
+			xp = 170,
+			skill = 100,
+			seconds = 120,
+			min = 50,
+		},
+		BoulevardBikeLanePainting = {
+			order = 224,
+			level = 19,
+			street = "Westbridge Boulevard",
+			wash = true,
+			line = true,
+			pay = 405,
+			xp = 280,
+			skill = 165,
+			seconds = 195,
+			min = 85,
+		},
+	} :: { [string]: { any } }
+do
+	want.pending = waitsAt(want.level)
+	bikeLane(id, want)
 end
 
 -- M1. Ms. Tran's club plaza ("yes lets move ms trans to 15"): the leaves under its four trees and round its

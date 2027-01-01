@@ -1,9 +1,10 @@
 --!strict
 -- (Level 13; Julie, 2026-12-25: "lets add the 2 smallest painting jobs to level 13") The paint a
 -- painting job rolls fresh on the ground (Config/Jobs surface "Painted"), by job id: two car parks'
--- accessible spaces and, at Level 14, two stretches of bike lane. Each of the job's steps is a coat: the
+-- accessible spaces and, from Level 14, stretches of bike lane. Each of the job's steps is a coat: the
 -- blue, the white wheelchair symbols, then the white stripes beside them; or the green, then the
--- white line at its edge.
+-- white line at its edge. (Level 16) A lane that's washed first has its grime as the first coat, lying
+-- over the worn paint.
 --
 -- The paint itself is the map's own (tools/westbridge-build Sawyer.luau and Academy.luau); nothing in
 -- it changes. A coat only says where it is: worn grey patches lie on it from the start of the job
@@ -102,6 +103,32 @@ PaintedGround.BY_JOB = {
 		coats = {
 			{ top = 0.02, areas = { area(-187, -43, -451, -447) } },
 			{ top = 0.03, lines = { line(-187, -446.8, -43, -446.8) } },
+		},
+	},
+	-- (Levels 16, 18 and 19) Three more, 3 in from the closed lane's ends as well (docs/gameplay/
+	-- BIKE_LANES_AND_RESTAURANT_ROW_NOTES.md): Market Street's south lane east of the MarketSquare crossing, North
+	-- Avenue's north lane, and the boulevard's west lane south of Market Street. The boulevard's gets a white line at
+	-- its edge; the other two streets have none.
+	MarketBikeLanePainting = {
+		ground = "Market Street bike lane",
+		y = 0.2,
+		coats = {
+			{ top = 0.05, areas = { area(121, 255, -1033, -1029) } },
+			{ top = 0.02, areas = { area(121, 255, -1033, -1029) } },
+		},
+	},
+	NorthAvenueBikeLanePainting = {
+		ground = "North Avenue bike lane",
+		y = 0.2,
+		coats = { { top = 0.02, areas = { area(153, 397, -1341, -1337) } } },
+	},
+	BoulevardBikeLanePainting = {
+		ground = "Westbridge Boulevard bike lane",
+		y = 0.2,
+		coats = {
+			{ top = 0.05, areas = { area(-24, -20, -1009, -801) } },
+			{ top = 0.02, areas = { area(-24, -20, -1009, -801) } },
+			{ top = 0.03, lines = { line(-20.2, -1009, -20.2, -801) } },
 		},
 	},
 } :: { [string]: Place }
