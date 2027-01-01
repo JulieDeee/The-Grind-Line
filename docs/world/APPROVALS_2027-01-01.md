@@ -33,3 +33,24 @@ Julie, in one message: **"callers lines and dog bowls approved. go ahead and fin
    - Unchanged: a third of the work, whole-property jobs only, the same pay and XP. Players without a helper earn the same for each job.
    - Still Julie's, each with its own yes: making the Robux product in Creator Hub, the helper's look, and opening it. It's tried on a real phone first.
    - Employees are unaffected: $2,500 of game cash each, at 18 and 20, never Robux.
+
+Julie, in one message: **"yes to 8,000 xp and level 16 pay by the time. and i like the brighter red bar stools"**.
+
+8. **8,000 XP from Level 15 to 16.**
+
+9. **Level 16's pay by the measured time** (`docs/gameplay/LEVEL_16_PLAN.md`, section 8):
+
+   | Job | Pay and XP |
+   |---|---|
+   | Party Linens | $220, 165 XP (as before) |
+   | Bike lane, Market Street | $220, 165 XP (as before) |
+   | Classroom and Forecourt | $250, 150 XP |
+   | Wedding Setup | $250, 185 XP |
+   | Trail Grounds | $375, 265 XP |
+   | The Green | $405, 230 XP |
+   | Dog Visits | $220, 165 XP |
+   | The Community Center field, three stops | $375, 215 XP a stop; $1,125, 645 XP in all |
+
+   Opening Level 16 is still its own yes, after QA.
+
+10. **The bar stools stay bright red,** as they are. This replaces the deep oxblood of APPROVALS_2026-12-31 item 14. The repainted picture isn't uploaded.
