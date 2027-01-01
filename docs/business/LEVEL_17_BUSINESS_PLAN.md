@@ -281,7 +281,7 @@ keeps $168.
 - **The player gets no XP, skill, star, tip or weekly-goal credit** for an employee's stop. Levels can't be bought by hiring.
 - **An employee's stop pays $220 to $315:** the smaller jobs the player has grown past (`COMPANY_HIRING.md` section 3). Without that limit, two employees on the $530 jobs would bring the quickest owner over $2,700 an hour, instead of $1,610.
 - **Two at the most in Westbridge.** Their work is tied to the visits, so it can't grow by itself.
-- **How they look:** one of the townspeople, beside the player when a visit starts and again when it's finished. The first version doesn't show them working at their own stop, because every extra
+- **How they look:** one of the townspeople, beside the player when a visit starts. The first version doesn't show them working at their own stop, because every extra
   person costs a phone something. Julie sees the looks and names first.
 - **Players hiring other players:** later, after tests with several real players.
 

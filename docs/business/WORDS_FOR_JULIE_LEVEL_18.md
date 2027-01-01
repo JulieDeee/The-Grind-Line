@@ -10,7 +10,7 @@ Already approved and not asked again: two employees at the most, $2,500, 40% and
 |---|---|---|
 | 1 | **Who can you hire?** | **Ben** (navy hoodie), **Nora** (mustard cardigan) and **Ruth** (rust jacket): three townspeople you already have. Picture: `captures/helper-look-2026-12-30/1-five-townspeople.jpg`. The man in the green vest stays free for the helper |
 | 2 | **Does swapping somebody cost $2,500 again?** | **No.** The $2,500 pays for the place. You can let Ben go and pick Nora for free. Otherwise one wrong tap costs $2,500 |
-| 3 | **What do you see of an employee?** | **They come along when a visit starts, walk off to their own stop, and come back at the end.** You don't watch them work, because you're at another place |
+| 3 | **What do you see of an employee?** | **They come along when a visit starts and walk off to their own stop.** You don't watch them work, because you're at another place. When you finish, a notice says what they've done and brought in |
 
 **One number to know:** an employee brings in about **$390 to $500 an hour** for most players, and up to about $630 for a quick one. The plan said about $500 to $600. Employees take smaller jobs than I counted then. $2,500 is
 earned back in about 5 to 6½ hours instead of 4 to 5. I'd leave the price and the 40% and 60% as they are.
@@ -30,7 +30,7 @@ earned back in about 5 to 6½ hours instead of 4 to 5. I'd leave the price and t
 | When a visit starts | "Ben's stop: Commons Flower Beds, for Ms. Tran" |
 | Contract, during a visit | "$168 for the company" · "Working while you do" |
 | When a visit is finished | "Ben finished Commons Flower Beds. $168 for the company" |
-| Wallet | "Job, Long Lawn Company: Commons Flower Beds (Ben)" |
+| Wallet | "Company: Commons Flower Beds (Ben)" |
 | Leaving the rest of a visit, or ending the contract: added to today's question | "Ben's stop ends too, unpaid." |
 | Team, letting somebody go | "Let Ben go" |
 | The question | "Let Ben go? You can pick somebody else at the jobs board, for free." **Let go** · Keep Ben |

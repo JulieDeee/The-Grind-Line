@@ -57,22 +57,23 @@ What an owner makes an hour over players today, by `tools/economy/contracts`, 95
 - **These times are estimates** for the five new car jobs. The table is run again when Gameplay has timed them, before Level 18 opens.
 - **With an employee:** $405 to $570 more an hour each (`COMPANY_HIRING.md` section 4).
 
-## 4. One small exception to ask Gameplay for
+## 4. One small exception, which Gameplay says yes to
 
 Today a contract can only be signed while every stop still rings for the player: their level and the five below. At 20 the Academy's and Commercial Motors' cleaning jobs (Level 14) have just stopped. **With the rule as
 it is, Mr. Delgado would be the only Car Care customer at 20,** although two contracts can be open from 19.
 
 **I'd allow one level more when another stop of the same visit still rings.** That's the "18 to 20" of those two, and the Travel Center's 19. The sums above include it. Nobody is called about an old job; it's only a stop
-in a contract they chose. The test that checks the levels changes with it.
-
-**If not:** the Academy and Commercial Motors stop at 19, the Travel Center at 18, and Car Care has one customer at 20.
+in a contract they chose. Nothing in the game stops it: only a test checks the levels, and Gameplay changes that.
 
 ## 5. For Gameplay
 
 - **`hasContracts("CarCare")` becomes true as soon as these are in the list,** also while none of their jobs is open. Then the desk would show Car Care with a first contract nobody can sign, and a player could register
-  for it. Please show a kind, and let it be registered or changed to, only when its first contract at that level is `ready`.
+  for it. **Instead (Gameplay):** a kind is shown, and can be registered or changed to, when **any** of its contracts
+  that could be signed at that level is `ready`. "First contract" then names the one the player would really get. Below 18 the same is asked for Level 18, so the desk doesn't promise Car Care while its jobs are closed.
+  Like `Needs` in `COMPANY_HIRING.md`, this belongs in before Level 17 opens.
 - **Ten car care jobs first,** as for every kind. Every car wash and detail since Level 2 counts.
-- **The cars that come with a job** work as on a call: if there's no room for them, that stop isn't free, and the visit says so as it does for any stop somebody is at.
+- **The cars that come with a job need work first.** A call checks there's room for them and holds their places; a contract's stop only asks whether the place is free. Gameplay builds that with Car Care's contracts. Then a
+  stop without room for its cars isn't free, and the visit says so as for any stop somebody is at.
 - **Mr. Langford calls about Employees' Cars too.** While the Academy's contract is open, nobody calls about that job, as the server does already for every job under contract.
 
 **The lines for `Config/Companies`:**

@@ -577,8 +577,16 @@ local SKILL = {
 	Property = "PropertyMaintenance",
 	CarCare = "AutomotiveCare",
 }
+-- Two bike lanes were written after the revision the sessions were run on: kind, level, pay.
+local SINCE = { { "Property", 16, 220 }, { "Property", 18, 250 } }
 local function employeeJobs(kind: string, level: number): (number, number)
 	local pay, n = 0, 0
+	for _, late in if Jobs.MarketBikeLanePainting then {} else SINCE do
+		if late[1] == kind and late[2] <= level then
+			pay += late[3]
+			n += 1
+		end
+	end
 	for id, job in Jobs do
 		if type(job) ~= "table" or job.id ~= id or not job.unlockLevel or not job.skills or job.stopOf then
 			continue

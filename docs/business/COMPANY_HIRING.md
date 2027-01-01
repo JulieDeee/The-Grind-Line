@@ -1,6 +1,6 @@
 # Hiring at Level 18: what the player does, and what the game does
 
-Department 05, 2026-12-31. **On paper only: nothing here is built.** It fills in what `COMPANY_STEP_1.md` section 8 leaves open ("The steps wait for a design").
+Department 05, 2026-12-31. **On paper only: nothing here is built.** Gameplay read it the same day: everything can be built, and what it found is worked in. It fills in what `COMPANY_STEP_1.md` section 8 leaves open ("The steps wait for a design").
 
 **Julie has decided** (`docs/world/APPROVALS_2026-12-31.md`, items 13 and 16): two employees at the most, the first at 18 and the second at 20; $2,500 to hire; they work only while the player works; no XP;
 the employee keeps 40% of their stop and the company 60%; $315 at the most for a stop.
@@ -17,7 +17,7 @@ the employee keeps 40% of their stop and the company 60%; $315 at the most for a
 | 4 | Starts the next contract visit, as always | The server picks Ben's stop and saves it. "Ben's stop: Commons Flower Beds, for Ms. Tran" |
 | 5 | Begins work at the first stop | Ben steps in beside them, stays a few seconds, and walks off to his own stop |
 | 6 | Does their own stops, as always | Nothing else changes. The visit's page shows Ben's stop under theirs |
-| 7 | Finishes the visit's last stop | In the same moment Ben's stop is done and paid. Ben comes back beside them for a few seconds. "Ben finished Commons Flower Beds. $168 for the company" |
+| 7 | Finishes the visit's last stop | In the same moment Ben's stop is done and paid. "Ben finished Commons Flower Beds. $168 for the company" |
 | 8 | Looks in the Business app | Team: "14 stops · brought in $1,848 for the company". Books: what came in, the wages, what was kept |
 
 - **Only at the jobs board,** as registering is only at its desk. The phone shows the way there; it doesn't hire.
@@ -55,18 +55,20 @@ there would be nothing to give. It also leaves the player's own calls alone.
 
 | Kind | How many | On average | The company keeps | For example |
 |---|---|---|---|---|
-| Grounds Care | 10 | $241 | $145 | Commons Flower Beds $280, Welcome Sign Garden $250 |
-| Cleaning | 16 | $278 | $167 | The Academy's floors and windows $315, Spa $250 |
-| Property Care | 6 | $257 | $154 | 1 Willow Crescent's yard and fence $315, Gateway Drive bike lane $220 |
-| Car Care | 3 | $262 | $157 | Employees' Cars $315, Tow Truck Wash $250, Truck Stop Wash $220 |
+| Grounds Care | 10 (9) | $241 | $145 | Commons Flower Beds $280, Welcome Sign Garden $250 |
+| Cleaning | 16 (15) | $278 | $167 | The Academy's floors and windows $315, Spa $250 |
+| Property Care | 8 (7) | $251 | $151 | 1 Willow Crescent's yard and fence $315, Gateway Drive bike lane $220 |
+| Car Care | 3 (3) | $262 | $157 | Employees' Cars $315, Tow Truck Wash $250, Truck Stop Wash $220 |
 
-(Counted with the approved jobs that aren't open yet. Car Care's three are all among those.)
+(Counted with every approved job, open or not. In brackets: those that are written today. Park Paths, Sitting Area Care and Square Wash aren't yet. Car Care's three are written but not open.)
 
 **How it's picked,** by the server, at random, from that list without:
 1. any job in an open contract,
 2. any job for the visit's own customer, so nobody works twice at the same place,
 3. the other employee's job and that job's customer,
 4. that employee's last job, if there's another one left.
+
+**Which customer it's for:** one whose level and stars the player has reached, as for signing a contract. If two customers call about the job (Employees' Cars), the server picks one and saves it with the stop.
 
 If nothing is left, that employee sits the visit out and nothing else changes. Checked against the game's own job
 list, contract by contract: there are always two to give or more. The one exception is Car Care at 20 with the Travel Center's and the Academy's contracts both open: on the Travel Center's visit the second
@@ -81,7 +83,7 @@ employee sits out.
 | **It's done and paid** | With the player's last stop of the visit, in the same save update. Not before |
 
 - **No place is taken.** Nobody else has to wait because of an employee, and an employee never waits for anybody.
-- **That job doesn't ring** for this player while the visit is begun, so they're never called to a place Ben is looking after.
+- **That job doesn't ring** for this player while the visit is begun, so they're never called about the same job. Another job at the same place can still ring, and that's fine.
 - **From 19, with two contracts,** each visit has its own stop for each employee, picked when it begins.
 
 ## 4. The money
@@ -90,7 +92,7 @@ For a stop of $280, the employee's wage is $112 and the company keeps $168 (`Eco
 
 | | |
 |---|---|
-| **The Wallet** | + $168: "Job, Long Lawn Company: Commons Flower Beds (Ben)" |
+| **The Wallet** | + $168: "Company: Commons Flower Beds (Ben)". It doesn't begin with "Job", because the phone's list of calls would take it for the player's own pay |
 | **The books** | Came in $280, wages $112. One more job, and a line in the last 20 with its wage |
 | **Customers served** | The customer of Ben's stop counts, like any job the company does |
 | **Team** | One more stop, $168 more brought in |
@@ -102,7 +104,7 @@ For a stop of $280, the employee's wage is $112 and the company keeps $168 (`Eco
 |---|---|---|---|
 | Grounds Care | $388 | $436 | $553 |
 | Cleaning | $444 | $496 | $629 |
-| Property Care | $429 | $482 | $612 |
+| Property Care | $420 | $472 | $599 |
 | Car Care | $405 | $451 | $572 |
 | **$2,500 is back in** | 5½ to 6½ hours | 5 to 6 hours | 4 to 4½ hours |
 
@@ -113,18 +115,20 @@ For a stop of $280, the employee's wage is $112 and the company keeps $168 (`Eco
 
 ## 5. What you see of them
 
-**Yes to the helper's person, in two short moments:** when the work begins and when the visit is finished. The same body, the same walking, the same way of stepping in and fading out as the helper's
+**Yes to the helper's person, for one short moment:** when the work begins. The same body, the same walking, the same way of stepping in and fading out as the helper's
 (`HelperService`, `HelperController`), with the employee's own look.
 
 | | |
 |---|---|
 | **At the start** | When work begins at the visit's first stop: they step in beside the player where there's room, stand about 3 seconds, walk away and fade out within about 8 |
-| **At the end** | After the last stop's pay: the same the other way round, and gone after about 6 seconds |
+| **At the end** | Nobody yet. They would arrive together with the reward card, and the notice already says they've finished. It can come later |
 | **Not seen** | At their own stop, between stops, or after coming back to a visit that was put aside. If there's no room beside the player, they're not shown, and nothing else changes |
 | **They never** | Touch a spot of the player's job, block the way, take a click, or hold anything up |
 
 - **Why not at their own stop:** the player isn't there to see it, and it would take a whole second job with its own places and tools on every phone. This way there are two extra people at the most, for a few
   seconds a visit.
+- **It's the last piece, and hiring doesn't wait for it.** Gameplay can use the helper's body, walking and fading again. New are a clear way to walk off, and a place of their own to step in, because the helper uses
+  the same spot. Every contract's first stop is looked at in Studio.
 - **The helper stays the helper.** The helper does a third of the player's own work, on whole properties. That includes Mr. Langford's contract, because its visits are whole properties. There, a player with both
   sees both for a moment, then works on with the helper.
 - **In the unit:** nobody, until Julie has decided what's inside it.
@@ -155,6 +159,8 @@ For a stop of $280, the employee's wage is $112 and the company keeps $168 (`Eco
 | **Stands still** | Nothing happens | Nothing is paid |
 | **Changes the company's kind** | The next stop is of the new kind | Only possible between contracts |
 | **An employee's job is taken out of the game** | That stop is dropped. The next visit gets a new one | Nothing else changes |
+| **The last stops of a begun visit are taken out of the game** | Ends, not paid: the visit is over when the save is read | Keeps what was paid. The next visit comes as usual |
+| **Signs a second contract that has Ben's job in it** (from 19) | Goes on as it was | Nothing. It does no harm |
 
 ## 8. The second employee, at 20
 
@@ -188,14 +194,16 @@ Team = {
 		Ben = { At = 0, Here = true, Stops = 14, Earned = 1848, Last = "CommonsFlowerBeds" },
 	},
 }
+Needs = 2                                                       -- on the company, written by the first hire
 Contracts.FernwayProperties.Team = { Ben = { Job = "CommonsFlowerBeds", From = "Tran" } }   -- only while a visit is begun
 ```
 
 - `Earned` is the company's 60%. `Last` is the last job finished, so the next one is different.
 - **Put right on reading:** counts as everywhere; never more people `Here` than `Places` (the longest there stay); a visit's `Team` keeps only people who are `Here` and jobs that exist, and is emptied with `Done`.
 - **A person this server doesn't know:** the whole company is left alone, as with an unknown contract.
-- **Worth doing now, before Level 17 opens:** `isNewer` doesn't look at `Team`, and `settle` builds each open contract again without a `Team` in it. So once hiring is live, a server still on Level 17's version would
-  drop an employee's stop. If `isNewer` also answers true for anything inside `Team`, those servers leave such a company alone.
+- **A book line has the person too:** `By = "Ben"`, for "Ms. Tran · Ben · Jan 3".
+- **`Needs`, and it has to be in before Level 17 opens** (Gameplay's proposal). A server on Level 17's version builds the contracts, the unit, the week and the book lines again when it reads them, and would drop anything
+  new inside. So the company carries a number, 1 when it's missing. The first hire writes 2, and a server that only knows 1 leaves the whole company alone. It covers everything that's added later, too.
 
 **The people** go in `Config/Companies`: id, name, look. Never rename an id.
 
@@ -217,8 +225,8 @@ Contracts.FernwayProperties.Team = { Ben = { Job = "CommonsFlowerBeds", From = "
 
 **In the steps there already**
 - **`started`:** the first time a visit begins, each person `Here` gets a stop (section 3). The rules stay without Roblox: the service passes in the random choice.
-- **`jobDone`, on a visit's last stop:** each employee's stop is paid, in that same update: the cash, the Wallet's line, the books, `Served`, `Team`. Work all of it out first and write it last, so an error halfway
-  never leaves half of it. `noted.team` tells the phone.
+- **`jobDone`, on a visit's last stop:** each employee's stop is paid, in that same update: the cash, the books, `Served`, `Team`. Work all of it out first and write it last, so an error halfway never leaves half of it.
+  `noted.team` tells the phone, and `JobService` writes the Wallet's line in the same update, as registering does. Not through `addCash`: that counts as lifetime earnings.
 - **`skip` and `stop`:** the visit's `Team` goes, nothing is paid.
 - **`signedJobs`:** with the employees' jobs of every visit that's begun.
 - **The view:** `team = { places, free, price, second = 20, people = { id, name, here, stops, earned } }`, and each begun contract's `team`.
@@ -226,8 +234,7 @@ Contracts.FernwayProperties.Team = { Ben = { Job = "CommonsFlowerBeds", From = "
 
 **The jobs board** is a third entry in `DESKS`: service `EmployeeRecruitment`, place `EnterpriseCenter`, button "Look at the jobs board".
 
-**The visible person:** `HelperService` makes a body from `Helper.LOOK`. It would take the look from outside instead, and the two short moments are new. If that's more than it's worth for the first version, hiring works
-without it: everything else here stands by itself.
+**The visible person:** `HelperService` makes a body from `Helper.LOOK`. It would take the look from outside instead. It's built last, as a step of its own (section 5).
 
 ## 11. Ways to cheat, and why they don't work
 
@@ -253,4 +260,5 @@ without it: everything else here stands by itself.
 8. Let go and replaced for free; back again with the same record; never two at 18 or 19, never three at 20.
 9. Two contracts begun at once; two players with the same person; a player with the helper too.
 10. A save with a person or a job this server doesn't know.
-11. In Studio: the person steps in and leaves at each contract's first and last stop, on the smallest phone too, and never stands in a wall.
+11. A company with `Needs = 2` on a server that knows only 1: left exactly as it was.
+12. In Studio: the person steps in and walks off at each contract's first stop, on the smallest phone too, and never stands in a wall.

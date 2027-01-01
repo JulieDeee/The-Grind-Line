@@ -4,7 +4,6 @@ Made by `tools/economy/contracts/run.luau` from 90 sessions of 50 ordinary calls
 
 **Two things to know.** "Each employee adds" in the tables by level counts an employee's stop at the size of an average job; the Employees table at the end uses the jobs they really get (`COMPANY_HIRING.md` section 3), and is the one to go by. Car Care's contracts (`CAR_CARE_CONTRACTS.md`) are also shown one or two levels past the ones they can be signed at, and TowYard was left out of the design.
 
-
 ## Level 15
 
 Different jobs that rang: 75, in 4000 calls. An ordinary job: $278, 134 s on its call; 92% have a measured time; the best pays $500.
@@ -428,9 +427,9 @@ Best: the dearest job of that kind the level has. Limit: a stop that pays $315. 
 | 18 | Center | 95 s between jobs | $4,871 | $5,214 | $5,666 | $6,118 | $6,239 | $6,028 | $6,939 | 5.5 h | $5,817 | 8.3 h |
 | 18 | Center | 60 s between jobs | $5,608 | $5,846 | $6,353 | $6,860 | $6,995 | $6,758 | $7,780 | 4.9 h | $6,522 | 7.4 h |
 | 18 | Center | quick, 45 s | $7,132 | $7,416 | $8,059 | $8,702 | $8,874 | $8,573 | $9,869 | 3.9 h | $8,273 | 5.8 h |
-| 18 | Property | 95 s between jobs | $4,871 | $5,009 | $5,450 | $5,890 | $6,091 | $5,867 | $6,829 | 5.7 h | $5,596 | 8.5 h |
-| 18 | Property | 60 s between jobs | $5,608 | $5,654 | $6,151 | $6,649 | $6,875 | $6,623 | $7,708 | 5.0 h | $6,317 | 7.5 h |
-| 18 | Property | quick, 45 s | $7,132 | $7,187 | $7,819 | $8,451 | $8,739 | $8,418 | $9,798 | 4.0 h | $8,030 | 5.9 h |
+| 18 | Property | 95 s between jobs | $4,871 | $5,009 | $5,440 | $5,872 | $6,091 | $5,867 | $6,829 | 5.8 h | $5,584 | 8.7 h |
+| 18 | Property | 60 s between jobs | $5,608 | $5,654 | $6,141 | $6,628 | $6,875 | $6,623 | $7,708 | 5.1 h | $6,303 | 7.7 h |
+| 18 | Property | quick, 45 s | $7,132 | $7,187 | $7,806 | $8,425 | $8,739 | $8,418 | $9,798 | 4.0 h | $8,012 | 6.1 h |
 | 18 | AutoSpaSix | 95 s between jobs | $4,871 | $5,236 | $5,657 | $6,078 | $6,250 | $6,041 | $6,942 | 5.9 h | $5,798 | 8.9 h |
 | 18 | AutoSpaSix | 60 s between jobs | $5,608 | $5,863 | $6,335 | $6,806 | $6,998 | $6,764 | $7,773 | 5.3 h | $6,492 | 8.0 h |
 | 18 | AutoSpaSix | quick, 45 s | $7,132 | $7,436 | $8,034 | $8,632 | $8,876 | $8,579 | $9,859 | 4.2 h | $8,233 | 6.3 h |
@@ -444,9 +443,9 @@ Best: the dearest job of that kind the level has. Limit: a stop that pays $315. 
 | 19 | Center | 95 s between jobs | $4,813 | $5,179 | $5,621 | $6,062 | $6,180 | $5,974 | $6,864 | 5.7 h | $5,768 | 8.5 h |
 | 19 | Center | 60 s between jobs | $5,517 | $5,791 | $6,284 | $6,778 | $6,910 | $6,679 | $7,674 | 5.1 h | $6,449 | 7.6 h |
 | 19 | Center | quick, 45 s | $7,012 | $7,343 | $7,969 | $8,595 | $8,762 | $8,469 | $9,731 | 4.0 h | $8,177 | 6.0 h |
-| 19 | Square | 95 s between jobs | $4,813 | $5,059 | $5,485 | $5,911 | $6,104 | $5,889 | $6,818 | 5.9 h | $5,627 | 8.8 h |
-| 19 | Square | 60 s between jobs | $5,517 | $5,686 | $6,164 | $6,643 | $6,860 | $6,618 | $7,662 | 5.2 h | $6,324 | 7.8 h |
-| 19 | Square | quick, 45 s | $7,012 | $7,215 | $7,822 | $8,429 | $8,705 | $8,398 | $9,723 | 4.1 h | $8,025 | 6.2 h |
+| 19 | Square | 95 s between jobs | $4,813 | $5,059 | $5,476 | $5,893 | $6,104 | $5,889 | $6,818 | 6.0 h | $5,615 | 9.0 h |
+| 19 | Square | 60 s between jobs | $5,517 | $5,686 | $6,154 | $6,623 | $6,860 | $6,618 | $7,662 | 5.3 h | $6,310 | 8.0 h |
+| 19 | Square | quick, 45 s | $7,012 | $7,215 | $7,809 | $8,404 | $8,705 | $8,398 | $9,723 | 4.2 h | $8,007 | 6.3 h |
 | 19 | AutoSpaSeven | 95 s between jobs | $4,813 | $5,264 | $5,665 | $6,067 | $6,230 | $6,031 | $6,889 | 6.2 h | $5,799 | 9.3 h |
 | 19 | AutoSpaSeven | 60 s between jobs | $5,517 | $5,861 | $6,308 | $6,754 | $6,936 | $6,715 | $7,670 | 5.6 h | $6,457 | 8.4 h |
 | 19 | AutoSpaSeven | quick, 45 s | $7,012 | $7,428 | $7,994 | $8,560 | $8,791 | $8,509 | $9,721 | 4.4 h | $8,183 | 6.6 h |
@@ -460,9 +459,9 @@ Best: the dearest job of that kind the level has. Limit: a stop that pays $315. 
 | 20 | Center | 95 s between jobs | $4,807 | $5,170 | $5,614 | $6,057 | $6,176 | $5,968 | $6,862 | 5.6 h | $5,761 | 8.5 h |
 | 20 | Center | 60 s between jobs | $5,513 | $5,783 | $6,279 | $6,775 | $6,908 | $6,676 | $7,675 | 5.0 h | $6,445 | 7.6 h |
 | 20 | Center | quick, 45 s | $7,007 | $7,334 | $7,963 | $8,592 | $8,760 | $8,466 | $9,733 | 4.0 h | $8,172 | 6.0 h |
-| 20 | Square | 95 s between jobs | $4,807 | $5,045 | $5,474 | $5,902 | $6,097 | $5,880 | $6,815 | 5.8 h | $5,617 | 8.8 h |
-| 20 | Square | 60 s between jobs | $5,513 | $5,675 | $6,157 | $6,639 | $6,858 | $6,614 | $7,665 | 5.2 h | $6,318 | 7.8 h |
-| 20 | Square | quick, 45 s | $7,007 | $7,202 | $7,814 | $8,425 | $8,703 | $8,393 | $9,728 | 4.1 h | $8,017 | 6.1 h |
+| 20 | Square | 95 s between jobs | $4,807 | $5,045 | $5,465 | $5,884 | $6,097 | $5,880 | $6,815 | 6.0 h | $5,605 | 8.9 h |
+| 20 | Square | 60 s between jobs | $5,513 | $5,675 | $6,147 | $6,619 | $6,858 | $6,614 | $7,665 | 5.3 h | $6,304 | 7.9 h |
+| 20 | Square | quick, 45 s | $7,007 | $7,202 | $7,801 | $8,399 | $8,703 | $8,393 | $9,728 | 4.2 h | $8,000 | 6.3 h |
 | 20 | AutoSpaSeven | 95 s between jobs | $4,807 | $5,242 | $5,647 | $6,052 | $6,217 | $6,016 | $6,883 | 6.2 h | $5,782 | 9.3 h |
 | 20 | AutoSpaSeven | 60 s between jobs | $5,513 | $5,843 | $6,294 | $6,746 | $6,930 | $6,706 | $7,672 | 5.5 h | $6,445 | 8.3 h |
 | 20 | AutoSpaSeven | quick, 45 s | $7,007 | $7,406 | $7,978 | $8,551 | $8,784 | $8,500 | $9,725 | 4.4 h | $8,169 | 6.5 h |
@@ -470,4 +469,4 @@ Best: the dearest job of that kind the level has. Limit: a stop that pays $315. 
 | 20 | TruckDealer | 60 s between jobs | $5,513 | $5,620 | $6,125 | $6,630 | $6,836 | $6,585 | $7,666 | 4.9 h | $6,293 | 7.4 h |
 | 20 | TruckDealer | quick, 45 s | $7,007 | $7,135 | $7,776 | $8,417 | $8,679 | $8,360 | $9,732 | 3.9 h | $7,990 | 5.8 h |
 
-What an employee can be given: 18, Grounds: 10 jobs, $241 on average; 18, Center: 16 jobs, $278 on average; 18, Property: 6 jobs, $257 on average; 18, AutoSpaSix: 3 jobs, $262 on average; 18, TruckDealer: 3 jobs, $262 on average; 19, Grounds: 10 jobs, $241 on average; 19, Center: 16 jobs, $278 on average; 19, Square: 6 jobs, $257 on average; 19, AutoSpaSeven: 3 jobs, $262 on average; 19, TruckDealer: 3 jobs, $262 on average; 20, Grounds: 10 jobs, $241 on average; 20, Center: 16 jobs, $278 on average; 20, Square: 6 jobs, $257 on average; 20, AutoSpaSeven: 3 jobs, $262 on average; 20, TruckDealer: 3 jobs, $262 on average.
+What an employee can be given: 18, Grounds: 10 jobs, $241 on average; 18, Center: 16 jobs, $278 on average; 18, Property: 8 jobs, $251 on average; 18, AutoSpaSix: 3 jobs, $262 on average; 18, TruckDealer: 3 jobs, $262 on average; 19, Grounds: 10 jobs, $241 on average; 19, Center: 16 jobs, $278 on average; 19, Square: 8 jobs, $251 on average; 19, AutoSpaSeven: 3 jobs, $262 on average; 19, TruckDealer: 3 jobs, $262 on average; 20, Grounds: 10 jobs, $241 on average; 20, Center: 16 jobs, $278 on average; 20, Square: 8 jobs, $251 on average; 20, AutoSpaSeven: 3 jobs, $262 on average; 20, TruckDealer: 3 jobs, $262 on average.
