@@ -102,7 +102,7 @@ Positions are world studs (x east, z north as −). "Centre" is the middle of ea
 | F4 | the counter (green tiled front, pale marble-look top) | 56.45, -890.25 | 11.1 × 2.5 | the square (north) | parts | parts |
 | F5 | pastry case, in the counter (glass front, chilled; the bakery trays and cakes inside) | 53.45, -890.25 | - | the square (north) | parts: the pastry case (see the note); BakeryRollTray, CateringCupcakes in it | parts |
 | F6 | till | 56.85, -889.9 | - | the back (south) | TCPosTerminal | have |
-| F7 | espresso machine and grinder, on the counter | 59.2, -890.25 | - | the back (south) | EspressoMachineCandidate (1.55 wide, 2.24 deep), centred on the counter's depth; the grinder beside it from parts, or left out if it reads as blocks | **kept** |
+| F7 | espresso machine, on the counter | 59.2, -890.25 | - | the back (south) | EspressoMachineCandidate (1.55 wide, 2.24 deep), centred on the counter's depth; no grinder (from parts it read as a black block) | **kept** |
 | F8 | the counter's west end panel | 50.75, -886.33 | 0.3 × 10.35 | - | parts | parts |
 | F9 | the counter's east end | 62.15, -889.1 | 0.3 × 4.8 | - | parts | parts |
 | F10 | the counter flap (a half door, 3 wide) | 62.15, -885.2 | 0.3 × 3 | - | parts | parts |
@@ -170,7 +170,7 @@ Positions are world studs (x east, z north as −). "Centre" is the middle of ea
 | P17 | cold room (white panels, a door on its north face) | 113.5, -875.75 | 6 × 5.5 | the square (north) | Copper Spoon's WalkIns (parts) | parts |
 | P18 | range under a hood | 118.5, -874.5 | 4 × 3 | the square (north) | CateringRange; the hood from parts | have |
 | P19 | combi oven | 122, -874.5 | 3 × 3 | the square (north) | CateringCombi | have |
-| P20 | dish station (sink, dishwasher, racks) | 137.72, -882.35 | 4.25 × 2.3 | the back (south) | parts; EventDishCrates | parts |
+| P20 | dish station (sink, dishwasher, racks) | 137.72, -882.35 | 4.25 × 2.3 | the back (south) | parts (its racks too: EventDishCrates, 4.15 tall, would sit on it at 0.29) | parts |
 | P21 | dry store shelf (flour, tins, wine) | 139.07, -877.1 | 1.55 × 8.2 | west | Copper Spoon's shelving (code) | parts |
 | P22 | one wide open stall, no stall door (its toilet on the back wall) | 147.5, -875.95 | 4 × 5.9 | the square (north) | parts: the Travel Center's one open stall (restroom()), its unseen guards and CameraZone; SawyerToilet, GrabBar | parts |
 | P23 | vanity, mirror and hand dryer | 142.78, -874.05 | 5.25 × 2.1 | the square (north) | SawyerVanity (2.9 × 2.1), as in the Travel Center's restrooms; the mirror and hand dryer from parts | have |
@@ -197,7 +197,7 @@ Positions are world studs (x east, z north as −). "Centre" is the middle of ea
 | G14 | the grill line: charcoal grill, griddle, two fryers, under one black hood | 166.4, -874.5 | 10.2 × 3 | the square (north) | Copper Spoon's Charbroiler, Griddle, Fryers, Hood (parts: save them as a piece) | parts |
 | G15 | range and combi oven, side by side on the west wall | 162.8, -879.75 | 3 × 7.5 | east | CateringRange, CateringCombi | have |
 | G16 | cold room (white panels, a door on its north face) | 185.9, -875.75 | 6.2 × 5.5 | the square (north) | Copper Spoon's WalkIns (parts) | parts |
-| G17 | dish station (sink, dishwasher, glass racks) | 180.55, -874.15 | 4.5 × 2.3 | the square (north) | parts; EventGlassRacks | parts |
+| G17 | dish station (sink, dishwasher, glass racks) | 180.55, -874.15 | 4.5 × 2.3 | the square (north) | parts (its racks too: EventGlassRacks, 3.55 tall, would sit on it at 0.34) | parts |
 | G18 | one wide open stall, no stall door (its toilet on the back wall) | 152.75, -875.95 | 4.5 × 5.9 | the square (north) | parts: the Travel Center's one open stall (restroom()), its unseen guards and CameraZone; SawyerToilet, GrabBar | parts |
 | G19 | vanity, mirror and hand dryer | 158.12, -874.05 | 5.75 × 2.1 | the square (north) | SawyerVanity (2.9 × 2.1), as in the Travel Center's restrooms; the mirror and hand dryer from parts | have |
 
@@ -244,8 +244,8 @@ The last five are for `BANK_AND_DAYCARE_INTERIORS.md`, not Restaurant Row. The t
 
 1. **The espresso machine** (Fountain Coffee, F7).
    - **As made:** a pale grey body with one group head, two steam wands and two gauges, and no name.
-   - **Its place:** it's 1.55 wide and 2.24 deep, deeper than it is wide. Its front (the group head) faces the barista, so its depth runs across the counter. The counter is 2.5 deep (z −891.5 to −889), and the machine sits centred on it, 0.13 from each edge. F7's place is 2.8 × 2.3: the machine at x 57.9 to 59.45, the grinder at 59.75 to 60.45.
-   - **The grinder** isn't a generated piece. World makes it from parts (a black body with a smoked hopper, about 0.7 × 1.0 and 1.5 tall), or leaves it out if it reads as blocks. No tenth piece.
+   - **Its place:** it's 1.55 wide and 2.24 deep, deeper than it is wide. Its front (the group head) faces the barista, so its depth runs across the counter. The counter is 2.5 deep (z −891.5 to −889), and the machine sits centred on it, 0.13 from each edge. F7's place is 2.8 × 2.3, with the machine at x 57.9 to 59.45.
+   - **No grinder.** Built from parts, it read as a plain black block beside the machine (World's picture, 2027-01-01), so it's left out. No tenth piece.
 2. **The round bar stool** (26 in all).
    - **As made:** a round seat with a low back, on one black post with a foot ring and a round black base. The seat came out bright red.
    - **Its colour:** Julie kept it with the red darkened (item 14). The seat is a deep oxblood, about RGB 100, 36, 34, the same as WB Grill's booths. World tints it when it's placed, as with the parasol. If the tint in the picture Julie saw is on record, that one wins. The post, ring and base stay black.

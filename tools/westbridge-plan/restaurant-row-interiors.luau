@@ -89,7 +89,7 @@ table.insert(PLACES, {
 		{ id = "F4", name = "the counter (green tiled front, pale marble-look top)", r = { 50.9, -891.5, 62.0, -889.0 }, kind = "solid", status = "parts", lib = "parts", face = "N", high = 3.6 },
 		{ id = "F5", name = "pastry case, in the counter (glass front, chilled; the bakery trays and cakes inside)", r = { 51.2, -891.5, 55.7, -889.0 }, kind = "flat", status = "parts", lib = "parts: the pastry case (see the note); BakeryRollTray, CateringCupcakes in it", face = "N", high = 4.4 },
 		{ id = "F6", name = "till", r = { 56.3, -890.4, 57.4, -889.4 }, kind = "flat", status = "have", lib = "TCPosTerminal", face = "S" },
-		{ id = "F7", name = "espresso machine and grinder, on the counter", r = { 57.8, -891.4, 60.6, -889.1 }, kind = "flat", status = "new", lib = "EspressoMachineCandidate (1.55 wide, 2.24 deep), centred on the counter's depth; the grinder beside it from parts, or left out if it reads as blocks", face = "S" },
+		{ id = "F7", name = "espresso machine, on the counter", r = { 57.8, -891.4, 60.6, -889.1 }, kind = "flat", status = "new", lib = "EspressoMachineCandidate (1.55 wide, 2.24 deep), centred on the counter's depth; no grinder (from parts it read as a black block)", face = "S" },
 		{ id = "F8", name = "the counter's west end panel", r = { 50.6, -891.5, 50.9, -881.15 }, kind = "solid", status = "parts", lib = "parts", high = 3.6 },
 		{ id = "F9", name = "the counter's east end", r = { 62.0, -891.5, 62.3, -886.7 }, kind = "solid", status = "parts", lib = "parts", high = 3.6 },
 		{ id = "F10", name = "the counter flap (a half door, 3 wide)", r = { 62.0, -886.7, 62.3, -883.7 }, kind = "gate", status = "parts", lib = "parts", high = 3.6 },
@@ -243,7 +243,7 @@ table.insert(PLACES, {
 		{ id = "P17", name = "cold room (white panels, a door on its north face)", r = { 110.5, -878.5, 116.5, -873.0 }, kind = "solid", status = "parts", lib = "Copper Spoon's WalkIns (parts)", face = "N", high = 9.0 },
 		{ id = "P18", name = "range under a hood", r = { 116.5, -876.0, 120.5, -873.0 }, kind = "solid", status = "have", lib = "CateringRange; the hood from parts", face = "N", high = 9.0 },
 		{ id = "P19", name = "combi oven", r = { 120.5, -876.0, 123.5, -873.0 }, kind = "solid", status = "have", lib = "CateringCombi", face = "N", high = 6.0 },
-		{ id = "P20", name = "dish station (sink, dishwasher, racks)", r = { 135.6, -883.5, 139.85, -881.2 }, kind = "solid", status = "parts", lib = "parts; EventDishCrates", face = "S", high = 3.6 },
+		{ id = "P20", name = "dish station (sink, dishwasher, racks)", r = { 135.6, -883.5, 139.85, -881.2 }, kind = "solid", status = "parts", lib = "parts (its racks too: EventDishCrates, 4.15 tall, would sit on it at 0.29)", face = "S", high = 3.6 },
 		{ id = "P21", name = "dry store shelf (flour, tins, wine)", r = { 138.3, -881.2, 139.85, -873.0 }, kind = "solid", status = "parts", lib = "Copper Spoon's shelving (code)", face = "W", high = 6.5 },
 		-- the washroom: one wide open stall, no stall door (Julie at the Travel Center, 2026-12-25)
 		{ id = "P22", name = "one wide open stall, no stall door (its toilet on the back wall)", r = { 145.5, -878.9, 149.5, -873.0 }, kind = "solid", status = "parts", lib = "parts: the Travel Center's one open stall (restroom()), its unseen guards and CameraZone; SawyerToilet, GrabBar", face = "N", high = 7.0 },
@@ -310,7 +310,7 @@ table.insert(PLACES, {
 		{ id = "G14", name = "the grill line: charcoal grill, griddle, two fryers, under one black hood", r = { 161.3, -876.0, 171.5, -873.0 }, kind = "solid", status = "parts", lib = "Copper Spoon's Charbroiler, Griddle, Fryers, Hood (parts: save them as a piece)", face = "N", high = 9.0 },
 		{ id = "G15", name = "range and combi oven, side by side on the west wall", r = { 161.3, -883.5, 164.3, -876.0 }, kind = "solid", status = "have", lib = "CateringRange, CateringCombi", face = "E", high = 6.0 },
 		{ id = "G16", name = "cold room (white panels, a door on its north face)", r = { 182.8, -878.5, 189.0, -873.0 }, kind = "solid", status = "parts", lib = "Copper Spoon's WalkIns (parts)", face = "N", high = 9.0 },
-		{ id = "G17", name = "dish station (sink, dishwasher, glass racks)", r = { 178.3, -875.3, 182.8, -873.0 }, kind = "solid", status = "parts", lib = "parts; EventGlassRacks", face = "N", high = 3.6 },
+		{ id = "G17", name = "dish station (sink, dishwasher, glass racks)", r = { 178.3, -875.3, 182.8, -873.0 }, kind = "solid", status = "parts", lib = "parts (its racks too: EventGlassRacks, 3.55 tall, would sit on it at 0.34)", face = "N", high = 3.6 },
 		-- the washroom: one wide open stall, no stall door (Julie at the Travel Center, 2026-12-25)
 		{ id = "G18", name = "one wide open stall, no stall door (its toilet on the back wall)", r = { 150.5, -878.9, 155.0, -873.0 }, kind = "solid", status = "parts", lib = "parts: the Travel Center's one open stall (restroom()), its unseen guards and CameraZone; SawyerToilet, GrabBar", face = "N", high = 7.0 },
 		{ id = "G19", name = "vanity, mirror and hand dryer", r = { 155.25, -875.1, 161.0, -873.0 }, kind = "solid", status = "have", lib = "SawyerVanity (2.9 × 2.1), as in the Travel Center's restrooms; the mirror and hand dryer from parts", face = "N", high = 3.6 },
