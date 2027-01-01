@@ -733,6 +733,40 @@ return function(T: { test: any, eq: any, bench: any, measure: any, activated: { 
 		eq(q.call == nil and q.directions == nil, true, "not now")
 	end)
 
+	-- (Found in Studio on a small phone held sideways, 2027-01-01: "Come by the office and I'll show you." was left
+	-- out. Roblox drops the last line of a text whose own margins leave it a pixel short.)
+	test("whole properties: every line of what Mr. Langford says has its room, on every phone", function()
+		for _, shape in layouts() do
+			local world = bench.town()
+			local me =
+				world.join(bench.save(world, world.config("Levels")), roblox.Vector3.new(400, 13, -819))
+			local p = phone(world, me, { layout = shape[2] })
+			eq(world.service("PropertyService").callIfDue(me) ~= nil, true, "he calls")
+			p.catchUp()
+			local quote = p.call.screen:FindFirstChild("Quote", true)
+			eq(quote.Text, `“{Properties.VISITS.First}”`, `{shape[1]}: what he says`)
+			eq(
+				quote.TextWrapped and quote.AutomaticSize == roblox.Enum.AutomaticSize.Y,
+				true,
+				`{shape[1]}: as tall as its lines`
+			)
+			eq(
+				quote.Parent:FindFirstChildOfClass("UIPadding") ~= nil,
+				true,
+				`{shape[1]}: the margins are around it`
+			)
+			for _, d in p.call.screen:GetDescendants() do
+				if d:IsA("TextLabel") and d.AutomaticSize == roblox.Enum.AutomaticSize.Y then
+					eq(
+						d:FindFirstChildOfClass("UIPadding"),
+						nil,
+						`{shape[1]}: {d.Name} has no margins of its own`
+					)
+				end
+			end
+		end
+	end)
+
 	test("whole properties: his desk: the regular work, the offer, carrying on, and nothing to do", function()
 		local at = Properties.DESK.stand
 		local world = bench.town()

@@ -126,8 +126,17 @@ function CallPage.draw(
 			6
 		)
 		else who
-	local quoted = say(offer, 5, "Quote", if tight then "Min" else "Body", `“{m.line}”`, C.InkOnDark)
-	kit.padding(4, if wide then 0 else 8, 6).Parent = quoted
+	-- (its margins are on a frame around it: on the words themselves they could round their room down by a pixel, and
+	-- Roblox then leaves out the whole last line, as it did on a small phone held sideways)
+	local room = kit.make("Frame", {
+		Name = "QuoteRoom",
+		Size = E.UDim2.fromScale(1, 0),
+		AutomaticSize = E.Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		LayoutOrder = 5,
+		Parent = offer,
+	}, { kit.padding(4, if wide then 0 else 8, 6) })
+	say(room, 1, "Quote", if tight then "Min" else "Body", `“{m.line}”`, C.InkOnDark)
 	local box = kit.make("Frame", {
 		Name = "Box",
 		Size = E.UDim2.fromScale(1, 0),
