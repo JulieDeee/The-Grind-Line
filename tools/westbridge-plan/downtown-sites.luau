@@ -243,6 +243,34 @@ check(LANDING.x[1] <= DOORW[1] - 3 and LANDING.x[2] >= DOORW[2] + 3, "each landi
 for _, px in PLANTERS22 do check(px + 1.2 <= LANDING.x[1] or px - 1.2 >= LANDING.x[2], "the planters keep clear of the landing") end
 for _, t in STRIP_TREES do for _, l in STRIP_LAMPS do check(math.abs(t - l) >= 10, "the strip's lamps keep clear of its trees") end end
 check(STRIP_CROWN >= VAN_H + 2, "the strip's maples keep their leaves 2 above a van in row B")
+
+-- What the game looks for (section 3.6; Gameplay, 2026-12-31): one door point a unit, the working leaves, the sign
+do
+	local REACH, NEAR = 8, 14 -- Config/Companies: the button shows from 8, the card works to 14
+	local POINT = { x = 15, z = -794, half = 2, y0 = 0.8, y1 = 6.8 } -- ServicePoint, PlaceId "BusinessUnits"
+	local LEAVES = { west = { 12.5, 14.85 }, east = { 15.15, 17.5 } } -- the front double door's two leaves
+	local STAFF = { 23, 27, hinge = 27 } -- the staff door in the back wall, hinged at its east side
+	local WASH = { x = { 0.5, 9.5 }, z = { UNITS.back + 0.4, UNITS.back + 9.4 } } -- the washroom and tea point
+	local SIGN = { w = 26, h = 2.4, margin = 0.2 }
+	local NAMES = { "BusinessUnits", "Unit1", "Unit6", "Front", "Staff" }
+	print(string.format("  door points at +%d, z %d, 30 apart (button %d, card %d); front leaves %.2f long, %.2f apart", POINT.x, POINT.z, REACH, NEAR, LEAVES.west[2] - LEAVES.west[1], LEAVES.east[1] - LEAVES.west[2]))
+	check(POINT.x - POINT.half >= LANDING.x[1] and POINT.x + POINT.half <= LANDING.x[2], "each door point stands on its landing")
+	check(POINT.z - POINT.half >= FWALK[1] and POINT.z + POINT.half <= FWALK[2], "and on the front walk, outside the door")
+	check(math.abs((POINT.y0 + POINT.y1) / 2 - (POINT.y0 + 3)) < 0.01, "its middle about 3 above the landing")
+	check(UNITS.w >= 2 * NEAR, "no unit's card reaches the next unit's door point")
+	check(UNITS.w >= 2 * REACH, "nor does its button")
+	check(LEAVES.west[1] == DOORW[1] and LEAVES.east[2] == DOORW[2], "the two leaves fill the double door")
+	check(LEAVES.east[1] - LEAVES.west[2] <= 0.3 + 1e-6, "the leaves' free edges are 0.3 apart at the most")
+	for _, l in LEAVES do check(l[2] - l[1] <= 3, "a front leaf swings inside the 3 kept clear") end
+	check(STAFF[2] - STAFF[1] >= 4 and STAFF.hinge == STAFF[2], "the staff door is 4 wide, hinged at its east side")
+	check(UNITS.w - STAFF.hinge >= 2, "its open leaf stands clear of the east wall")
+	local staffClear = { x = { STAFF[1], STAFF[2] }, z = { UNITS.back, UNITS.back + (STAFF[2] - STAFF[1]) + 3 } }
+	check(staffClear.x[1] >= WASH.x[2] or staffClear.z[1] >= WASH.z[2], "the staff door's swing and 3 beyond miss the washroom")
+	check(DOORW[1] >= WASH.x[2] or UNITS.front - 3 >= WASH.z[2], "the 3 inside the front door miss the washroom")
+	check(STAFF[1] >= 20, "the staff door stays clear of the roller door (+10 to +20)")
+	check(SIGN.w - 2 * SIGN.margin > 0 and math.abs((SIGN.w - 2 * SIGN.margin) / SIGN.w - 0.985) < 0.001 and math.abs((SIGN.h - 2 * SIGN.margin) / SIGN.h - 0.833) < 0.001, "the sign's label fills the panel but for 0.2")
+	for _, n in NAMES do check(#n <= 50, "attribute strings stay inside Roblox's 50") end
+end
 print(fails == 0 and "All checks pass." or (fails .. " checks FAIL."))
 
 ----------------------------------------------------------------------------------------------------
