@@ -8,7 +8,8 @@
 --     customer's newest call is missed or declined and not yet called back: Calls.canCallBack).
 --   * A finished job shows what was actually paid (its pay and the customer's tip, read from the
 --     Wallet's payments), not the job's base pay. When that payment has dropped out of the last
---     25, the base pay shows, as it did before.
+--     25, the base pay shows, as it did before. A job that was given up has its pill and
+--     no amount, as on the list (2026-12-31).
 -- Display only: no change to the server's calls, the 20-call limit or the save.
 --
 -- The grouping and the amounts are pure. `draw` builds the screen with the phone kit, with every
@@ -297,20 +298,16 @@ end
 -- One of a customer's own calls.
 local function callRow(kit: any, parent: any, order: number, call: Call, view: View, look: Look)
 	local amount = view.paid[call.id]
-	local finished = call.status == "Finished" or call.status == "NotFinished"
+	-- (one that was given up has the main list's pill, "Part done": no pay in grey, as if it had been paid)
+	local basePay = call.status == "Finished" and not call.property
 	return kit.row(parent, {
 		name = "Call",
 		title = called(call, look.job),
 		alert = call.status == "Missed" and not call.calledBack,
 		subtitle = look.ago(view.now - call.time),
-		value = if amount
-			then look.cash(amount)
-			elseif finished and not call.property then look.cash(look.basePay(call))
-			else nil,
+		value = if amount then look.cash(amount) elseif basePay then look.cash(look.basePay(call)) else nil,
 		valueColor = if amount then kit.tokens.mix(kit.tokens.COLORS.Money, { 0, 0, 0 }, 0.3) else nil,
-		pill = if amount or (finished and not call.property)
-			then nil
-			else { kind = resultOf(call, amount, look.underWay) },
+		pill = if amount or basePay then nil else { kind = resultOf(call, amount, look.underWay) },
 		order = order,
 	})
 end

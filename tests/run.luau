@@ -21988,6 +21988,38 @@ do
 		eq(#rows(gone, "Customer"), 4, "the list")
 	end)
 
+	-- (2026-12-31) It showed the job's standard pay in grey, as if it had been paid.
+	test("call history screen: a job given up says Part done and no amount, on the customer's page too", function()
+		local function words(inst: any): string
+			local out = {}
+			for _, d in inst:GetDescendants() do
+				if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" then
+					table.insert(out, d.Text)
+				end
+			end
+			return table.concat(out, " | ")
+		end
+		local calls = {
+			call("done", "nguyen", "sweep", "Finished", 400),
+			call("gaveUp", "nguyen", "sweep", "NotFinished", 300),
+			call("missed", "nguyen", "sweep", "Missed", 200, true),
+			call("route", "nguyen", "route", "NotFinished", 100),
+		}
+		local body = build({ selected = "nguyen", recent = calls, paid = { done = 270, route = 120 } })
+		local list = rows(body, "Call")
+		eq(#list, 4, "")
+		eq(words(list[1]):find("$270", 1, true) ~= nil, true, "the one that was done")
+		eq(words(list[1]):find("Part done", 1, true), nil, "")
+		eq(words(list[2]):find("Part done", 1, true) ~= nil, true, "the one given up")
+		eq(words(list[2]):find("$", 1, true), nil, "and no amount")
+		eq(words(list[3]):find("Missed", 1, true) ~= nil, true, "a missed one as before")
+		eq(words(list[4]):find("$120", 1, true) ~= nil, true, "a route cut short did pay: what it paid")
+		-- and the main list, as it was
+		local main = build({ recent = { calls[2] }, paid = {} })
+		local row = words(rows(main, "Customer")[1])
+		eq(row:find("Part done", 1, true) ~= nil and row:find("$", 1, true) == nil, true, row)
+	end)
+
 	test("phone: the Grind Line app names no district and PhoneController asks the shell", function()
 		local fs = require("@lune/fs")
 		local app = fs.readFile("src/client/Controllers/GrindLineApp.luau")
