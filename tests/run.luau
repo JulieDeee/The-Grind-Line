@@ -37090,6 +37090,8 @@ require("./bikelanes")({ test = test, eq = eq })
 require("./restaurantrow")({ test = test, eq = eq })
 -- Restaurant Row's insides, World's builder against Interior Design's plan and Gameplay's names (World, 2027-01-01)
 require("./restaurantrow-inside")({ test = test, eq = eq })
+-- (World Development, 2027-01-02) site 18, First Westbridge Bank and Doggie Daycare, the outside (tests/bankanddaycare.luau)
+require("./bankanddaycare")({ test = test, eq = eq })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then
