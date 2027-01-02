@@ -2,7 +2,7 @@
 -- (Level 17, off; Department 12) A company's pages, drawn: the Business app, the cards at the desks and at the
 -- unit's door, and the license. Julie approved the pages "so far" on 2026-12-31 (docs/world/APPROVALS_2026-12-31.md,
 -- item 16) and looks again in the game before they open. Controllers/BusinessApp says what's on each and what a tap
--- does. `team` and `hire` are Level 18's: nothing uses them yet.
+-- does. `team`, `employee` and `hire` are Level 18's (off as well): the server says when there's a team.
 --
 --   BusinessView.draw(kit, body, size, page, model)     a page of the Business app
 --   BusinessView.desk(kit, gui, screen, page, model)    a card over the game: registration, paying, the unit's door
@@ -16,6 +16,7 @@
 local CertificateLayout = if script
 	then (require :: any)((game :: any):GetService("ReplicatedStorage").Shared.Util.CertificateLayout)
 	else (require :: any)("../../shared/Util/CertificateLayout")
+local FaceView = if script then require(script.Parent.FaceView) else (require :: any)("./FaceView")
 local Parts = if script then require(script.Parent.Parts) else (require :: any)("./Parts")
 local PropertyView = if script
 	then require(script.Parent.PropertyView)
@@ -129,6 +130,18 @@ local function caption(kit: any, parent: any, order: number, says: string): any
 		Name = "Caption",
 		Font = kit.env.Enum.Font[kit.tokens.TEXT.Title.font],
 	})
+end
+
+-- Somebody's round picture. An employee has no portrait: they're one of the townspeople, so it's their own head, live.
+local function avatar(kit: any, parent: any, face: any, size: number, order: number): any
+	local made = kit.avatar(
+		parent,
+		{ name = face.name, id = face.id, portrait = face.portrait, size = size, order = order }
+	)
+	if face.look then
+		FaceView.put(made, face.look)
+	end
+	return made
 end
 
 -- (with `onTap`, all of it is one button)
@@ -457,11 +470,13 @@ local function person(kit: any, parent: any, order: number, p: any)
 		Parent = parent,
 	}, { kit.corner(12), kit.padding(10, 12) })
 	local row = side(kit, c, 1, 10)
-	kit.avatar(row, { name = p.face.name, id = p.face.id, portrait = p.face.portrait, size = 40, order = 1 })
+	avatar(kit, row, p.face, 40, 1)
 	local lines = stack(kit, row, 2, 1)
 	lines.Size = E.UDim2.new(1, if p.opens then -70 else -50, 0, 0)
 	words(kit, lines, 1, "Title", p.title)
-	muted(kit, lines, 2, p.line)
+	if p.line then
+		muted(kit, lines, 2, p.line)
+	end
 	if p.opens then
 		words(kit, row, 3, "Heading", "›", {
 			Name = "Arrow",
@@ -611,13 +626,18 @@ PAGES.company = function(kit, body, size, m)
 	rows(kit, cells[2], 3, m.settings)
 end
 
--- One contract that's open: its card, then what else can be done with it.
-local function openContract(kit: any, body: any, order: number, wide: boolean, open: any, small: { any }?)
+-- One contract that's open: its card, who else works on the visit (Level 18: two at the most), then what else can be
+-- done with it.
+local function openContract(kit: any, body: any, order: number, wide: boolean, one: any)
 	local E = kit.env
+	local open, small, team = one.open, one.small, one.team or {}
 	if not (small and wide) then
 		contract(kit, body, order, open)
+		for i, p in team do
+			person(kit, body, order + i, p)
+		end
 		if small and #small > 0 then
-			rows(kit, body, order + 1, small)
+			rows(kit, body, order + 3, small)
 		end
 		return
 	end
@@ -626,6 +646,9 @@ local function openContract(kit: any, body: any, order: number, wide: boolean, o
 	local short = table.clone(open)
 	short.rows = nil
 	contract(kit, cells[1], 1, short)
+	for i, p in team do
+		person(kit, cells[1], 1 + i, p)
+	end
 	local c = card(kit, cells[2], 1, 0, "Stops")
 	for i, r in open.rows do
 		local row = side(kit, c, i, 6, true)
@@ -650,7 +673,7 @@ PAGES.contracts = function(kit, body, size, m)
 	tabs(kit, body, size, m)
 	local wide = size.width >= BusinessView.WIDE
 	for i, one in m.opens or {} do
-		openContract(kit, body, 10 + i * 2, wide, one.open, one.small)
+		openContract(kit, body, 5 + i * 5, wide, one)
 	end
 	if m.none then
 		words(kit, body, 1, "Body", m.none, { TextColor3 = kit.color(kit.surface.inkMuted) })
@@ -792,13 +815,24 @@ PAGES.customers = function(kit, body, size, m)
 	end
 end
 
--- (Level 18) Who works for the company.
+-- (Level 18) Who works for the company, and the place that's still to be had.
 PAGES.team = function(kit, body, size, m)
 	tabs(kit, body, size, m)
 	for i, one in m.list do
 		person(kit, body, i, one)
 	end
-	words(kit, body, 9, "Body", m.more, { TextColor3 = kit.color(kit.surface.inkMuted) })
+	if m.next then
+		contract(kit, body, 8, m.next)
+	end
+	if m.more then
+		words(kit, body, 9, "Body", m.more, { TextColor3 = kit.color(kit.surface.inkMuted) })
+	end
+end
+
+-- One of them, and letting them go.
+PAGES.employee = function(kit, body, _, m)
+	person(kit, body, 1, m.who)
+	rows(kit, body, 2, m.small)
 end
 
 ----------------------------------------------------------------------------------------------------
@@ -809,12 +843,14 @@ export type Screen = { width: number, height: number } -- the safe area
 
 BusinessView.LOW = 290 -- a screen lower than this (the smallest phone, held sideways) keeps only what's needed
 BusinessView.LOW_UPRIGHT = 560 -- the same, held upright
+BusinessView.FOUR_UPRIGHT = 700 -- from here on four kinds fit under each other as they are
 
 function BusinessView.deskSize(screen: Screen, widest: number?): any
 	local short = screen.height < PropertyView.SHORT
 	local width = math.min(widest or (if short then 640 else 720), screen.width - 24)
 	return {
 		width = width,
+		height = screen.height,
 		wide = width >= 500,
 		tall = if short then 44 else 48,
 		low = screen.height < (if width >= 500 then BusinessView.LOW else BusinessView.LOW_UPRIGHT),
@@ -920,9 +956,71 @@ local function readyNames(kit: any, parent: any, order: number, m: any, tall: nu
 end
 
 -- 1. The kinds, side by side; one under the other on an upright phone. The whole card can be tapped.
+-- (Level 18) With Car Care there are four, too many for a phone at that size: a small card each, two by two or under
+-- each other. All of it is the button, as with the big ones. The X is "Not now".
+local function smallKind(kit: any, parent: any, order: number, size: any, m: any, k: any)
+	local E, C = kit.env, kit.tokens.COLORS
+	local c = kit.make("TextButton", {
+		Name = "Kind",
+		Size = E.UDim2.fromScale(1, 0),
+		AutomaticSize = E.Enum.AutomaticSize.Y,
+		BackgroundColor3 = kit.color(kit.surface.card),
+		AutoButtonColor = false,
+		Text = "",
+		LayoutOrder = order,
+		Parent = parent,
+	}, { kit.corner(12), kit.padding(if size.low and size.wide then 6 else 8, 11), kit.list(4) })
+	kit.edge(c)
+	if k.onTap and not k.need then
+		E.connect(c, "Activated", k.onTap)
+	end
+	local pill = if size.low then 96 else 112
+	local head = side(kit, c, 1, 6)
+	kit.glyph(head, k.icon, 20).LayoutOrder = 1
+	words(kit, head, 2, "Title", k.name, { Size = E.UDim2.new(1, -26 - 6 - pill, 0, 0), TextSize = 15 })
+	local says = kit.text("Title", {
+		Name = "Pill",
+		Size = E.UDim2.fromOffset(pill, 30),
+		AutomaticSize = E.Enum.AutomaticSize.None,
+		BackgroundTransparency = 0,
+		BackgroundColor3 = kit.color(if k.need then NEED[1] else C.MoneyInk),
+		TextColor3 = kit.color(if k.need then NEED[2] else { 255, 255, 255 }),
+		TextXAlignment = E.Enum.TextXAlignment.Center,
+		TextYAlignment = E.Enum.TextYAlignment.Center,
+		TextSize = if k.need then 12 else 13,
+		Text = k.need or m.choose,
+		LayoutOrder = 3,
+		Parent = head,
+	})
+	kit.corner(10).Parent = says
+	muted(kit, c, 2, k.line)
+	local first = side(kit, c, 3, 8)
+	avatar(kit, first, k.face, 22, 1)
+	words(kit, first, 2, "Title", if size.low then k.first else `{m.first}: {k.first}`, {
+		Size = E.UDim2.new(1, -30, 0, 0),
+		TextSize = 12,
+	})
+end
+
 DESKS.kinds = function(kit, body, size, m)
 	local E, C = kit.env, kit.tokens.COLORS
 	local short = size.tall < 48
+	if #m.kinds > 3 and (short or (not size.wide and size.height < BusinessView.FOUR_UPRIGHT)) then
+		if not size.low then
+			words(kit, body, 1, "Heading", m.says, { TextSize = 16 })
+		end
+		local across = if size.wide then 2 else 1
+		local grid = stack(kit, body, 2, 8)
+		for i = 1, #m.kinds, across do
+			local cells = columns(kit, grid, i, across, size.wide, 8)
+			for n, cell in cells do
+				if m.kinds[i + n - 1] then
+					smallKind(kit, cell, 1, size, m, m.kinds[i + n - 1])
+				end
+			end
+		end
+		return
+	end
 	if not size.low then
 		words(kit, body, 1, "Heading", m.says, { TextSize = if size.wide and not short then 18 else 16 })
 	end
@@ -1065,6 +1163,10 @@ DESKS.hire = function(kit, body, size, m)
 	local E = kit.env
 	local cells = columns(kit, body, 1, 2, size.wide, 14)
 	local faces = columns(kit, cells[1], 1, #m.people, true, 8)
+	local marks = false
+	for _, p in m.people do
+		marks = marks or p.mark ~= nil
+	end
 	for i, p in m.people do
 		local on = i == m.picked
 		local c = kit.make("TextButton", {
@@ -1086,13 +1188,29 @@ DESKS.hire = function(kit, body, size, m)
 			}),
 		})
 		c:FindFirstChildOfClass("UIListLayout").HorizontalAlignment = E.Enum.HorizontalAlignment.Center
-		kit.avatar(c, { name = p.name, id = p.id, portrait = p.portrait, size = 56, order = 1 })
+		avatar(kit, c, p.face, if size.low then 44 else 56, 1)
 		words(kit, c, 2, "Title", p.name, { TextXAlignment = E.Enum.TextXAlignment.Center, TextSize = 14 })
-		E.connect(c, "Activated", nothing)
+		if marks then
+			-- (a line under each of them, so the three cards stay as tall as each other)
+			local mark = muted(kit, c, 3, p.mark or "", {
+				Name = "Mark",
+				Size = E.UDim2.new(1, 0, 0, 16),
+				AutomaticSize = E.Enum.AutomaticSize.None,
+				TextXAlignment = E.Enum.TextXAlignment.Center,
+			})
+			mark.TextColor3 = kit.color(kit.tokens.COLORS.MoneyInk)
+		end
+		E.connect(c, "Activated", p.onTap or nothing)
+	end
+	if m.wrong then
+		words(kit, cells[1], 2, "Body", m.wrong, { Name = "Wrong", TextColor3 = kit.color({ 185, 28, 28 }) })
+	end
+	if size.low and size.wide then
+		cells[2]:FindFirstChildOfClass("UIListLayout").Padding = E.UDim.new(0, 4)
 	end
 	for i, l in m.lines do
-		-- (the smallest phone leaves out the last one, the price: it's on the button)
-		if not (size.low and size.wide and i == #m.lines) then
+		-- (the smallest phone leaves out what it costs: that's on the button)
+		if not (size.low and size.wide and l == m.cost) then
 			words(
 				kit,
 				cells[2],

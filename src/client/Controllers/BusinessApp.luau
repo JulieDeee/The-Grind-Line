@@ -8,6 +8,7 @@
 --   * One request at a time: "One moment…" until the answer is there.
 --   * A typed name is checked once, when the player has finished typing, and only a name the server has said yes to
 --     goes on the sign.
+--   * (Level 18) An employee has no screen of their own: the jobs board's card, the Team tab, and a line here and there.
 --   * A visit's stops are on the job card (HudController) and at the top of the Grind Line app (PropertyApp).
 --
 -- Nothing here does anything while Levels.COMPANIES is off, or missing.
@@ -38,6 +39,8 @@ local BusinessApp = {}
 local player = Players.LocalPlayer
 local FAILED = "That didn't work. Please try again"
 local MEDAL = "FirstCompany" -- Open for Business, once it's in Config/Achievements
+local AFTER_REWARD = 3.6 -- seconds: a finished job's own card has gone by then (HudController)
+local AFTER_START = 0.8 -- the job card, which puts a notice away as it comes, is up
 local WALKED_OFF = 14 -- studs from where a card opened, when the server says nothing nearer
 
 local ctx: { [string]: any } = {}
@@ -171,7 +174,8 @@ end
 
 type Place = { name: string, at: { number }, radius: number? }
 
--- `which`: view.places' "desk" (registration), "unit" (theirs, or one that's free), "contracts". nil: it isn't there.
+-- `which`: view.places' "desk" (registration), "unit" (theirs, or one that's free), "contracts", "board" (the jobs
+-- board). nil: it isn't there.
 local function placeOf(which: string): Place?
 	return view and view.places and view.places[which]
 end
@@ -392,6 +396,15 @@ type Built = { page: string, model: any, title: string? }
 
 local BUILD: { [string]: (page: Page) -> Built? } = {}
 
+-- (Level 18) The way to the jobs board, once it's there.
+local function toBoard(): (() -> ())?
+	return if placeOf("board")
+		then function()
+			goTo("board")
+		end
+		else nil
+end
+
 BUILD.company = function()
 	return {
 		page = "company",
@@ -410,6 +423,7 @@ BUILD.company = function()
 					goTo("unit")
 				end
 				else nil,
+			board = toBoard(),
 			customers = function()
 				open("customers")
 			end,
@@ -432,12 +446,12 @@ BUILD.contracts = function()
 			start = start,
 			later = later,
 			leave = function(c)
-				question(CompanyPages.leaving(), function()
+				question(CompanyPages.leaving(c), function()
 					ask("Skip", { contract = c.id }, nothing)
 				end)
 			end,
 			stop = function(c)
-				question(CompanyPages.ending(face(c.npcId).name), function()
+				question(CompanyPages.ending(c, face(c.npcId).name), function()
 					ask("End", { contract = c.id }, nothing)
 				end)
 			end,
@@ -445,10 +459,35 @@ BUILD.contracts = function()
 	}
 end
 
+BUILD.team = function()
+	return {
+		page = "team",
+		model = CompanyPages.team(view, tools, {
+			tab = toTab,
+			person = function(id)
+				open("employee", id)
+			end,
+			board = toBoard(),
+		}),
+	}
+end
+
+BUILD.employee = function(page)
+	local id = page.id or ""
+	local model = CompanyPages.person(view, id, tools, function(name)
+		question(CompanyPages.lettingGo(name), function()
+			ask("LetGo", { person = id }, function()
+				pages.stack = {}
+			end)
+		end)
+	end)
+	return if model then { page = "employee", model = model } else nil -- (they don't work here any more)
+end
+
 BUILD.books = function()
 	return {
 		page = "books",
-		model = CompanyPages.books(view.company, pages.span, tools, {
+		model = CompanyPages.books(view, pages.span, tools, {
 			tab = toTab,
 			span = function(i)
 				pages.span = i
@@ -507,7 +546,11 @@ BUILD.rename = function()
 	}
 end
 
-local TAB_PAGES = { "company", "contracts", "books" }
+-- Each tab's page, by the name on it.
+local function tabPage(): string
+	local names = CompanyPages.tabs(view)
+	return string.lower(names[math.min(pages.tab, #names)])
+end
 
 local function drawSheet(body: any)
 	closeSheet()
@@ -571,7 +614,7 @@ function BusinessApp.draw(body: any)
 	local built: Built? = nil
 	if view and company and not company.unknown then
 		local page = pages.stack[#pages.stack]
-		built = BUILD[if page then page.page else TAB_PAGES[pages.tab]](page or { page = "" })
+		built = BUILD[if page then page.page else tabPage()](page or { page = "" })
 		if not built then
 			table.remove(pages.stack)
 			BusinessApp.draw(body)
@@ -1017,6 +1060,52 @@ DESKS.Unit = function(card, company)
 		})
 end
 
+-- (Level 18) The jobs board: who's there, and what they'd do.
+DESKS.Jobs = function(card, company)
+	if not company then
+		return note(card, "The jobs board", "Register your company first, at the registration desk", true)
+	elseif not view.team then
+		return note(card, "The jobs board", FAILED)
+	end
+	local model
+	model = CompanyPages.hire(view, card.picked, tools, {
+		sure = card.sure,
+		busy = asking == "Hire",
+		message = card.message,
+	}, {
+		close = closeDesk,
+		pick = function(id)
+			if asking ~= "Hire" then
+				card.picked, card.sure, card.message = id, nil, nil
+				drawDesk()
+			end
+		end,
+		back = function()
+			if card.sure then
+				card.sure = nil
+				drawDesk()
+			else
+				closeDesk()
+			end
+		end,
+		sure = function()
+			card.sure, card.message = true, nil
+			drawDesk()
+		end,
+		pay = function()
+			local who = model.people[model.picked]
+			card.picked = who.id
+			ask("Hire", { person = who.id, price = model.price }, function()
+				closeDesk()
+				say(CompanyPages.starts(who.name))
+			end, function(message)
+				card.sure, card.message = nil, message
+			end)
+		end,
+	})
+	return "hire", model
+end
+
 function drawDesk()
 	local g = deskGui :: ScreenGui
 	for _, child in g:GetChildren() do
@@ -1053,9 +1142,13 @@ local function position(): Vector3?
 	return if root then root.Position else nil
 end
 
-local PLACES = { Registration = "REGISTRATION DESK", Contracts = "CONTRACTS DESK" }
+local PLACES = {
+	Registration = "REGISTRATION DESK",
+	Contracts = "CONTRACTS DESK",
+	Jobs = "RECRUITMENT DESK",
+}
 
--- raw: { desk = "Registration" | "Contracts" | "Unit", unit = { id, name, street }?, says?, at?, near? }
+-- raw: { desk = "Registration" | "Contracts" | "Jobs" | "Unit", unit = { id, name, street }?, says?, at?, near? }
 local function openDesk(raw: any)
 	if type(raw) ~= "table" or not DESKS[raw.desk] or (raw.desk == "Unit" and type(raw.unit) ~= "table") then
 		return
@@ -1102,6 +1195,30 @@ local function makeGui(name: string): ScreenGui
 	return g
 end
 
+-- (Level 18) What the company's people do on a visit, as it starts and when it's over: one short notice each.
+local function helped(raw: any, over: boolean)
+	local list: { CompanyPages.Helping } = if type(raw) == "table" and type(raw.team) == "table"
+		then raw.team
+		else {}
+	for i, h in list do
+		if NPCs[h.npcId] then
+			-- (one after another, and not over the last job's own card)
+			task.delay((if over then AFTER_REWARD else AFTER_START) + (i - 1) * 4, function()
+				if not over then
+					say(CompanyPages.sets(h, tools))
+					return
+				end
+				local what, got = CompanyPages.finishes(h, tools)
+				if ctx.isOpen() then
+					ctx.showToast(`{what}  ·  {got}`) -- (the phone's own notice wraps)
+				else
+					HudController.Say(`{what}\n{got}`)
+				end
+			end)
+		end
+	end
+end
+
 -- ctx: renderApp, scrollTop, appId, appView, header, card, showToast, isOpen, close (puts the phone down),
 -- openPhone (at an app), width (the page's), calls (the CallState), districtName (where the player is), setDot
 -- (on the app's icon), overCall (PhoneController's).
@@ -1141,6 +1258,8 @@ function BusinessApp.init(context: { [string]: any })
 			heardCall(extra)
 		elseif why == "Desk" then
 			openDesk(extra)
+		elseif why == "TeamBegan" or why == "TeamDone" then
+			helped(extra, why == "TeamDone")
 		elseif why == "Finished" and type(extra) == "table" and NPCs[(extra :: any).npcId] then
 			finished = extra
 			ctx.setDot(true)

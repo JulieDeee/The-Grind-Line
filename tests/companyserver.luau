@@ -231,6 +231,9 @@ return function(options: { [string]: any }?): any
 			seen += 1
 			local one = world.sent[seen]
 			if one.player == player and (one.name == "CompanyUpdate" or one.name == "JobUpdate") then
+				if one.name == "CompanyUpdate" and s.dress then
+					s.dress(one.args[2])
+				end
 				table.insert(sent, one)
 			end
 		end
@@ -326,8 +329,13 @@ return function(options: { [string]: any }?): any
 	function s.wait(seconds: number)
 		world.advance(seconds)
 	end
+	-- (`s.dress`: what a later level's server adds to a view, while it isn't built: tests/companyteam.luau)
 	function s.view(): any
-		return service.view(player)
+		local view = service.view(player)
+		if s.dress then
+			s.dress(view)
+		end
+		return view
 	end
 	function s.tell(name: string, ...)
 		catchUp()
@@ -346,6 +354,9 @@ return function(options: { [string]: any }?): any
 	function s.act(action: string, request: any): any
 		table.insert(s.asked, action)
 		local result = service.act(player, action, request)
+		if s.dress then
+			s.dress(result.view)
+		end
 		if action == "CheckName" and result.ok then
 			s.allowed[request.name] = true
 		end
