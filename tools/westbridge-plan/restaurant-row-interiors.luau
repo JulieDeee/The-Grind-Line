@@ -38,8 +38,8 @@ local STEP = 0.1
 --   "flat"   on a counter, wall or ceiling: no footprint (drawn as a mark)
 -- status: "have" (in the shared library, the home catalog or a builder), "parts" (built from parts,
 -- in a builder), "new" (generated, and kept by Julie on 2026-12-31, item 14: in Studio, hidden, under the
--- name its lib gives), "waits" (the all-clay pizza oven: its place stays empty until Julie says yes to its
--- pictures, APPROVALS_2026-12-31 item 19).
+-- name its lib gives), "waits" (a place kept empty until Julie says yes to its piece; none since Julie chose
+-- oven A, APPROVALS_2027-01-01 item 12).
 -- face: the way the piece's front looks (N is toward the square).
 
 local PLACES = {}
@@ -212,7 +212,7 @@ table.insert(PLACES, {
 		{ "the pass flap, dining side", { 116, -891, 121, -886 } },
 	},
 	targets = {},
-	lights = { { "pendants over the banquette tables (terracotta shades)", 6 }, { "pendants over the pizza bar", 2 }, { "a warm light in the oven's mouth (with the oven)", 1 }, { "the kitchen", 2 }, { "the washroom", 1 } },
+	lights = { { "pendants over the banquette tables (terracotta shades)", 6 }, { "pendants over the pizza bar", 2 }, { "a warm light in the oven's mouth", 1 }, { "the kitchen", 2 }, { "the washroom", 1 } },
 	pieces = {
 		-- the banquettes along the front, below the arched doors' glass; three tables for four on each
 		{ id = "P1", name = "banquette (olive-green leather, high back)", r = { 110.5, -904, 126.3, -902 }, kind = "solid", status = "parts", lib = "parts", face = "S", high = 3.8 },
@@ -239,7 +239,7 @@ table.insert(PLACES, {
 		{ id = "P14", name = "pizza bar stools, 8", r = { 121.0, -888.0, 139.0, -886.0 }, kind = "chairs", set = "bar", seats = 8, status = "new", lib = "8 BarStoolCandidate, in its own bright red", access = true },
 		{ id = "P15", name = "basil in small terracotta pots, olive oil, a stack of plates on the pass", r = { 124.0, -885.0, 136.0, -884.5 }, kind = "flat", status = "parts", lib = "parts" },
 		-- the open kitchen, seen over the pass
-		{ id = "P16", name = "wood-fired pizza oven (its mouth to the room)", r = { 123.5, -879.0, 129.5, -873.0 }, kind = "solid", status = "waits", lib = "PizzaOvenTerracottaCandidate with its top repainted: an all-clay dome and arch on a brick base. The place stays empty until Julie says yes", face = "N", high = 8.0 },
+		{ id = "P16", name = "wood-fired pizza oven (its mouth to the room)", r = { 123.5, -879.15, 129.5, -873.0 }, kind = "solid", status = "parts", lib = "PizzaOvenSmoothPartsCandidate, Julie's oven A (6.00 wide, 6.15 deep, 7.5 high): a smooth terracotta dome, brick base, black flue", face = "N", high = 7.5 },
 		{ id = "P17", name = "cold room (white panels, a door on its north face)", r = { 110.5, -878.5, 116.5, -873.0 }, kind = "solid", status = "parts", lib = "Copper Spoon's WalkIns (parts)", face = "N", high = 9.0 },
 		{ id = "P18", name = "range under a hood", r = { 116.5, -876.0, 120.5, -873.0 }, kind = "solid", status = "have", lib = "CateringRange; the hood from parts", face = "N", high = 9.0 },
 		{ id = "P19", name = "combi oven", r = { 120.5, -876.0, 123.5, -873.0 }, kind = "solid", status = "have", lib = "CateringCombi", face = "N", high = 6.0 },
@@ -779,7 +779,7 @@ add([[<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUs
 add(string.format('<rect width="%d" height="%d" fill="#fbfaf7"/>', W, H))
 text(32, 40, "51  Restaurant Row (site 17): the four insides, furnished (Interior Design, 2026-12-31)", 24, 'font-weight="700" fill="#1d1d1d"')
 text(32, 66, "From above, north (the square) up, drawn to size. Each place's own look; none copies The Copper Spoon. A plan: it builds, generates and uploads nothing. Checked against the pieces in Studio, 2027-01-01.", 13, 'fill="#444"')
-text(32, 86, "Green: in the library already. Blue: built from parts. Orange: generated, kept by Julie (2026-12-31, item 14). White with an orange dash: the all-clay oven, left empty until Julie says yes. Yellow: the 6-wide aisles' reach.", 13, 'fill="#444"')
+text(32, 86, "Green: in the library already. Blue: built from parts. Orange: generated, kept by Julie (2026-12-31, item 14). Yellow: the 6-wide aisles' reach.", 13, 'fill="#444"')
 text(32, 104, "Hatched: chairs and stools (walk-through). Dashed blue: kept clear at doors; inside each back door the 6 × 3 for deliveries. Grey: behind the counters and the kitchens.", 13, 'fill="#444"')
 
 -- the row's shell

@@ -8,7 +8,8 @@ On 2027-01-01 Julie asked for Restaurant Row to be finished: "go ahead and finis
 
 - **Picture 51:** `westbridge/51-restaurant-row-interiors.svg` (the four places from above, drawn to size, with every piece numbered as in the lists below).
 - **The plan and its checks:** `tools/westbridge-plan/restaurant-row-interiors.luau`. Run `lune run tools/westbridge-plan/restaurant-row-interiors` from the repo folder. It checks every rule below, prints the piece lists and redraws picture 51. If World's builder moves a wall or a model needs a bigger place, change the numbers there and run it again.
-- **Generated pieces:** three. World made them on 2026-12-31 and they're in Studio, hidden. Julie kept two as made: the espresso machine and the round bar stool, in its own bright red (APPROVALS_2027-01-01 item 10, in place of the deep oxblood of APPROVALS_2026-12-31 item 14). The third, the all-clay pizza oven, waits: its place stays empty until Julie sees its pictures and says yes (item 19). Their names, ids and sizes are in "The generated pieces" below. Nothing else here is generated.
+- **Generated pieces:** two, both made by World on 2026-12-31 and in Studio. Julie kept them as made: the espresso machine and the round bar stool, in its own bright red (APPROVALS_2027-01-01 item 10, in place of the deep oxblood of APPROVALS_2026-12-31 item 14). Their names, ids and sizes are in "The generated pieces" below. Nothing else here is generated.
+- **The pizza oven** is Julie's oven A ("i like oven a", APPROVALS_2027-01-01 item 12): `PizzaOvenSmoothPartsCandidate`, made from parts, with nothing uploaded. World built it in its place on 2027-01-02.
 
 ## The four places at a glance
 
@@ -19,7 +20,7 @@ On 2027-01-01 Julie asked for Restaurant Row to be finished: "go ahead and finis
 | Lights | 8 | 10 | 12 | 12 |
 | Swept floor (studs², 5-wide ways) | 359 | 246 | 494 | 472 |
 | Guests' floor colour | honey oak boards, RGB 200,170,128 (lightness 71) | cream and powder-blue checks, RGB 238,231,214 and 178,201,218 (92 and 80) | pale cotto tiles, RGB 220,164,126 (72) | light polished concrete, RGB 186,183,177 (74) |
-| Generated pieces it uses | the espresso machine | none | 8 round bar stools; the all-clay oven once Julie says yes | 18 round bar stools |
+| Generated pieces it uses | the espresso machine | none | 8 round bar stools | 18 round bar stools |
 
 All four floors are well above the lightness of RGB 145 grey (60), so the sweeping job can see the dirt.
 
@@ -61,9 +62,9 @@ None of the four uses anything from The Copper Spoon's dining room. That rules o
 
 - **Walls and floor:** warm plaster walls, a pale cotto (terracotta) tile floor.
 - **Seats:** olive-green leather banquettes along both halves of the front, under the arched doors' glass. Three tables for four on each, with cream cloths, Bridge Square's green bistro chairs with rattan seats, and place settings on cream ceramic chargers with green napkins.
-- **The heart of the room:** a white marble-look pass across the back of the dining room, with eight pizza-bar stools in front. Behind it the kitchen is open, with the wood-fired oven in the middle (an all-clay dome and arch on a brick base), so the room is gathered round the fire. The oven's place stays empty until Julie says yes to its pictures. Basil in small terracotta pots and olive oil stand on the pass.
+- **The heart of the room:** a white marble-look pass across the back of the dining room, with eight pizza-bar stools in front. Behind it the kitchen is open, with the wood-fired oven in the middle (Julie's oven A: a smooth terracotta dome on a brick base, with a black flue), so the room is gathered round the fire. Basil in small terracotta pots and olive oil stand on the pass.
 - **On the walls:** a tall wine rack on the west wall. The Lemons in a Bowl and Olive Branch prints hang on the east wall over the way to the washroom (x 149.5, z about −893.5 and −888.8, 5.9 to 9 up), where World placed them.
-- **Lights:** terracotta pendants over the tables and the bar, and a warm light in the oven's mouth once the oven is in.
+- **Lights:** terracotta pendants over the tables and the bar, and a warm light in the oven's mouth.
 - **Behind:** a cold room in the kitchen's corner, the dry store by the back door, and a washroom with one wide open stall and no stall door.
 
 ### WB Grill: the grill bar
@@ -90,7 +91,7 @@ Each change keeps the rooms World listed in 1.3. Each is there so the 6-wide ais
 
 ## The piece lists
 
-Positions are world studs (x east, z north as −). "Centre" is the middle of each piece's place, and "size" is the place along x by along z. Library models are centred in their place. "Faces" is where the piece's front looks. "Have" is in the shared library, the home catalog or a builder already. "Parts" is built from parts in a builder. **Kept** is a generated piece Julie kept on 2026-12-31 (item 14), in Studio, hidden, under the name in "From". **Waits** is the all-clay oven, whose place stays empty until Julie says yes (item 19). A "-" size is a piece on a counter, wall or table.
+Positions are world studs (x east, z north as −). "Centre" is the middle of each piece's place, and "size" is the place along x by along z. Library models are centred in their place. "Faces" is where the piece's front looks. "Have" is in the shared library, the home catalog or a builder already. "Parts" is built from parts in a builder. **Kept** is a generated piece Julie kept on 2026-12-31 (item 14), in Studio, hidden, under the name in "From". A "-" size is a piece on a counter, wall or table.
 
 ### Fountain Coffee
 
@@ -166,7 +167,7 @@ Positions are world studs (x east, z north as −). "Centre" is the middle of ea
 | P13 | the pass flap (3 wide) | 118.5, -884.75 | 3 × 2.5 | - | parts | parts |
 | P14 | pizza bar stools, 8 | 130, -887 | 18 × 2 | - | 8 BarStoolCandidate, in its own bright red | **kept** |
 | P15 | basil in small terracotta pots, olive oil, a stack of plates on the pass | 130, -884.75 | - | - | parts | parts |
-| P16 | wood-fired pizza oven (its mouth to the room) | 126.5, -876 | 6 × 6 | the square (north) | PizzaOvenTerracottaCandidate with its top repainted: an all-clay dome and arch on a brick base. The place stays empty until Julie says yes | **waits** |
+| P16 | wood-fired pizza oven (its mouth to the room) | 126.5, -876.08 | 6 × 6.15 | the square (north) | PizzaOvenSmoothPartsCandidate, Julie's oven A (6.00 wide, 6.15 deep, 7.5 high): a smooth terracotta dome, brick base, black flue | parts |
 | P17 | cold room (white panels, a door on its north face) | 113.5, -875.75 | 6 × 5.5 | the square (north) | Copper Spoon's WalkIns (parts) | parts |
 | P18 | range under a hood | 118.5, -874.5 | 4 × 3 | the square (north) | CateringRange; the hood from parts | have |
 | P19 | combi oven | 122, -874.5 | 3 × 3 | the square (north) | CateringCombi | have |
@@ -225,13 +226,13 @@ The counter flaps are 3 wide. That is narrower than the guide's 3.5 walker, so t
 
 ## The generated pieces (in Studio, hidden)
 
-Julie said yes to nine new pieces for Restaurant Row, the bank and the daycare: "Yes, make all nine" (APPROVALS_2026-12-31 item 10). World generated them with Studio's own generator on 2026-12-31. They're in `ServerStorage.GrindLineAssets` under the names below, hidden, and nothing in the map uses them yet. They were saved in version 172 and are in version 174 (World's table in the save notes). Julie kept eight as made (item 14). The red pizza oven was made again in terracotta, and its top is being repainted all clay (item 19).
+Julie said yes to nine new pieces for Restaurant Row, the bank and the daycare: "Yes, make all nine" (APPROVALS_2026-12-31 item 10). World generated them with Studio's own generator on 2026-12-31. They're in `ServerStorage.GrindLineAssets` under the names below, hidden, and nothing in the map uses them yet. They were saved in version 172 and are in version 174 (World's table in the save notes). Julie kept eight as made (item 14). The red pizza oven was made again in terracotta, but neither is used: Julie chose oven A, made from parts (APPROVALS_2027-01-01 item 12).
 
 | Model in GrindLineAssets | Generated asset id | Size, x × y × z (studs) | Triangles | Julie | Where it goes |
 |---|---|---|---|---|---|
 | EspressoMachineCandidate | 118859709755765 | 1.55 × 1.80 × 2.24 | 3,274 | kept | Fountain Coffee's counter, F7 |
 | BarStoolCandidate | 92793159569493 | 1.31 × 2.50 × 1.32 | 3,172 | kept as made, bright red | 26 stools: Piazza Kitchen's pizza bar, P14 (8); WB Grill's window tables, G5 (8), bar, G9 (5) and chef's counter, G13 (5) |
-| PizzaOvenTerracottaCandidate | 127655468693531 | 6.00 × 7.46 × 5.98 | 9,586 | waits for the all-clay top's pictures | Piazza Kitchen, P16, left empty until Julie says yes |
+| PizzaOvenTerracottaCandidate | 127655468693531 | 6.00 × 7.46 × 5.98 | 9,586 | not used: Julie chose oven A, made from parts (APPROVALS_2027-01-01 item 12) | nowhere |
 | PizzaOvenCandidate (the red one) | 139839438274333 | 6.00 × 6.61 × 5.93 | 6,434 | not used, as Julie asked | nowhere |
 | ParasolCandidate (Canopy, Pole, Base) | 86838592581740 | 6.4 × 8.9 × 6.4 | 3,736 | kept, tinted green, blue or cream | the terraces outside, built with the fronts (picture 48), not these insides |
 | CashMachineCandidate | 121606937850983 | 2.60 × 3.63 × 2.25 | 2,242 | kept | site 18: First Westbridge Bank's boulevard wall |
@@ -250,11 +251,10 @@ The last five are for `BANK_AND_DAYCARE_INTERIORS.md`, not Restaurant Row. The t
    - **As made:** a round seat with a low back, on one black post with a foot ring and a round black base. The seat came out bright red.
    - **Its colour:** it stays in its own bright red. Julie first kept it with the red darkened (APPROVALS_2026-12-31 item 14). Darkening it in Studio needed an upload, which Roblox refused, and on 2027-01-01 Julie said "i like the brighter red bar stools" (APPROVALS_2027-01-01 item 10). So there's no tint and no upload. The post, ring and base stay black.
    - **Its size:** 1.31 × 1.32 and 2.5 tall, for the pass, the bar and the high tables (3.6 to 3.8 high). It's walk-through like the chairs. Each stool zone is 2 deep (the stool plus 0.5 to pull it out), with 2.1 or more per stool along the counter.
-3. **The pizza oven** (Piazza Kitchen, P16): it **waits**.
-   - **The oven:** the terracotta oven as generated, `PizzaOvenTerracottaCandidate`, 6.00 × 7.46 × 5.98 with its black flue.
-   - **Julie's change:** she liked it, but the whole top must be terracotta, with no white (item 19). The dome and the arch round the mouth become all clay. The brick base, the pale stone shelf and the black flue stay.
-   - **World's part:** World repaints its picture (Executive Development's notes, `terracotta-oven-2-2026-12-31`). Julie sees it in the game before it's placed, and the new picture is uploaded only after her yes.
-   - **Until then:** the place, 6 × 6 against the back wall with its mouth to the room, is kept clear. Nothing else goes there, and the checks treat it as taken. The light in its mouth waits with it. The red `PizzaOvenCandidate` is not used.
+3. **The pizza oven** (Piazza Kitchen, P16): no longer a generated piece.
+   - **What Julie chose:** she found the generated oven too bumpy (APPROVALS_2027-01-01 item 5), and of the two smooth ones made next she said "i like oven a" (item 12). That is `PizzaOvenSmoothPartsCandidate`, made from parts with nothing uploaded: a smooth matte terracotta dome, a pale shelf, a brick base with logs and a black flue (36, 33, 31).
+   - **Its place:** 6.00 wide and 6.15 deep, its back on the back wall (z −879.15 to −873) and its mouth to the room, 7.5 high. World built it there on 2027-01-02, with the warm light in its mouth.
+   - **Not used:** the generated `PizzaOvenTerracottaCandidate` and the red `PizzaOvenCandidate`.
 
 No other generated piece is used inside. Piazza Kitchen's chairs are Bridge Square's green bistro chairs (CafeChair), which we already have. The coffee house's café tables use the same chair, so if Julie later wants the trattoria to have a chair of its own (a dark bentwood chair with a rush seat), that would be a tenth new piece and a new ask.
 
@@ -263,7 +263,7 @@ Pieces built from parts, new to these four, with one builder each: the pastry ca
 ## For World's builder
 
 - **Positions:** each piece's place is in the lists. Centre each library model in its place, facing where the list says. If a model turns out bigger than its place, change the place in the script and run it again: it says at once whether every rule still holds.
-- **Lights:** the counts above are the most each place uses. None casts shadows. The trattoria has 11 until its oven is in, since the light in the oven's mouth comes with the oven.
+- **Lights:** the counts above are the most each place uses. None casts shadows. The trattoria has 12, the light in the oven's mouth among them.
 - **Materials:**
   - No Metal on anything seen, because it reads brass on phones. The grill's table bases, cage pendants and beer taps are a dark painted finish. The till, the espresso machine and the stools keep their own looks.
   - No Fabric on the trattoria's cloths: a plain cream finish.
