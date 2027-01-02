@@ -65,6 +65,12 @@ Julie, in one message: **"yes to 8,000 xp and level 16 pay by the time. and i li
 
 14. **Two live jobs pay by the measured time.** Julie, asked with both figures: **"pay by time yes"**. Dry Goods Run: $315 to $345, 225 to 245 XP (165 s). Market Restock: $315 as before, 205 to 225 XP (150 s). Measured in `docs/gameplay/JOB_MOVES_2026-12-29.md`.
 
+Julie, shown `captures/helper-look-2026-12-30/1-five-townspeople.jpg` and the plain icon, with Executive Development's picks: **"the towns people look good and so does the business icon"**.
+
+15. **The townspeople.** As Executive Development reads it, with the picks she was shown: employees to choose from are Ben (4, navy hoodie), Nora (3, mustard cardigan) and Ruth (2, rust jacket); the helper is number 5 (green vest). Not answered yet: swapping for free, and the rest of `docs/business/WORDS_FOR_JULIE_LEVEL_18.md`. Opening either is still its own yes.
+
+16. **The plain blue Business icon for the standard phone may be uploaded** (`captures/business-icons-2026-12-31/the-plain-one-for-standard.png`): that one picture only.
+
 **Being settled with Julie, not approved yet: the XP each level needs after 16.** She turned down a flat step: "no i do not think it should always be about 3000 xp i think we should come up with a system that every level xp iincreases based on employees / helpers and such".
    - Executive Development's proposal: a level's XP = the hours the level should take, times the XP an hour a player can earn there with everything that game cash has opened by then. The same number for every player. The helper isn't counted, because it costs Robux.
    - With 15 minutes more a level: 16 to 17: 9,000 (2¾ h at 3,350 XP an hour). 17 to 18: 10,500 (3 h at 3,500, a company). 18 to 19: 13,000 (3¼ h at 4,000, one employee). 19 to 20: 14,000 (3½ h at 4,000). 20 to 21: 17,000 (3¾ h at 4,500, two employees). Department 05 checks the rates.
