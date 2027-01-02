@@ -20454,15 +20454,32 @@ test("a run's banner: clear of the pills, the phone and the testers' buttons, wi
 		return t
 	end
 	-- lays the banner out on a screen; `phoneLeft`: the computer's phone is up, `tester`: their buttons
-	local function lay(x: number, y: number, text: string, leave: boolean, phoneLeft: number?, tester: boolean?): any
+	-- `said`: the HUD's short message shows, this tall (40, or 58 with two lines)
+	local function lay(
+		x: number,
+		y: number,
+		text: string,
+		leave: boolean,
+		phoneLeft: number?,
+		tester: boolean?,
+		said: number?
+	): any
 		local s = math.clamp(math.min(x / 1280, y / 720) * 1.1, 0.72, 1.15) -- HudController's rescale
 		local column = thing(16 * s, 12 * s, 260 * s, 260 * s, {
 			Cash = thing(16 * s, 12 * s, 130 * s, 44 * s),
 			Level = thing(16 * s, 64 * s, 240 * s, 50 * s),
 			Stars = thing(16 * s, 122 * s, 70 * s, 44 * s),
 		})
+		-- (with no job card, which is when a banner shows; 300 wide, in the middle)
+		local _, messageTop = HudLayout.card(x / s, y / s, 166)
+		local toast = thing(x / 2 - 150 * s, messageTop * s, 300 * s, (said or 40) * s * 1.06) -- (a pop makes it a little taller)
+		toast.Visible, toast.Size = said ~= nil, { Y = { Offset = said or 40 } }
+		local hud = thing(0, 0, x, y, { TopLeft = column, Toast = toast })
+		function hud.FindFirstChildOfClass()
+			return { Scale = s }
+		end
 		local pg = thing(0, 0, x, y, {
-			Hud = thing(0, 0, x, y, { TopLeft = column }),
+			Hud = hud,
 			Phone = thing(0, 0, x, y, { Phone = thing(phoneLeft or x - 340, if phoneLeft then 40 else y - 30, 320, 640) }),
 			TesterSaves = if tester then thing(0, 0, x, y, { Toggle = thing(x - 122, 92, 110, 26) }) else nil,
 		})
@@ -20509,6 +20526,8 @@ test("a run's banner: clear of the pills, the phone and the testers' buttons, wi
 		out.left, out.top = out.banner.Position.x, out.banner.Position.y
 		out.right, out.bottom = out.left + out.banner.Size.x, out.top + out.banner.Size.y
 		out.pillsRight, out.pillsBottom = 256 * s, 166 * s
+		out.saidHead, out.saidFoot = messageTop * s, (messageTop + (said or 0)) * s
+		out.saidLeft, out.saidRight = x / 2 - 150 * s, x / 2 + 150 * s
 		return out
 	end
 
@@ -20536,6 +20555,37 @@ test("a run's banner: clear of the pills, the phone and the testers' buttons, wi
 				eq(got.bottom < y * 0.55, true, why .. "in the upper half, or just past it on the smallest")
 				eq(got.label.Size.x + (if say[2] then 108 else 22), got.banner.Size.x, why .. "room for Leave")
 				eq(got.track.Position.y, got.bottom + 6, why .. "the progress bar under it")
+			end
+		end
+	end
+	-- (2027-01-02) the HUD's short message keeps its words: the banner goes below it while it shows
+	for _, screen in {
+		{ "iPhone 17 Pro sideways", 750, 402 },
+		{ "the smallest phone sideways", 568, 320 },
+		{ "iPhone 7 upright", 375, 667, true },
+		{ "the smallest phone upright", 320, 568, true },
+		{ "a narrow window", 600, 700 }, -- (the banner is beside the pills there, and above the message)
+		{ "a tablet", 1024, 768 },
+		{ "a small window", 1280, 720 },
+		{ "a computer", 1920, 1080 },
+	} do
+		local name, x, y, upright = table.unpack(screen :: { any })
+		for _, say in { { GATHER, false }, { IN, true } } do
+			local before = lay(x, y, say[1], say[2])
+			for _, tall in { 40, 58 } do
+				local got = lay(x, y, say[1], say[2], nil, nil, tall)
+				local why = `{name}, {if tall > 40 then "two lines" else "one line"}: `
+				local beside = got.left >= got.saidRight or got.right <= got.saidLeft
+				local clear = beside or got.top >= got.saidFoot - 1 or got.bottom <= got.saidHead
+				eq(clear, true, why .. "the banner isn't over the message")
+				eq(got.left, before.left, why .. "moved down only")
+				eq(got.bottom < y * 0.6, true, why .. "in the upper half, or just past it")
+				eq(got.track.Position.y, got.bottom + 6, why .. "the progress bar goes along")
+				if upright then
+					eq(got.top > before.top, true, why .. "it moved")
+				elseif tall == 40 then
+					eq(got.top, before.top, why .. "where it always was")
+				end
 			end
 		end
 	end
