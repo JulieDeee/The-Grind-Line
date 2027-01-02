@@ -46,16 +46,18 @@ What an owner makes an hour over players today, by `tools/economy/contracts`, 95
 
 | Contract | 18 | 19 | 20 |
 |---|---|---|---|
-| The Auto Spa's rounds | +8%, +5% | +9%, +6% | +9%, +6% |
-| The Travel Center's trucks | +7%, +5% | +8%, +5% | |
-| The Academy and its cars | +4%, +3% | +5%, +3% | +5%, +3% |
-| Commercial Motors' trucks | +3%, +1% | +4%, +2% | +4%, +2% |
+| The Auto Spa's rounds | +9%, +5% | **+11%, +7%** | **+12%, +8%** |
+| The Travel Center's trucks | +8%, +5% | +9%, +6% | |
+| The Academy and its cars | +5%, +3% | +6%, +4% | +6%, +4% |
+| Commercial Motors' trucks | +4%, +2% | +5%, +3% | +5%, +3% |
 
-- **All inside what Julie was told,** 1% to 9% more.
-- **Tried and left out: Ms. Jensen's tow trucks** with her body shop ($500 a visit). An owner would make the same as players today, so the contract would be worth nothing. It stays an ordinary call, and one of the jobs an
+- **All but one are inside what Julie was told,** 1% to 9% more. The Auto Spa's bigger rounds, at 19 and 20, come to 11% and 12% for a player with 95 seconds between jobs; 7% and 8% at 60 seconds. The visit's pay didn't
+  change. Ordinary calls at 19 and 20 now bring a little less, since Level 16's new pay and Restaurant Row's smaller jobs.
+- **My recommendation: leave it for now.** Both figures rest on a car job that hasn't been timed. If it's still over 9% once it has been, the contract changes before Level 18 opens.
+- **Tried and left out: Ms. Jensen's tow trucks** with her body shop ($500 a visit). An owner would make only 1% to 3% more than players today, so it's hardly worth signing. It stays an ordinary call, and one of the jobs an
   employee can do.
 - **These times are estimates** for the five new car jobs. The table is run again when Gameplay has timed them, before Level 18 opens.
-- **With an employee:** $505 to $715 more an hour each (`COMPANY_HIRING.md` section 4).
+- **With an employee:** $520 to $740 more an hour each (`COMPANY_HIRING.md` section 4).
 
 ## 4. One small exception, which Gameplay says yes to
 

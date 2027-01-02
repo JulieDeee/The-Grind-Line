@@ -109,10 +109,10 @@ One change: an employee keeps 25% of what their stop pays, and the company 75% (
   - "Visit 3: Linden Court Townhomes · 2 stops · $405"
 - **Three short lines:** "$2,035 in all, before tips. You're paid at every stop." · "After each visit, finish three other jobs before the next." · "No deadline. You can end it any time, for free."
 - **Buttons:** **Sign** · Not now
-- **When all three visits are the same** (Cleaning and Property Care), the stops are listed once: "Every visit · 3 stops · $970", then
+- **When all three visits are the same** (Cleaning and Property Care), the stops are listed once: "Every visit · 3 stops · $905", then
   - Cleaning: "Lobby and front windows" · "Classroom and forecourt" · "Test room and leaves"
   - Property Care: "Town Hall's forecourt" · "Commerce Way bike lane" · "Gateway Drive bike lane"
-  - "3 visits · $2,910 in all, before tips" (Property Care: "Every visit · 3 stops · $630" and "$1,890 in all")
+  - "3 visits · $2,715 in all, before tips" (Property Care: "Every visit · 3 stops · $630" and "$1,890 in all")
 - **When two are offered** (after the first contract): both as cards first, each with the customer, the pay in all and the number of stops. Tapping one opens this page.
 - **After signing:** "Signed! Your first visit is ready." with **Start the visit** · Later. On a later contract: "Signed! Ready after 2 more jobs."
 

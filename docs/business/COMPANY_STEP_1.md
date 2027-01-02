@@ -248,8 +248,8 @@ So I'd ask the **call** whether it's a stop ("this call is stop 2 of a visit"), 
 |---|---|---|---|---|---|
 | **Grounds** | `FernwayProperties` (first) | Mr. Langford | WillowYardsOneToThree, FourToSix, SevenToNine; then LindenCourtyard, LindenBeds, LindenParking; then TownhomeLawn, TownhomeGardens | $845, $785, $405 | 17 to 20 |
 | | `NewPark` | Mr. Langford | Park Paths, Park Lawns | $660 | 17 to 22 |
-| | `CityParks` | Ms. Tran | BandstandLawns, TrailGrounds | $780 | 17 to 20 |
-| **Cleaning** | `CommunityCenter` (first at 17) | Mr. Collins | CenterLobbyWindows, CenterClassroom, CenterTestRoom | $970 | 17 only |
+| | `CityParks` | Ms. Tran | BandstandLawns, TrailGrounds | $750 | 17 to 20 |
+| **Cleaning** | `CommunityCenter` (first at 17) | Mr. Collins | CenterLobbyWindows, CenterClassroom, CenterTestRoom | $905 | 17 only |
 | | `CommunityCenterOpenHouse` (first from 18) | Mr. Collins | CenterTestRoom, then CenterOpenHouse | $810 | 18 to 22 |
 | | `TravelCenter` | Mr. Dawson | TravelCenterInside, TravelCenterGrounds | $785 | 17 and 18 |
 | **Property** | `TownHallLanes` (first at 17 and 18) | Mrs. Bennett | TownHallGrounds, CommerceBikeLanePainting, GatewayBikeLanePainting | $630 | 17 and 18 |
@@ -263,20 +263,20 @@ this order. The customer's stars count, as for a call.
 
 | Contract | 17 | 18 | 19 | 20 |
 |---|---|---|---|---|
-| Fernway's properties | +6%, +3% | +6%, +3% | +6%, +3% | +6%, +3% |
-| The new park | +5%, +3% | | | +5%, +3% |
-| The city's parks | +7%, +4% | | | +7%, +4% |
-| The Community Center | +9%, +5% | +7%, +4% | +8%, +5% | +8%, +5% |
-| The Travel Center | +8%, +5% | +7%, +5% | | |
-| Town Hall and the bike lanes | +3%, +1% | +3%, +1% | | |
-| The creek trail and the square | +2%, 0% | | +2%, +1% | |
-| Town Hall and Bridge Square | | +5%, +2% | +5%, +3% | +5%, +3% |
+| Fernway's properties | +6%, +3% | +6%, +3% | +7%, +4% | +7%, +4% |
+| The new park | +6%, +3% | | | +7%, +4% |
+| The city's parks | +7%, +4% | | | +8%, +6% |
+| The Community Center | +8%, +4% | +8%, +5% | +9%, +6% | +10%, +6% |
+| The Travel Center | +8%, +5% | +8%, +6% | | |
+| Town Hall and the bike lanes | +4%, +1% | +4%, +2% | | |
+| The creek trail and the square | +2%, +1% | | +2%, +1% | |
+| Town Hall and Bridge Square | | +6%, +3% | +6%, +4% | +7%, +4% |
 
 (An empty box wasn't run, or can't be signed.)
 
 - **All of them stay inside what Julie was told,** 1% to 9% more, give or take a point.
 - **Tried and left out:** the corner shop's Open the Shop and Stock the Shelves ($310 a visit), because an owner would make 2% to 3% **less** than players today; and Maplewood's The Green with Park
-  Lawns and Loop ($1,000), at 7% to 11% more. Park Lawns and Loop's pay isn't settled yet either.
+  Lawns and Loop ($875 since The Green's new pay), at 5% to 11% more. Park Lawns and Loop's pay isn't settled yet either.
 - **Order inside a visit:** at the Community Center the leaves come off the front walk before it's washed. The rest go by the nearest free stop.
 - **Written already:** Fernway's, the Community Center's, Town Hall and the lanes, and the Travel Center's. **Waiting for jobs still to be built:** the new park (Level 17), the trail and the square
   (Square Wash, 17), and Town Hall and Bridge Square (Sitting Area Care, 18).

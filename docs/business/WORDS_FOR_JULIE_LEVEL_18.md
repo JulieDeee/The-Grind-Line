@@ -12,7 +12,7 @@ Already approved and not asked again: two employees at the most, $2,500, 25% and
 | 2 | **Does swapping somebody cost $2,500 again?** | **No.** The $2,500 pays for the place. You can let Ben go and pick Nora for free. Otherwise one wrong tap costs $2,500 |
 | 3 | **What do you see of an employee?** | **They come along when a visit starts and walk off to their own stop.** You don't watch them work, because you're at another place. When you finish, a notice says what they've done and brought in |
 
-**One number to know:** an employee brings in about **$490 to $620 an hour** for most players, and up to about $790 for a quick one. $2,500 is earned back in about 4 to 5 hours. That's with the 25% and 75% you chose
+**One number to know:** an employee brings in about **$510 to $620 an hour** for most players, and up to about $780 for a quick one. $2,500 is earned back in about 4 to 5 hours. That's with the 25% and 75% you chose
 on 2027-01-01, and about what the plan first said. I'd leave the price and both limits as they are.
 
 ## B. Hiring: the new words
