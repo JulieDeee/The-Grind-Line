@@ -54,3 +54,9 @@ Julie, in one message: **"yes to 8,000 xp and level 16 pay by the time. and i li
    Opening Level 16 is still its own yes, after QA.
 
 10. **The bar stools stay bright red,** as they are. This replaces the deep oxblood of APPROVALS_2026-12-31 item 14. The repainted picture isn't uploaded.
+
+11. **An employee's extra job gives the player its full XP.** Julie: **"with the helper and eployees you should still get your XP"**, then **"full xp for employee work too"**, and why: **"the point of a helper and employee is to help YOU advance"**. This replaces "no XP" in APPROVALS_2026-12-31 item 13 and in item 6 above.
+   - How Executive Development carries it out: when the employee finishes their extra job, the player gets all of that job's listed XP, the same as if they had done it themself. The pay is still split 25% and 75%.
+   - Unchanged: the player's own jobs give full XP, with or without the helper. Skill, stars, tips, weekly goals and job counts still come only from the player's own work.
+
+**Being settled with Julie, not approved yet:** the XP each level needs after 16. Her words: "We can startincreasing the XP to 3000 between levels then 6000 the more employees you have".
