@@ -5,9 +5,10 @@
 --
 -- From the project folder: first each part (they can run side by side), then the report from all of them.
 --   lune run tools/economy/contracts/run -- --dir <folder> --level 17 --set Grounds
---       --set: Ordinary, Today, Grounds, Cleaning, Property, Short, or a LATER contract; --level: 15 (a check), 17 to 20
+--       --set: Ordinary, Today, Grounds, Cleaning, Property, Short, or a LATER contract; --level: 15 (a check) to 20
 --       --sessions N (default 120, 50 ordinary calls each), --rev <git rev> (default main)
 --   lune run tools/economy/contracts/run -- --dir <folder> --report
+--   lune run tools/economy/contracts/run -- --dir <folder> --steps 8000,11000,...    hours from 15 to 16, 16 to 17, and on
 --   lune run tools/economy/contracts/run -- --list 20    the jobs a player of that level can get, with pay and time
 --
 -- harness.luau is a copy of QA's tools/call-sim/harness.luau (2026-12-31): it loads the game's own CallService and
@@ -404,14 +405,16 @@ local function seconds(id: string, t): number
 	return math.max(real.work * (t.work or 1), real.min)
 end
 
--- What an hour comes to over many sessions. employees: how many; pays: what an employee's stop pays.
-local function hour(logs, t, employees: number, pays: number, keep: number)
-	local cash, time, xp, cut, visits, visitCash = 0, 0, 0, 0, 0, 0
+-- What an hour comes to over many sessions. employees: how many; pays: what an employee's stop pays; gives: its XP,
+-- all of which is the player's (Julie, 2027-01-01, item 11).
+local function hour(logs, t, employees: number, pays: number, keep: number, gives: number?)
+	local cash, time, xp, cut, visits, visitCash, jobs = 0, 0, 0, 0, 0, 0, 0
 	for _, log in logs do
 		for _, e in log do
 			local job = Jobs[e.id]
 			cash += job.pay
 			xp += job.xp
+			jobs += 1
 			local between = if t.home and not wb(e.npc) then t.home else t.between
 			time += seconds(e.id, t) + (if e.first then between else t.gap) + e.declined * 25 -- (3 to say no, 20 to the next, 2 ringing)
 			if e.kind == "visit" then
@@ -419,6 +422,7 @@ local function hour(logs, t, employees: number, pays: number, keep: number)
 				if e.first then
 					visits += 1
 					cut += employees * pays * keep
+					xp += employees * (gives or 0)
 				end
 			end
 		end
@@ -429,6 +433,7 @@ local function hour(logs, t, employees: number, pays: number, keep: number)
 		xp = xp * h,
 		cut = cut * h,
 		visits = visits * h,
+		jobs = jobs * h,
 		per = cut / math.max(1, visits),
 		hours = time / 3600,
 	}
@@ -458,7 +463,7 @@ for _, name in LATER do
 end
 local DIR = assert(arg("--dir"), "--dir <folder>")
 
-if arg("--report") == nil then
+if arg("--report") == nil and arg("--steps") == nil then
 	local level, name = tonumber(arg("--level")), arg("--set")
 	local out = {}
 	for i = 1, SESSIONS do
@@ -513,7 +518,8 @@ local function about(logs)
 	return { pay = pay / n, est = est / n, measured = measured / n, kinds = kinds, n = n, top = top }
 end
 
-for _, level in { 15, 17, 18, 19, 20 } do
+local STEPS = arg("--steps")
+for _, level in if STEPS then {} else { 15, 16, 17, 18, 19, 20 } do
 	local none, today = read(level, "Ordinary"), read(level, "Today")
 	if not none or not today then
 		continue
@@ -570,15 +576,15 @@ for _, level in { 15, 17, 18, 19, 20 } do
 end
 
 -- What an employee may be given (docs/business/COMPANY_HIRING.md section 3): a job of the company's kind that opened at
--- Level 13 or later, at $220 to $315, never an event or part of a whole property. Returns their average pay, and how many.
+-- Level 13 or later, at $220 to $315, never an event or part of a whole property. Returns their average pay, how many, and their average XP.
 local SKILL = {
 	Grounds = "Landscaping",
 	Cleaning = "Cleaning",
 	Property = "PropertyMaintenance",
 	CarCare = "AutomotiveCare",
 }
-local function employeeJobs(kind: string, level: number): (number, number)
-	local pay, n = 0, 0
+local function employeeJobs(kind: string, level: number): (number, number, number)
+	local pay, n, xp = 0, 0, 0
 	for id, job in Jobs do
 		if type(job) ~= "table" or job.id ~= id or not job.unlockLevel or not job.skills or job.stopOf then
 			continue
@@ -608,10 +614,59 @@ local function employeeJobs(kind: string, level: number): (number, number)
 			and job.pay <= 315
 		then
 			pay += job.pay
+			xp += job.xp
 			n += 1
 		end
 	end
-	return pay / math.max(1, n), n
+	return pay / math.max(1, n), n, xp / math.max(1, n)
+end
+
+local PLAYERS = {
+	{ "95 s between jobs", TIMES[2] },
+	{ "60 s between jobs", TIMES[3] },
+	{ "quick, 45 s", TIMES[4] },
+	{ "quick, 45 s, with the helper", { between = 45, gap = 15, work = 0.8, helper = true } },
+}
+-- Each kind's contract at a level, and the kind its employees' jobs are of
+local function owners(level: number)
+	return {
+		{ "Grounds", "Grounds" },
+		{ if level == 17 then "Cleaning" else "Center", "Cleaning" },
+		{ if level <= 18 then "Property" else "Square", "Property" },
+		if level == 17 then nil else { if level == 18 then "AutoSpaSix" else "AutoSpaSeven", "CarCare" },
+	}
+end
+
+-- Hours from each level to the next, by the XP each step would need: with no company, and for an owner (the lowest
+-- and the highest of the kinds) with as many employees as the level allows: one at 18 and 19, two at 20.
+if STEPS then
+	print("| Step | XP | Player | No company | Jobs | Cash | Owner, none | Owner, one | Owner, two |")
+	print("|---|---|---|---|---|---|---|---|---|")
+	for i, text in STEPS:split(",") do
+		local level, need = 14 + i, tonumber(text) :: number
+		local today = assert(read(level, "Today"), `{level}-Today`)
+		for n = 1, 3 do
+			local t = PLAYERS[n][2]
+			local a = hour(today, t, 0, 0, 0)
+			local cells = { "", "", "" }
+			for many = 0, if level < 17 then -1 elseif level == 17 then 0 elseif level < 20 then 1 else 2 do
+				local low, high = math.huge, 0
+				for _, kind in owners(level) do
+					local logs = assert(read(level, kind[1]), `{level}-{kind[1]}`)
+					local _, _, xp = employeeJobs(kind[2], level)
+					local h = need / hour(logs, t, many, 0, 0, xp).xp
+					low, high = math.min(low, h), math.max(high, h)
+				end
+				cells[many + 1] = string.format("%.1f to %.1f h", low, high)
+			end
+			print(
+				`| {level} to {level + 1} | {need} | {PLAYERS[n][1]} | {string.format("%.1f h", need / a.xp)} | {math.floor(
+					need / a.xp * a.jobs + 0.5
+				)} | {money(need / a.xp * a.cash)} | {table.concat(cells, " | ")} |`
+			)
+		end
+	end
+	return
 end
 
 -- Employees (Level 18 on, two from 20): one extra stop a visit each. What an owner earns an hour.
@@ -682,3 +737,42 @@ for _, level in { 18, 19, 20 } do
 	end
 end
 print(`\nWhat an employee can be given: {table.concat(notes, "; ")}.`)
+
+-- The same in XP: an employee's stop gives the player all of its XP (Julie, 2027-01-01, item 11).
+print("\n## XP an hour\n")
+print(
+	"An employee's stop gives the player all of that job's XP. Employees start at Level 18; the second comes at 20.\n"
+)
+print("| Level | Owner | Player | Today, no company | Owner, none | One | Two | Each adds |")
+print("|---|---|---|---|---|---|---|---|")
+local given = {}
+for _, level in { 17, 18, 19, 20 } do
+	local today = read(level, "Today")
+	for _, kind in owners(level) do
+		local logs = read(level, kind[1])
+		if not today or not logs then
+			continue
+		end
+		local _, _, xp = employeeJobs(kind[2], level)
+		if level >= 18 then
+			table.insert(given, `{level}, {kind[1]}: {math.floor(xp + 0.5)} XP`)
+		end
+		for i, who in PLAYERS do
+			if i == 4 and kind[1] ~= "Grounds" then
+				continue
+			end
+			local function with(n: number): number
+				return math.floor(hour(logs, who[2], n, 0, 0, xp).xp + 0.5)
+			end
+			print(
+				`| {level} | {kind[1]} | {who[1]} | {math.floor(hour(today, who[2], 0, 0, 0).xp + 0.5)} | {with(
+					0
+				)} | {if level >= 18 then with(1) else ""} | {if level >= 20 then with(2) else ""} | {if level
+						>= 18
+					then with(1) - with(0)
+					else ""} |`
+			)
+		end
+	end
+end
+print(`\nAn employee's stop, on average: {table.concat(given, "; ")}.`)

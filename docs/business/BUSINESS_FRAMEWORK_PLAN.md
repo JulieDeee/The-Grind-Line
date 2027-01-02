@@ -212,7 +212,7 @@ their sums are in [LEVEL_17_BUSINESS_PLAN.md](LEVEL_17_BUSINESS_PLAN.md), sectio
 | # | Decision | Where it stands |
 |---|---|---|
 | 1 | When employees work | Level 17 plan, decision 4: only while the player works |
-| 2 | Owner's XP from employees | The same decision: none |
+| 2 | Owner's XP from employees | All of the XP of the job the employee finishes (Julie, 2027-01-01, item 11). It was none |
 | 3 | How employees appear | The same plan, section 9: in the unit and at the start of a visit. Julie sees the looks first |
 | 4 | Players hiring other players | Later, after tests with several real players |
 | 5 | Running costs | Stay off |

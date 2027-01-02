@@ -43,6 +43,45 @@ Different jobs that rang: 75, in 4000 calls. An ordinary job: $278, 134 s on its
 | Ordinary calls only | $6,730 | | -0.3% | 4795 | | | |
 | Today, with whole properties | $6,751 | +0.3% | | 4752 | | | |
 
+## Level 16
+
+Different jobs that rang: 80, in 4500 calls. An ordinary job: $280, 134 s on its call; 96% have a measured time; the best pays $500.
+
+### Gameplay's Level 15 way: the call's own time, 95 s between jobs
+
+| | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
+|---|---|---|---|---|---|---|---|
+| Ordinary calls only | $4,407 | | -5.3% | 3138 | | | |
+| Today, with whole properties | $4,654 | +5.6% | | 3268 | | | |
+
+### Measured times, 95 s between jobs
+
+| | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
+|---|---|---|---|---|---|---|---|
+| Ordinary calls only | $4,561 | | -4.7% | 3248 | | | |
+| Today, with whole properties | $4,788 | +5.0% | | 3362 | | | |
+
+### Measured times, 60 s between jobs
+
+| | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
+|---|---|---|---|---|---|---|---|
+| Ordinary calls only | $5,418 | | -2.6% | 3858 | | | |
+| Today, with whole properties | $5,565 | +2.7% | | 3908 | | | |
+
+### Measured times, 45 s between jobs, a quick player
+
+| | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
+|---|---|---|---|---|---|---|---|
+| Ordinary calls only | $6,908 | | -2.5% | 4920 | | | |
+| Today, with whole properties | $7,083 | +2.5% | | 4974 | | | |
+
+### Measured times, never standing still (about 24 s)
+
+| | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
+|---|---|---|---|---|---|---|---|
+| Ordinary calls only | $6,718 | | +0.1% | 4784 | | | |
+| Today, with whole properties | $6,711 | -0.1% | | 4713 | | | |
+
 ## Level 17
 
 Different jobs that rang: 85, in 4500 calls. An ordinary job: $285, 136 s on its call; 81% have a measured time; the best pays $500.
@@ -470,3 +509,61 @@ Best: the dearest job of that kind the level has. Limit: a stop that pays $315. 
 | 20 | TruckDealer | quick, 45 s | $6,839 | $7,038 | $7,875 | $8,712 | $9,053 | $8,638 | $10,429 | 3.0 h | $8,377 | 3.7 h |
 
 What an employee can be given: 18, Grounds: 10 jobs, $241 on average; 18, Center: 20 jobs, $265 on average; 18, Property: 8 jobs, $251 on average; 18, AutoSpaSix: 3 jobs, $262 on average; 18, TruckDealer: 3 jobs, $262 on average; 19, Grounds: 10 jobs, $241 on average; 19, Center: 23 jobs, $261 on average; 19, Square: 9 jobs, $251 on average; 19, AutoSpaSeven: 3 jobs, $262 on average; 19, TruckDealer: 3 jobs, $262 on average; 20, Grounds: 10 jobs, $241 on average; 20, Center: 23 jobs, $261 on average; 20, Square: 9 jobs, $251 on average; 20, AutoSpaSeven: 3 jobs, $262 on average; 20, TruckDealer: 3 jobs, $262 on average.
+
+## XP an hour
+
+An employee's stop gives the player all of that job's XP. Employees start at Level 18; the second comes at 20.
+
+| Level | Owner | Player | Today, no company | Owner, none | One | Two | Each adds |
+|---|---|---|---|---|---|---|---|
+| 17 | Grounds | 95 s between jobs | 3347 | 3531 |  |  |  |
+| 17 | Grounds | 60 s between jobs | 3881 | 3980 |  |  |  |
+| 17 | Grounds | quick, 45 s | 4940 | 5056 |  |  |  |
+| 17 | Grounds | quick, 45 s, with the helper | 5183 | 5668 |  |  |  |
+| 17 | Cleaning | 95 s between jobs | 3347 | 3346 |  |  |  |
+| 17 | Cleaning | 60 s between jobs | 3881 | 3737 |  |  |  |
+| 17 | Cleaning | quick, 45 s | 4940 | 4743 |  |  |  |
+| 17 | Property | 95 s between jobs | 3347 | 3588 |  |  |  |
+| 17 | Property | 60 s between jobs | 3881 | 4064 |  |  |  |
+| 17 | Property | quick, 45 s | 4940 | 5169 |  |  |  |
+| 18 | Grounds | 95 s between jobs | 3339 | 3529 | 4030 |  | 501 |
+| 18 | Grounds | 60 s between jobs | 3860 | 3973 | 4536 |  | 563 |
+| 18 | Grounds | quick, 45 s | 4912 | 5046 | 5761 |  | 715 |
+| 18 | Grounds | quick, 45 s, with the helper | 5149 | 5648 | 6449 |  | 801 |
+| 18 | Center | 95 s between jobs | 3339 | 3310 | 3831 |  | 521 |
+| 18 | Center | 60 s between jobs | 3860 | 3716 | 4301 |  | 585 |
+| 18 | Center | quick, 45 s | 4912 | 4714 | 5457 |  | 743 |
+| 18 | Property | 95 s between jobs | 3339 | 3581 | 4113 |  | 532 |
+| 18 | Property | 60 s between jobs | 3860 | 4050 | 4652 |  | 602 |
+| 18 | Property | quick, 45 s | 4912 | 5150 | 5915 |  | 765 |
+| 18 | AutoSpaSix | 95 s between jobs | 3339 | 3613 | 4135 |  | 522 |
+| 18 | AutoSpaSix | 60 s between jobs | 3860 | 4053 | 4639 |  | 586 |
+| 18 | AutoSpaSix | quick, 45 s | 4912 | 5142 | 5886 |  | 744 |
+| 19 | Grounds | 95 s between jobs | 3296 | 3493 | 3989 |  | 496 |
+| 19 | Grounds | 60 s between jobs | 3800 | 3928 | 4485 |  | 557 |
+| 19 | Grounds | quick, 45 s | 4833 | 4988 | 5696 |  | 708 |
+| 19 | Grounds | quick, 45 s, with the helper | 5061 | 5576 | 6368 |  | 792 |
+| 19 | Center | 95 s between jobs | 3296 | 3274 | 3788 |  | 514 |
+| 19 | Center | 60 s between jobs | 3800 | 3673 | 4250 |  | 577 |
+| 19 | Center | quick, 45 s | 4833 | 4659 | 5392 |  | 733 |
+| 19 | Square | 95 s between jobs | 3296 | 3497 | 4018 |  | 521 |
+| 19 | Square | 60 s between jobs | 3800 | 3944 | 4532 |  | 588 |
+| 19 | Square | quick, 45 s | 4833 | 5007 | 5753 |  | 746 |
+| 19 | AutoSpaSeven | 95 s between jobs | 3296 | 3615 | 4117 |  | 502 |
+| 19 | AutoSpaSeven | 60 s between jobs | 3800 | 4036 | 4597 |  | 561 |
+| 19 | AutoSpaSeven | quick, 45 s | 4833 | 5118 | 5828 |  | 710 |
+| 20 | Grounds | 95 s between jobs | 3263 | 3475 | 3979 | 4482 | 504 |
+| 20 | Grounds | 60 s between jobs | 3776 | 3915 | 4481 | 5048 | 566 |
+| 20 | Grounds | quick, 45 s | 4806 | 4972 | 5692 | 6412 | 720 |
+| 20 | Grounds | quick, 45 s, with the helper | 5039 | 5570 | 6377 | 7183 | 807 |
+| 20 | Center | 95 s between jobs | 3263 | 3257 | 3777 | 4297 | 520 |
+| 20 | Center | 60 s between jobs | 3776 | 3659 | 4243 | 4828 | 584 |
+| 20 | Center | quick, 45 s | 4806 | 4643 | 5384 | 6126 | 741 |
+| 20 | Square | 95 s between jobs | 3263 | 3479 | 4009 | 4539 | 530 |
+| 20 | Square | 60 s between jobs | 3776 | 3932 | 4531 | 5130 | 599 |
+| 20 | Square | quick, 45 s | 4806 | 4993 | 5754 | 6515 | 761 |
+| 20 | AutoSpaSeven | 95 s between jobs | 3263 | 3598 | 4106 | 4615 | 508 |
+| 20 | AutoSpaSeven | 60 s between jobs | 3776 | 4023 | 4592 | 5160 | 569 |
+| 20 | AutoSpaSeven | quick, 45 s | 4806 | 5102 | 5823 | 6544 | 721 |
+
+An employee's stop, on average: 18, Grounds: 179 XP; 18, Center: 190 XP; 18, Property: 183 XP; 18, AutoSpaSix: 192 XP; 19, Grounds: 179 XP; 19, Center: 189 XP; 19, Square: 183 XP; 19, AutoSpaSeven: 192 XP; 20, Grounds: 179 XP; 20, Center: 189 XP; 20, Square: 183 XP; 20, AutoSpaSeven: 192 XP.

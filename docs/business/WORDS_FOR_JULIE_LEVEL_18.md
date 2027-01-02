@@ -2,7 +2,7 @@
 
 Department 05, 2026-12-31. Nothing here is in the game. **One yes to everything is enough;** each line also stands alone. The designs behind it: `COMPANY_HIRING.md` and `CAR_CARE_CONTRACTS.md`.
 
-Already approved and not asked again: two employees at the most, $2,500, 25% and 75%, no XP, the hiring card's four sentences, Car Care at 18.
+Already approved and not asked again: two employees at the most, $2,500, 25% and 75%, full XP for you from an employee's job, the hiring card's four sentences, Car Care at 18.
 
 ## A. Three choices
 
@@ -29,7 +29,7 @@ on 2027-01-01, and about what the plan first said. I'd leave the price and both 
 | Contract, before a visit | "Ben does one more stop" |
 | When a visit starts | "Ben's stop: Commons Flower Beds, for Ms. Tran" |
 | Contract, during a visit | "$210 for the company" · "Working while you do" |
-| When a visit is finished | "Ben finished Commons Flower Beds. $210 for the company" |
+| When a visit is finished | "Ben finished Commons Flower Beds. $210 for the company, 205 XP for you" |
 | Wallet | "Company: Commons Flower Beds (Ben)" |
 | Leaving the rest of a visit, or ending the contract: added to today's question | "Ben's stop ends too, unpaid." |
 | Team, letting somebody go | "Let Ben go" |

@@ -276,7 +276,8 @@ keeps $210.
 
 - **They work only while the player works.** The employee's stop moves along with the player's and ends when the visit ends. If the player stands still, so do they.
 - **Hiring can never lose money.** The wage comes out of the job they finished, never out of the Wallet. There's no wage while idle.
-- **The player gets no XP, skill, star, tip or weekly-goal credit** for an employee's stop. Levels can't be bought by hiring.
+- **The player gets all of the XP of an employee's stop** (Julie, 2027-01-01, `APPROVALS_2027-01-01.md` item 11; before, it gave none). Skill, stars, tips, weekly goals and job counts come only from the player's own work.
+  Each employee adds about 500 to 600 XP an hour (`COMPANY_HIRING.md` section 4).
 - **An employee's stop pays $220 to $315:** the smaller jobs the player has grown past (`COMPANY_HIRING.md` section 3). Without that limit, two employees on the $530 jobs would bring the quickest owner about $3,600 an hour, instead of $2,130.
 - **Two at the most in Westbridge.** Their work is tied to the visits, so it can't grow by itself.
 - **How they look:** one of the townspeople, beside the player when a visit starts. The first version doesn't show them working at their own stop, because every extra
@@ -313,7 +314,7 @@ An hour before tips at Level 20, a Grounds Care owner, with the jobs an employee
 | Paid back after | **4 to 5 hours of play;** 3 to 3½ for a quick player |
 
 - **Why $2,500 and not $5,000:** at $5,000, earning it back took about 15 hours, most of the way to Cedarbrook. Executive Development recommended the lower price, and that's what Julie approved.
-- **Does 75% go too far? In Westbridge, no.** There are two at the most, they give no XP, they can't grow by themselves, and they cost $2,500 each. The $315 limit now matters more than before and has to
+- **Does 75% go too far? In Westbridge, no.** There are two at the most, they can't grow by themselves, and they cost $2,500 each. The $315 limit now matters more than before and has to
   stay. The most an owner can get from two is $1,000 an hour more than in the plan Julie first approved.
 - **If the first test says it's too much,** the one number to turn is that limit: $250 instead of $315 brings the most down to $1,700. That has to be settled before Level 18 opens.
 - **Cedarbrook's prices have to count it.** An owner with two employees arrives there earning about $1,350 to $1,600 an hour more than somebody without a company.
@@ -400,7 +401,7 @@ server; two real players sharing a unit; ten contracts in a row for the count; a
 | 1 | **Which kinds open first?** | **Grounds Care, Cleaning and Property Care.** Car Care follows at 18 |
 | 2 | **What does starting cost?** | **$2,000 to register and $3,000 for the unit,** once. No rent |
 | 3 | **How do contracts pay, and how often?** | **The normal pay for each job, one visit after every three other jobs** |
-| 4 | **How do employees work?** | **From Level 18, two at the most,** working only while the player works, and no XP from them. **$2,500 each** (this plan had $5,000). The company keeps **75%** (since 2027-01-01; 40% when Julie first approved it, then 60%), about $510 to $620 an hour each (section 9) |
+| 4 | **How do employees work?** | **From Level 18, two at the most,** working only while the player works. Their jobs' full XP goes to the player (since 2027-01-01; this plan had none). **$2,500 each** (this plan had $5,000). The company keeps **75%** (since 2027-01-01; 40% when Julie first approved it, then 60%), about $510 to $620 an hour each (section 9) |
 | 5 | **What comes when?** | **17 start, 18 first employee, 19 regular customers, 20 second employee and the truck.** A second company and a manager wait for Cedarbrook |
 | 6 | **Can players type the company's name?** | **Yes, through Roblox's filter, with ready names to tap** |
 | 7 | **One Wallet, or a separate company account?** | **One Wallet, with the company's books beside it** |

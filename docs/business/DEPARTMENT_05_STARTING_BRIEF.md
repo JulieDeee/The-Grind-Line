@@ -184,7 +184,7 @@ ready.
 
 1. **When employees work.** Recommended: only while the owner is in the game. Offline income stays
    deferred, as the approved guideline says.
-2. **Owner XP from employees' jobs.** Recommended: none. The owner earns business reputation
+2. **Owner XP from employees' jobs.** (Decided by Julie, 2027-01-01: the job's full XP.) Recommended then: none. The owner earns business reputation
    instead, so levels can't be bought by hiring.
 3. **How employees appear.** Recommended: they work out of sight, with a summary of their finished
    jobs, first. Visible characters come later where phones can afford them.
@@ -400,7 +400,7 @@ None of these blocks Level 11 or 12.
 | # | Decision | Options | Recommendation |
 |---|---|---|---|
 | 1 | When employees work | **A:** only while the owner is in the game. **B:** offline too (offline income) | **A** (the approved guideline defers offline income) |
-| 2 | Whether the owner gets XP from employees' jobs | **A:** none; the owner earns business reputation instead. **B:** a small share, set on its own | **A**: levels can't be bought by hiring |
+| 2 | Whether the owner gets XP from employees' jobs | **A:** none; the owner earns business reputation instead. **B:** a small share, set on its own | **A**: levels can't be bought by hiring. (Julie, 2027-01-01: the job's full XP) |
 | 3 | How employees appear | **A:** they work out of sight, and a summary shows their finished jobs. **B:** they're visible characters at the jobs | **A** first; B where phones can afford it |
 | 4 | Players hiring other players | Later, after the multiplayer tests, or never | Later |
 | 5 | Running costs (rent, fuel, maintenance, insurance) | Stay off until the housing and vehicle economies are set, or design them now | Stay off |

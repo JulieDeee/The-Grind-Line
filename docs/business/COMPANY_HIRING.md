@@ -2,7 +2,7 @@
 
 Department 05, 2026-12-31. **On paper only: nothing here is built.** Gameplay read it the same day: everything can be built, and what it found is worked in. It fills in what `COMPANY_STEP_1.md` section 8 leaves open ("The steps wait for a design").
 
-**Julie has decided** (`docs/world/APPROVALS_2026-12-31.md`, item 13, and `APPROVALS_2027-01-01.md`, item 6): two employees at the most, the first at 18 and the second at 20; $2,500 to hire; they work only while the player works; no XP;
+**Julie has decided** (`docs/world/APPROVALS_2026-12-31.md`, item 13, and `APPROVALS_2027-01-01.md`, items 6 and 11): two employees at the most, the first at 18 and the second at 20; $2,500 to hire; they work only while the player works; their job's full XP goes to the player;
 the employee keeps 25% of their stop and the company 75%; $315 at the most for a stop.
 
 **Julie still decides:** who the people are (section 2), what letting somebody go costs (section 6), and the new words (`WORDS_FOR_JULIE_LEVEL_18.md`).
@@ -17,7 +17,7 @@ the employee keeps 25% of their stop and the company 75%; $315 at the most for a
 | 4 | Starts the next contract visit, as always | The server picks Ben's stop and saves it. "Ben's stop: Commons Flower Beds, for Ms. Tran" |
 | 5 | Begins work at the first stop | Ben steps in beside them, stays a few seconds, and walks off to his own stop |
 | 6 | Does their own stops, as always | Nothing else changes. The visit's page shows Ben's stop under theirs |
-| 7 | Finishes the visit's last stop | In the same moment Ben's stop is done and paid. "Ben finished Commons Flower Beds. $210 for the company" |
+| 7 | Finishes the visit's last stop | In the same moment Ben's stop is done and paid. "Ben finished Commons Flower Beds. $210 for the company, 205 XP for you" |
 | 8 | Looks in the Business app | Team: "14 stops · brought in $2,310 for the company". Books: what came in, the wages, what was kept |
 
 - **Only at the jobs board,** as registering is only at its desk. The phone shows the way there; it doesn't hire.
@@ -98,7 +98,8 @@ A quarter isn't always a whole dollar. `splitPay` rounds the wage to the nearest
 | **The books** | Came in $280, wages $70. One more job, and a line in the last 20 with its wage |
 | **Customers served** | The customer of Ben's stop counts, like any job the company does |
 | **Team** | One more stop, $210 more brought in |
-| **Never** | XP, skill, stars, tips, a weekly goal, the player's own job counts, or lifetime earnings (the work history calls that what the player earned by working) |
+| **XP** | All of the job's listed XP goes to the player, as if they'd done it: 205 for the Commons (Julie, 2027-01-01, item 11) |
+| **Never** | Skill, stars, tips, a weekly goal, the player's own job counts, or lifetime earnings (the work history calls that what the player earned by working) |
 
 **What it adds an hour,** by `tools/economy/contracts`, with the jobs each kind really has for an employee. Two employees add twice as much.
 
@@ -114,6 +115,18 @@ A quarter isn't always a whole dollar. `splitPay` rounds the wage to the nearest
 - **An owner with two employees** makes 26% to 34% more an hour than players do today; 34% for a quick player who also has the helper. The plan had 24% to 32%.
 - **By Level 20 the first employee has paid for themselves:** about $3,100 brought in by then, for $2,500.
 - **The $315 limit still matters.** If every stop paid $315, two employees would add $2,130 an hour for the quickest owner. With this list it's about $1,630. Without the limit it could be $3,600.
+
+**What it adds in XP,** by the same sums. An employee's stop gives about 180 to 190 XP.
+
+| An hour, Level 20 | 95 s between jobs | 60 s | A quick player |
+|---|---|---|---|
+| No company | 3,260 | 3,780 | 4,810 |
+| Owner alone | 3,260 to 3,600 | 3,660 to 4,020 | 4,640 to 5,100 |
+| Each employee adds | 500 to 530 | 570 to 600 | 720 to 760 |
+| Owner with two | 4,300 to 4,610 | 4,830 to 5,160 | 6,130 to 6,540 |
+
+- **At 18 and 19, with one employee,** an owner makes 15% to 25% more XP an hour than somebody without a company. With two at 20 it's 32% to 41% more (95 seconds between jobs).
+- **So hiring does make levels go faster,** for game cash and only while the player works. That's Julie's wish: "the point of a helper and employee is to help YOU advance".
 
 ## 5. What you see of them
 
@@ -179,7 +192,7 @@ A quarter isn't always a whole dollar. `splitPay` rounds the wage to the nearest
 | **Contracts, a visit not begun** | Under the stops: "Ben does one more stop" |
 | **Contracts, a visit begun** | Ben's picture, "Commons Flower Beds, for Ms. Tran", "$210 for the company", "Working while you do" |
 | **The job card while working** | Nothing new. It's full already |
-| **After the last stop** | One notice for each employee: "Ben finished Commons Flower Beds. $210 for the company" |
+| **After the last stop** | One notice for each employee: "Ben finished Commons Flower Beds. $210 for the company, 205 XP for you" |
 | **Team** | Each person with their stops and what they've brought in; **Let Ben go** when tapped; "A second employee: Level 20" |
 | **Books** | The three rows with the wages. An employee's job has their name in its line: "Ms. Tran · Ben · Jan 3" |
 
@@ -228,8 +241,10 @@ Contracts.FernwayProperties.Team = { Ben = { Job = "CommonsFlowerBeds", From = "
 **In the steps there already**
 - **`started`:** the first time a visit begins, each person `Here` gets a stop (section 3). The rules stay without Roblox: the service passes in the random choice.
 - **`jobDone`, on a visit's last stop:** each employee's stop is paid, in that same update: the cash, the books, `Served`, `Team`. Work all of it out first and write it last, so an error halfway never leaves half of it.
-  `noted.team` tells the phone, and `JobService` writes the Wallet's line in the same update, as registering does. Not through `addCash`: that counts as lifetime earnings.
-- **`skip` and `stop`:** the visit's `Team` goes, nothing is paid.
+  `noted.team` tells the phone (with the XP), and `JobService` writes the Wallet's line in the same update, as registering does. Not through `addCash`: that counts as lifetime earnings.
+- **The XP, with the same last stop:** the job's listed XP for each employee, given once, the way a finished job's XP is given, so a level-up and XP kept at the highest level work as always. It adds nothing to skill, stars, tips, weekly goals or
+  job counts.
+- **`skip` and `stop`:** the visit's `Team` goes, nothing is paid and no XP is given.
 - **`signedJobs`:** with the employees' jobs of every visit that's begun.
 - **The view:** `team = { places, free, price, second = 20, people = { id, name, here, stops, earned } }`, and each begun contract's `team`.
 - **The cash isn't "Pay" in the numbers we watch.** A name of its own, please, so the first test shows what employees really bring in.
@@ -242,7 +257,7 @@ Contracts.FernwayProperties.Team = { Ben = { Job = "CommonsFlowerBeds", From = "
 
 | The idea | What stops it |
 |---|---|
-| Begin a visit, leave it, get paid for the employee | Paid only with the visit's last stop |
+| Begin a visit, leave it, get paid for the employee | The pay and the XP come only with the visit's last stop |
 | Leave and come back for a dearer stop | Picked once and saved |
 | Leave the visit to get a dearer stop next time | Costs the visit's own pay and three more jobs |
 | Let people go and hire again | Moves no money |
@@ -257,7 +272,7 @@ Contracts.FernwayProperties.Team = { Ben = { Job = "CommonsFlowerBeds", From = "
 3. A whole visit for each kind: one stop each, $220 to $315, never the visit's customer, never a contract's job, never the other employee's.
 4. 1,000 visits for each kind, level and contract: always a stop for each of two employees; never the same twice running while there's another.
 5. Paid once, with the last stop: the Wallet, the books, Team and the wall agree to the dollar. In = wages + kept.
-6. XP, skill, stars, tips, weekly goals, job counts and lifetime earnings are the same with and without employees.
+6. XP: the employee's job's listed XP, once, on top of the player's own; also when it brings a new level, and at the highest level. Skill, stars, tips, weekly goals, job counts and lifetime earnings are the same with and without employees.
 7. Left, put aside, quit, ended, and left the game at every point of a visit, and come back.
 8. Let go and replaced for free; back again with the same record; never two at 18 or 19, never three at 20.
 9. Two contracts begun at once; two players with the same person; a player with the helper too.
