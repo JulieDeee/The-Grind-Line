@@ -267,7 +267,9 @@ local function goOn(player: Player, id: string): Result
 		return refuse("Taken")
 	end
 	PlayerDataService.update(player, function(data)
-		CompanyRules.started(data, id, os.time())
+		CompanyRules.started(data, id, os.time(), standingOf(player), function(n: number): number
+			return random:NextInteger(1, n)
+		end)
 	end)
 	return { ok = true }
 end
