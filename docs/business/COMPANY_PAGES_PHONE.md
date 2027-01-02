@@ -77,6 +77,22 @@ part of the contract's note. "You're open for business!" is left out over the li
   **Not uploaded: Julie sees it first** (`captures/business-icons-2026-12-31/the-plain-one-for-standard.png`).
 - `metallic_business.png` isn't used and isn't uploaded.
 
+## An employee's job gives the player its full XP (Level 18)
+
+Julie, 2027-01-01 (`APPROVALS_2027-01-01.md`, item 11): "full xp for employee work too". The pay stays 25% and 75%.
+
+- **Nothing on the pages said otherwise.** No built page, sheet or approved line mentions XP, and no visit's total shows any.
+- **What the pages need from the server** (Department 12's proposal to Gameplay, not agreed yet): `xp`, a whole number, beside each
+  employee's `kept`. It goes in the visit that's begun and in what's sent at the visit's end (`noted.team`, `COMPANY_HIRING.md` section 10).
+  The phone shows it as sent and never works it out.
+- **`JobReward.xp` stays the player's own stop's.** The employee's XP is given in the same save update, before `JobReward` is sent, so
+  `leveledUp` counts both and one level-up card follows.
+- **Where the player sees it: new words, for Julie, not built.** Without them the level bar goes up by more than the reward card says.
+  At a visit's end, on two lines: "Ben finished Commons Flower Beds" and "$210 for the company · +205 XP".
+- **Why two lines:** on one line, as planned, 37 of the 72 jobs an employee can get would be too wide for the smallest phone held
+  sideways, and 7 for an iPhone 7. Even without the XP, 5 are too wide for the smallest. The notice under the job card holds one line
+  today, so it has to learn two when this is built.
+
 ## Left to do
 
 - Standard's own icon: Julie's yes, the upload, its id.
