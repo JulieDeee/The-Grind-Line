@@ -13,6 +13,7 @@ local Places = require("../src/client/Phone/Places")
 local PropertyView = require("../src/client/Phone/PropertyView")
 local Districts = require("../src/shared/Config/Districts")
 local DogWalks = require("../src/shared/Config/DogWalks")
+local Homes = require("../src/shared/Config/Homes")
 local Items = require("../src/shared/Config/Items")
 local Jobs = require("../src/shared/Config/Jobs")
 local NPCs = require("../src/shared/Config/NPCs")
@@ -306,6 +307,163 @@ return function(T: { test: any, eq: any, measure: (string, number, boolean) -> n
 		end
 		return out
 	end
+
+	-- (QA, 2026-12-31; when it comes and goes: tests/homepages.luau, "his call gives way")
+	test(
+		"the phone's call: its first moment covers Decline and Answer on every phone, and can't be seen",
+		function()
+			for _, shape in shapes() do
+				local p = open(shape[2])
+				local hold = p.ui.callHold
+				eq(hold.ClassName, "TextButton", "a button takes the taps before any under it")
+				eq(hold.Visible, false, `{shape[1]}: not there without a call`)
+				eq(`{hold.BackgroundTransparency} "{hold.Text}"`, '1 ""', "nothing to see")
+				eq(
+					hold.Parent == p.screen and p.ui.callView.Parent == p.screen,
+					true,
+					"beside the call's screen"
+				)
+				eq(hold.ZIndex > p.ui.callView.ZIndex, true, "and over it")
+				eq(hold.Size, roblox.UDim2.fromScale(1, 1), "all of it")
+				for _, name in { "declineButton", "answerButton" } do
+					eq(p.ui[name]:IsDescendantOf(p.ui.callView), true, name)
+				end
+			end
+		end
+	)
+
+	-- (Gameplay, 2026-12-31: a tap beside a button of a customer's call reached the app behind it)
+	test("the phone's call: a tap beside its buttons doesn't reach the app behind", function()
+		local source = fs.readFile("src/client/Controllers/PhoneController.luau")
+		for _, shape in shapes() do
+			local view = open(shape[2]).ui.callView
+			eq(view.Active, true, `{shape[1]}: it takes the taps`)
+			eq(view.Size, roblox.UDim2.fromScale(1, 1), "all of it")
+		end
+		local a = source:find('Name = "OtherCall"', 1, true) :: number
+		eq(source:sub(a, a + 160):find("Active = true", 1, true) ~= nil, true, "as Mr. Lockwood's does")
+	end)
+
+	-- (Gameplay, 2026-12-31: "Find a Home" beside $200,000 was only "Find a" on a phone held sideways)
+	test("home pages: a page's name keeps all its words beside the money, on every phone", function()
+		local source = fs.readFile("src/client/Controllers/PhoneController.luau"):gsub("\r\n", "\n")
+		local a = source:find("local function homeHeader()", 1, true) :: number
+		local _, b = source:find("\nend\n", a, true)
+		local ui: any =
+			{ headerPill = { TextSize = 13, Font = FONTS.Bold }, appTitle = { Font = FONTS.Heavy } }
+		local state: any = { appId = "Home" }
+		local draw = luau.load(source:sub(a, b :: number) .. "return homeHeader", {
+			environment = {
+				ui = ui,
+				state = state,
+				BEZEL = BEZEL,
+				RAIL = PhoneLayout.RAIL,
+				INK_MUTED = COLORS.Navy,
+				TextService = {
+					GetTextSize = function(_, words, size, font, bounds)
+						return measured(words, size, font, bounds)
+					end,
+				},
+				Color3 = roblox.Color3,
+				UDim2 = roblox.UDim2,
+				Vector2 = V2,
+				Enum = E,
+			} :: any,
+		})()
+		local headers: { any } = { { "Buy a home" }, { "Moving in" }, { "Home" } }
+		local names = { "Your studio" }
+		for _, sale in Homes.LIST do
+			table.insert(names, sale.name)
+		end
+		for _, name in names do
+			table.insert(headers, { "Home", name })
+		end
+		for _, cash in { 0, 24300, 200000, 1234567, 88888888 } do
+			for _, name in { "Find a Home", "Design", table.unpack(names, 2) } do
+				table.insert(headers, { name, Format.cash(cash), true })
+			end
+		end
+		for _, shape in shapes() do
+			state.layout, state.h = shape[2], shape[2].h
+			for _, h in headers do
+				ui.header = { app = "Home", title = h[1], note = h[2], money = h[3] == true }
+				draw()
+				local label = ui.appTitle
+				-- the letters may come out up to a tenth wider than they measure
+				local rail = state.layout.kind == "Expanded"
+				local spare = if rail then PhoneLayout.RAIL - 10 - label.Size.X.Offset else 8 -- before the pill
+				local room = V2.new(if label.TextWrapped then label.Size.X.Offset / 1.1 else 1000, 1000)
+				local drawn = measured(label.Text, label.TextSize, label.Font, room)
+				local say =
+					`{shape[1]}: "{h[1]}" beside "{h[2] or ""}", {label.TextSize} in {label.Size.X.Offset}`
+				eq(drawn.Y <= label.Size.Y.Offset, true, `{say}: every word shows`)
+				eq(drawn.X * 1.1 <= label.Size.X.Offset + spare, true, `{say}: clear of what's beside it`)
+				eq(label.TextSize >= PhoneLayout.TEXT.Min, true, `{say}: it can be read`)
+			end
+		end
+	end)
+
+	-- (2026-12-31: the Business app's Customers page would have said "Business")
+	test("company: the phone's header says which page of the Business app it is", function()
+		local source = fs.readFile("src/client/Controllers/PhoneController.luau"):gsub("\r\n", "\n")
+		local a = source:find("local function homeHeader()", 1, true) :: number
+		local from = source:find("local function headerOf(", a, true) :: number
+		local _, b = source:find("\nend\n", from, true)
+		for _, shape in shapes() do
+			local ui: any = {
+				headerPill = { TextSize = 13, Font = FONTS.Bold, Visible = false },
+				appTitle = { Font = FONTS.Heavy, Text = "Business" },
+			}
+			local state: any = { appId = "Business", layout = shape[2], h = shape[2].h }
+			local headerOf = luau.load(source:sub(a, b :: number) .. "return headerOf", {
+				environment = {
+					ui = ui,
+					state = state,
+					BEZEL = BEZEL,
+					RAIL = PhoneLayout.RAIL,
+					INK_MUTED = COLORS.Navy,
+					TextService = {
+						GetTextSize = function(_, words, size, font, bounds)
+							return measured(words, size, font, bounds)
+						end,
+					},
+					Color3 = roblox.Color3,
+					UDim2 = roblox.UDim2,
+					Vector2 = V2,
+					Enum = E,
+				} :: any,
+			})()
+			local business, home = headerOf("Business"), headerOf("Home")
+			business("Customers", nil, false)
+			eq(ui.appTitle.Text, "Customers", shape[1])
+			eq(ui.headerPill.Visible, false, `{shape[1]}: nothing beside it`)
+			eq(ui.appTitle.TextWrapped, false, `{shape[1]}: on one line`)
+			eq(
+				ui.appTitle.TextSize,
+				if shape[2].kind == "Expanded" then 16 else 22,
+				`{shape[1]}: as big as ever`
+			)
+			business("Business", nil, false)
+			eq(ui.appTitle.Text, "Business", shape[1])
+			-- one app's page never names another's
+			home("Find a Home", "$200,000", true)
+			eq(ui.appTitle.Text, "Business", shape[1])
+			eq(ui.headerPill.Visible, false, shape[1])
+			state.appId = "Home"
+			home("Find a Home", "$200,000", true)
+			eq(ui.appTitle.Text, "Find a Home", shape[1])
+			business("Customers", nil, false)
+			eq(ui.appTitle.Text, "Find a Home", shape[1])
+		end
+		-- and each app is given its own
+		local function given(init: string): string
+			local at = source:find(init, 1, true) :: number
+			return source:sub(source:find("header = ", at, true) :: number, -1):match("^header = ([^\n]*),\n")
+				or ""
+		end
+		eq(given("BusinessApp.init({"), 'headerOf("Business")', "")
+		eq(given("HomeApp.init({"), 'headerOf("Home")', "")
+	end)
 
 	test("the phone's call: every job, customer and address fits on every phone", function()
 		local every = calls()

@@ -1,6 +1,8 @@
 -- Real times (Gameplay, 2026-12-20): a steady player at full speed, game time from arrival to the
 -- reward. work: the work itself (a delivery's ride or walk); min: the job's minimum there. How each
 -- was found is in the group note gameplay-real-times-2026-12-20.md. Used by monitor.luau --real.
+-- now: seven flower-bed jobs got quicker on 2026-12-31 (weeds go at once), and Julie: "keep the pay for the flower
+-- jobs". So work stays the time their pay stands for, and now is what they take today (docs/gameplay/LIVE_FIXES_2026-12-31.md).
 return {
 	FloorSweeping = { work = 17.2, min = 20 },
 	Gardening = { work = 24.8, min = 30 },
@@ -150,8 +152,8 @@ return {
 	AutoServiceCare = { work = 141.8, min = 55 },
 	EconomyCare = { work = 127.7, min = 55 },
 	PremierCare = { work = 121.6, min = 50 },
-	-- (2026-12-31: 140.4 in its new open rooms, four times, under the 142.5 its pay starts at. It waits for Julie: the
-	-- pay follows, or a few more marks upstairs. Until then the figure its pay was set by stays here)
+	-- (2026-12-31: 140.4 in its new open rooms, four times, against the 142.5 its pay starts at: inside the
+	-- measuring error, so its pay and XP stay, settled the same day. The figure its pay was set by stays here)
 	AcademyCare = { work = 146.0, min = 60 },
 	StarLaundryYards = { work = 219.9, min = 90 },
 	BrightwaterYards = { work = 222.7, min = 90 },
@@ -178,19 +180,30 @@ return {
 	CenterLobbyWindows = { work = 179.0, min = 75 },
 	GardenParty = { work = 89.6, min = 40 },
 	LindenCourtyard = { work = 144.4, min = 65 },
-	LindenBeds = { work = 122.5, min = 50 },
+	LindenBeds = { work = 122.5, min = 25, now = 55.3 },
 	LindenParking = { work = 99.3, min = 45 },
 	TownhomeLawn = { work = 76.3, min = 30 },
-	TownhomeGardens = { work = 118.0, min = 50 },
+	TownhomeGardens = { work = 118.0, min = 30, now = 68.3 },
 	WillowYardsOneToThree = { work = 151.0, min = 65 },
 	WillowYardsFourToSix = { work = 122.0, min = 50 },
 	WillowYardsSevenToNine = { work = 139.0, min = 60 },
 	OakLaneYards = { work = 209.0, min = 90 },
 	BirchCourtYards = { work = 212.0, min = 90 },
-	HerbGardenCare = { work = 88.0, min = 40 },
-	CommonsFlowerBeds = { work = 139.5, min = 60 },
-	DealershipGardens = { work = 103.0, min = 45 },
-	WelcomeSignGarden = { work = 120.7, min = 50 },
-	CommerceWayBeds = { work = 110.6, min = 45 },
+	HerbGardenCare = { work = 88.0, min = 25, now = 56.9 },
+	CommonsFlowerBeds = { work = 139.5, min = 35, now = 77.2 },
+	DealershipGardens = { work = 103.0, min = 25, now = 55.9 },
+	WelcomeSignGarden = { work = 120.7, min = 35, now = 79.9 },
+	CommerceWayBeds = { work = 110.6, min = 30, now = 75 }, -- (now: reckoned)
 	CreekTrailLeaves = { work = 120.2, min = 50 }, -- 110.2 played, with 12 flowers fewer to water
+	-- Level 16 (2027-01-01; docs/gameplay/LEVEL_16_PLAN.md, section 8)
+	PartyLinens = { work = 106.0, min = 45 },
+	MarketBikeLanePainting = { work = 101.4, min = 45 },
+	CenterClassroom = { work = 122.0, min = 50 },
+	WeddingSetup = { work = 119.0, min = 50 },
+	TrailGrounds = { work = 179.1, min = 80 },
+	TheGreen = { work = 196.6, min = 85 },
+	DogVisits = { work = 105.1, min = 45 },
+	CenterFieldNorth = { work = 176.9, min = 80 },
+	CenterFieldMiddle = { work = 180.4, min = 80 },
+	CenterFieldSouth = { work = 177.7, min = 80 },
 }

@@ -112,7 +112,7 @@ Julie, verbatim: "i have so many future customer portraits already made in custo
 named `pc_exp_054_holloway.png`). All are the approved soft-3D look on plain grey, and tall (2:3; number 4 is 832 × 1248, the rest 1344 × 2016). **Look here
 first before asking Julie for a new portrait.** This is not the retired photorealistic library in Part 2.
 
-- **Only Costa (17) and Pham (55) are cast, and Sterling (33) is kept for a café;** none is in the game. Each one used needs Julie's yes for the role and for the upload, then a square cut from the top of
+- **Cast: Costa (17), Pham (55), and Restaurant Row's four owners, Sterling (33), Nakamura (45), Romano (8) and Marshall (68).** Each one used needs Julie's yes for the role and for the upload, then a square cut from the top of
   the picture, saved in `customers/New Customers/`, and a line in Part 1.
 - **Surnames a customer has already,** so these need another name: Bennett (4), Brooks (15), Foster (18), Ellis (19), Chen (38), Dawson (39), Delgado (52).
   Holloway is on two pictures (7 and 54).
@@ -131,6 +131,17 @@ becasue sterling could be a cafe if were going to have one in downtown'" (2026-1
 `customers/New Customers/` (1344 × 1344, the top of the picture). Uploaded in the minutes before Julie changed the store to Ms. Pham: asset
 130487845825718. Not used in the game until the café is planned and Julie approves the role. The retired "Victoria Sterling" in Part 2 is another
 picture and stays retired.
+
+**Restaurant Row's four owners (approved 2026-12-31).** Shown eight of the library's portraits with four picked for the roles, and told that a yes
+covers the uploads, Julie, verbatim: "yes i like those 4 you pickd". Each file is the square top of the picture (1344 × 1344), in
+`customers/New Customers/`. Not used in the game until Restaurant Row's jobs are.
+
+| Customer | Role | Number | File | Asset |
+|---|---|---|---|---|
+| Ms. Sterling | Fountain Coffee's owner | 33 | `customer_sterling.png` | 130487845825718 (uploaded 2026-12-27) |
+| Ms. Nakamura | Buttercup Bakery's owner | 45 | `customer_nakamura.png` | 113267745946902 (uploaded 2026-12-31) |
+| Mr. Romano | Piazza Kitchen's owner | 8 | `customer_romano.png` | 92908787407937 (uploaded 2026-12-31) |
+| Mr. Marshall | WB Grill's owner | 68 | `customer_marshall.png` | 135083003886629 (uploaded 2026-12-31) |
 
 # Part 2: RETIRED, the photorealistic library (history only)
 

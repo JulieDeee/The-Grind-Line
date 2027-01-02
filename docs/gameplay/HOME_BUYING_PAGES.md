@@ -84,8 +84,8 @@ Changed: `HomeApp` (hands over to `HomesApp` while the switch is on), `PhoneCont
 the phone away. The bar waits until `inside(homeId)`. On the way the home's page has **Stop directions** in place of **Visit**. A job that starts takes the trail's place and ends the visit, as it
 does for any directions. At the door the trail stops by itself, and the visit goes on until they're 100 studs away. The same distance ends it after they've been inside, so the balcony and the stairs don't.
 
-**Residential.** The plan's numbers, rooms and places are read from `Config/HomePlans`. A decoration place still marked `proposed` doesn't show; a home with none says "Condo A2 has
-no places for decorations yet."
+**Residential.** The plan's numbers, rooms and places are read from `Config/HomePlans`. A place still marked `proposed` doesn't show. Julie approved condo A2's twelve on 2027-01-01, so its walls
+show now; the chest's top waits for the chest. A home with none still says "… has no places for decorations yet."
 
 ## 4. Tested
 
@@ -95,9 +95,15 @@ no places for decorations yet."
 - Every page, the bars and the call drawn from the code on seven phone sizes and five screens, measured (no text cut off) and compared with the approved pictures.
   The metal finish too, and on an iPhone 7 held upright.
 - `PhoneController`'s own part, run from its source with stand-ins: his call at the wheel, on a bike, and with a customer's call coming in.
-- **Not tested: in Studio, or on a real phone.**
+- **Played in Studio on 2026-12-31 (section 5). Not tested on a real phone.**
 
 ## 5. The Studio turn (2026-12-31)
+
+**DONE on 2026-12-31 (Gameplay), switched off, saved in version 174: all 35 modules in the tables below are in Studio as main has them** (its "Main" figures, read back 35 of 35; Studio has 559 scripts). "Studio now" is what version 172 has, and the way back.
+None of them has to stay out of a save any more (Turn 3's doors still do). The plays of steps 2 and 3 passed, except these:
+- "Visit a home for sale, then go back home" waits for Turn 3, which links the visit and the doors. His desk isn't linked yet either, so the call only says where he is.
+- Found with the switch on, for Department 12, before homes open: the studio's plan draws its furniture places 13.6 studs too far left. `FloorPlan.ofStudio` centres them, `HomeBuying.places` doesn't. The condo's are right.
+- Found with the switch on: "Find a Home" is cut to "Find a" on the small phone held sideways.
 
 **Until this turn, Studio keeps its own copy of 22 modules:** 18 without home buying, `Phone.ShopView` as it was before home buying's words in Shopping (2026-12-31), and the three interior modules as they were before home buying's inside went on main (0e591d1e, 2026-12-31). The 18 were rebuilt on disk and compared line by line with main.
 
@@ -107,10 +113,12 @@ no places for decorations yet."
   `PlayerDataService`. **Read all 22 in Studio before writing.** A sum that differs means somebody changed that module since: stop and compare it first.
 
 Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1. Main's were taken at 90789600, except `Server` (init) and the three interior modules, taken at 0e591d1e; check them again on the day.
+**Checked again on 2026-12-31 (Gameplay): 30 of the 33 are as listed, and three have new figures.** `Levels` and `AchievementLogic` carry Level 16's code since a3532214 and 85016a3a. Nothing shows:
+`Levels.LEVEL_16` is off, and the medal's new rule only touches Dog Visits, a job Studio doesn't have. `HomeSave` keeps what a player has spent on each home's paint, floors, looks and metal finishes (`spent`).
 
 | Module | Studio now | Main |
 |---|---|---|
-| `Client.Controllers.PhoneController` | 115608 / 115499158, 7097cc54d94e | 120415 / 849341743, f9f4d9a0eebc |
+| `Client.Controllers.PhoneController` | 115608 / 115499158, 7097cc54d94e | 121387 / 240175898, 03d8442db774 |
 | `Client.Controllers.HomeApp` | 30527 / 1244692696, fea421d8a345 | 31317 / 1465589580, 76f58b488a54 |
 | `Client.Controllers.ShopApps` | 99788 / 1299754277, 2dc20f63d426 | 101500 / 390290127, 4599b792125d |
 | `Client.Phone.ShopView` | 22339 / 404766328, 8b9f3772b767 | 22839 / 2127890169, 30d4eb3d27ea |
@@ -125,9 +133,9 @@ Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1.
 | `Server.Services.PlayerDataService` | 18851 / 103043271, ce7f0e824f6b | 19029 / 426803773, 430bf398d1f0 |
 | `Server` (init) | 3859 / 86410549, 739d190b1f04 | 4162 / 1669860138, d38f4833b8bc |
 | `Shared.Config.Achievements` | 13660 / 2064632405, a0d322acab76 | 14467 / 1784897087, 128419401e19 |
-| `Shared.Config.Levels` | 6595 / 1262225205, 1b4a9e104fed | 6919 / 1612330691, 97f1ec6b2741 |
+| `Shared.Config.Levels` | 6595 / 1262225205, 1b4a9e104fed | 7499 / 2036460786, 54dedee43426 |
 | `Shared.Net` | 19195 / 377580162, a6cdb76c2d72 | 20076 / 724053819, 9c0bc9e20c48 |
-| `Shared.Util.AchievementLogic` | 9526 / 1439727200, d1906624104b | 9879 / 1960196756, 65ef05fa5f5a |
+| `Shared.Util.AchievementLogic` | 9526 / 1439727200, d1906624104b | 10205 / 698009681, be02b1547cb9 |
 | `Shared.Util.HomeLayout` | 5746 / 1048241796, e19febbfd34c | 7339 / 868010552, 9f445772bb9b |
 | `Client.Controllers.InteriorController` | 14140 / 949403692, de2e0b9c0b37 | 23957 / 1942949974, 143d99de16a1 |
 | `Shared.Util.InteriorLayout` | 49220 / 288556616, 777fffe86e4c | 50070 / 439490248, 91ecb5a1fffa |
@@ -142,16 +150,26 @@ Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1.
 | `Client.Phone.HomesView` | 39316 / 1657127479, 33689a197454 |
 | `Shared.Config.Realty` | 2509 / 837793642, d2ce5b917705 |
 | `Shared.Util.HomeBuying` | 24247 / 2080808715, 788ac5e6f5f4 |
-| `Server.Data.HomeSave` | 25502 / 1395842462, 8fb00c08add0 |
+| `Server.Data.HomeSave` | 26173 / 1296415913, 74eac7329b14 |
 | `Server.Services.HomeBuyingService` | 12686 / 1515139608, 1ec969dc6083 |
 | `Shared.Config.Homes` | 7762 / 2061975989, 6224be6a2a61 |
 | `Server.Services.InteriorService` | 7644 / 1253272339, b30d09bd89d2 |
 
+| Also in this turn, though not home buying's | Studio now | Main |
+|---|---|---|
+| `Client.Controllers.UnlockController` | 31780 / 1435048430, 03ded99c1610 | 32346 / 1023707181, 4d12daa1a37c |
+| `Client.Controllers.CertificateController` | 14156 / 2082904251, 3b70e4920b09 | 14391 / 474080983, 179e2f14ab9c |
+
+- **Those two** (Department 12, found by QA; into Studio with this turn, Executive Development, 2026-12-31): the level-up card and the certificate take no taps for their first 0.8 seconds, so a tap
+  meant for a call that has just gone doesn't close them unread. They have no switch, and they stay out of every save before this turn, as the 22 do. Read them in Studio first, too.
 - `Phone.Kit` and `CallService`, in earlier lists, are the same in Studio and on main now. They're not part of the turn.
 - **`PhoneController` on main has one change that isn't home buying's** (2026-12-31): on the smallest phone held upright, a whole property's total of $1,000 and more fits on the call's card
   (Level 16's field, $1,320). Calls that are in the game today look the same. **It goes into Studio with whichever turn comes first, this one or Level 16's:** the two have separate switches
   (Executive Development, 2026-12-31). In this turn it comes with main's file. If Level 16's turn is first, Studio gets its own copy with the same change, from branch `phone/call-total-studio`
   (439c3de8, not for main): 116225 / 1805079884, 66702b610690. That is then the "Studio now" figure in the table.
+- **And a second one** (Department 12, asked for by Executive Development, 2026-12-31): when a call comes up, the phone's screen takes no taps for its first half second. On a phone, Decline and Answer
+  stand where the level-up card's Continue does, so a call that began just before a tap could be declined or answered by accident. Every call on the phone is covered: a customer's, Mr. Lockwood's, and
+  one that brings the phone up as the player gets out of a vehicle. How long it rings, and the strip over the road, are as they were.
 - **`ShopApps` and `Phone.ShopView` stay out of every save before this turn** (Executive Development, 2026-12-31), and so do the three interior modules and `InteriorService`. Anyone syncing from main leaves all 22 as they are in Studio, and adds no new module.
 - **A live fix to one of the 22 before this turn** starts from Studio's text and goes to main in the same commit, with both its figures in this table. Executive Development is told first;
   for `PhoneController`, Transportation & Logistics too.
@@ -162,6 +180,12 @@ Length / sum by `h = (h*31 + byte) % 2147483647`, then the first 12 of the sha1.
 **The order**
 1. In Edit: read the 22 and compare. Then write the shared modules, the server's, the phone's, and `Server` (init) and `PhoneController` last. Read everything back.
 2. A Play with the switch off: the Home app, Shopping's Buy bar and its purchase card, a customer's call, and the strip at the wheel are as they were.
+   - The level-up card after a call, on the phone view held sideways. A card up (a new save at `SetLevel` 10, `ClearUnlocks`, close its card, then `SetLevel` 14), a call that rings out, and a tap
+     where Decline was as soon as the phone goes down: the card stays. A second later Continue closes it. Then the same with Decline tapped twice quickly, and with Answer tapped twice.
+   - A call that starts under a finger, on the phone view held sideways: a level-up card up, a call made to ring (`RingNow`), and a tap on Continue's place at once. The call goes on ringing, neither
+     answered nor declined, and the card is still there after it. A second later Answer works. The same with a call that starts while an app is open.
+   - Two of Transportation & Logistics', on the phone view: at the wheel, a call rings and a tap on the strip's Answer straight away answers at once. Then one rings at the wheel and the player gets out: the
+     phone comes up, a tap in the first moment does nothing, and the next one answers.
 3. A Play with the switch on (in Play only), on three screens (a phone upright, a phone sideways, a computer):
    - Mr. Lockwood's call; the same while getting into the pickup, and into the forklift;
    - a condo from Find a Home to the key, Bring it, Live here, the design visit; the medal is announced once;

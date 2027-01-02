@@ -14,6 +14,7 @@
     Messages:  ['#55c9fb', '#0a80d2', 'Messages'],
     Garage:    ['#4d5566', '#161a22', 'Garage'],
     Skills:    ['#b28dff', '#6a2fd4', 'Skills'],
+    Business:  ['#5b8fd6', '#17366b', 'Business'],
   };
   const glyph = {
     GrindLine: (bg) => `
@@ -75,6 +76,12 @@
       <path d="M50 24 L86 41 L50 58 L14 41 Z" fill="#fff" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
       <path d="M78 45 V63" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
       <path d="M74.5 62 h7 l1.5 9 h-10 z" fill="#fff"/>`,
+    Business: (bg) => `
+      <rect x="21" y="65" width="15" height="16" rx="3.5" fill="#fff" fill-opacity=".72"/>
+      <rect x="42.5" y="55" width="15" height="26" rx="3.5" fill="#fff" fill-opacity=".86"/>
+      <rect x="64" y="45" width="15" height="36" rx="3.5" fill="#fff"/>
+      <path d="M22 51 L40 35 L52 43.5 L73 23.5" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M61 19.5 H78 V36.5" fill="none" stroke="#fff" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>`,
   };
   function icon(name, size, opts) {
     opts = opts || {};

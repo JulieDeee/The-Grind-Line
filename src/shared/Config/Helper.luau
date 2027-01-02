@@ -22,21 +22,17 @@ end
 -- One part in three (Julie, 2026-12-26). It's settled before anything is sold, and never made smaller afterwards.
 Helper.SHARE = 3
 
--- What it costs (Julie, 2026-12-26: "199 robux level 15 and 16 $15000 level 17"). Robux at Levels 15 and 16 only,
--- cash from 17 on. There is no product yet: HelperService.bought is where one goes.
+-- What it costs: Robux from Level 15 on, and never cash (Julie, 2027-01-01: "i dont want them to pay $15k for a helper
+-- at all. only robux"). There is no product yet: HelperService.bought is where one goes.
 Helper.ROBUX = 199
 Helper.ROBUX_FROM = 15
-Helper.CASH = 15000
-Helper.CASH_FROM = 17
 
-export type Offer = "Robux" | "Cash" | "Have"
+export type Offer = "Robux" | "Have"
 
 -- What a player at this level is offered, if anything.
 function Helper.offer(level: number, have: boolean): Offer?
 	if have then
 		return "Have"
-	elseif level >= Helper.CASH_FROM then
-		return "Cash"
 	elseif level >= Helper.ROBUX_FROM then
 		return "Robux"
 	end

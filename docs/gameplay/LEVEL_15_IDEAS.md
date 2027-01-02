@@ -22,7 +22,7 @@ his work: "langford and fernway can be the go to for mowing, landscaping, painti
 - **A "high score" is Landscaping Level 8.** Julie said yes when most players were to reach it partway through Level 15. Since the dog walks opened that's
   no longer so: see section 1, "How often". Executive Development has the question.
 - **No rule against two mowing calls in a row.** Julie said no to it, so mowing jobs may follow each other.
-- **The helper:** a visible person who does a third, on whole-property jobs only. 199 Robux at Levels 15 and 16; $15,000 cash from Level 17.
+- **The helper:** a visible person who does a third, on whole-property jobs only. 199 Robux from Level 15 on, and no cash way (Julie, 2027-01-01).
 - **The big lawns:** the bandstand, the trail, the park, and Maplewood's other big lawns.
 - **Two more lawns are real jobs:** the Community Center's and the green at the west end of Main Street. The big open ground beside the
   Community Center comes at Level 16.
@@ -251,7 +251,8 @@ number, so changing the list later can't mark the wrong one done.
 ## 2. The helper
 
 **Decided (Julie, 2026-12-26):** a visible person who does a third, on whole-property jobs only, with the job's pay and XP unchanged. **199 Robux
-at Levels 15 and 16. $15,000 cash from Level 17.** No product exists yet; creating it and putting it on sale needs its own yes
+from Level 15 on, at every level, and never cash** (Julie, 2027-01-01: "only robux"; `APPROVALS_2027-01-01.md`, item 7. Until then it was
+Robux at 15 and 16 and $15,000 cash from 17). No product exists yet; creating it and putting it on sale needs its own yes
 (`HELPER_ROBUX_EXCEPTION_PROPOSAL.md`).
 
 - **A person in work clothes works beside you.** They come when you arrive at a stop of a whole-property job, and leave when it's done.
@@ -274,9 +275,7 @@ at Levels 15 and 16. $15,000 cash from Level 17.** No product exists yet; creati
 | Pay an hour, at 2 calls in 10 | $4,885 | about $5,310 (**about 9% more**) |
 | All of Level 15, if it takes 7,000 XP | about 2 hours 5 minutes | about 2 hours |
 
-- **It can't be sold as an investment.** At about $210 more an hour, $15,000 takes about 70 hours to come back; at 2 calls in 10, about 35. The offer
-  should say only that a helper keeps you company and speeds things up.
-- **$15,000 is about three hours of play.** At Level 17 it competes with the cash a player needs for their business.
+- **It isn't sold as a way to earn.** The offer should say only that a helper keeps you company and speeds things up.
 - **The share is fixed before anything is sold.** Marketing's rule is that nothing sold gets quietly weaker.
 - **A helper isn't an employee.** Employees come with the business, take jobs of their own and are paid from them.
 

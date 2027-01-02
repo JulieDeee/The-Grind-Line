@@ -11,7 +11,9 @@
 --   * accounting stays simple; players can follow several professions and own several businesses.
 --
 -- Every number below is Proposed: a starting point to be set from real play (Milestone 10.1's
--- analytics) when each district is designed, and approved then.
+-- analytics) when each district is designed, and approved then. Approved by Julie since (2026-12-31,
+-- docs/business/LEVEL_17_BUSINESS_PLAN.md): the prices of registering a company and of an employee, and how an
+-- employee's stop is shared. What companies cost in the game is Config/Companies.
 --
 -- No requires and no Roblox APIs, so it can be unit-tested with Lune.
 
@@ -58,7 +60,6 @@ export type Kind =
 	| "Training"
 	| "Certification"
 	| "Business"
-	| "BusinessAccount"
 	| "Equipment"
 	| "Employee"
 	| "Contract"
@@ -70,6 +71,7 @@ export type Entry = {
 	name: string,
 	opens: number, -- the level it opens at
 	hours: { number }, -- { min, max } hours of play at `opens`
+	price: number?, -- approved by Julie: it's this, whatever its hours would make it
 	note: string?,
 }
 
@@ -104,16 +106,9 @@ Economy.CATALOG = {
 		id = "BusinessRegistration",
 		kind = "Business",
 		name = "Business registration",
-		opens = 15,
-		hours = { 6, 8 },
-	},
-	{
-		id = "BusinessAccount",
-		kind = "BusinessAccount",
-		name = "Business bank account",
-		opens = 15,
-		hours = { 0, 0 },
-		note = "comes with registration",
+		opens = 17,
+		hours = { 0.25, 0.3 },
+		price = 2000,
 	},
 	{
 		id = "CommercialEquipment",
@@ -126,13 +121,13 @@ Economy.CATALOG = {
 		id = "EmployeeHire",
 		kind = "Employee",
 		name = "Recruiting an employee",
-		opens = 16,
-		hours = { 2, 3 },
+		opens = 18,
+		hours = { 0.3, 0.35 },
+		price = 2500,
 		note = "a one-off cost; wages come only from the jobs they finish",
 	},
 	-- contracts: no price; paid per job finished
 	{ id = "FixedContract", kind = "Contract", name = "Commercial contract", opens = 17, hours = { 0, 0 } },
-	{ id = "BidContract", kind = "Contract", name = "Competitive bid", opens = 17, hours = { 0, 0 } },
 	{
 		id = "ServiceAgreement",
 		kind = "Contract",
@@ -140,8 +135,7 @@ Economy.CATALOG = {
 		opens = 19,
 		hours = { 0, 0 },
 	},
-	-- growing a business
-	{ id = "SecondBusiness", kind = "Expansion", name = "A second business", opens = 18, hours = { 6, 8 } },
+	-- growing a business (a second one is Cedarbrook's)
 	{
 		id = "BusinessUpgrade",
 		kind = "Expansion",
@@ -160,8 +154,11 @@ local function round(amount: number): number
 	return math.floor(amount / Economy.PRICE_STEP + 0.5) * Economy.PRICE_STEP
 end
 
--- The price range an entry's hours give at its level: (min, max).
+-- The price range an entry's hours give at its level: (min, max). An approved price is both.
 function Economy.priceRange(entry: Entry): (number, number)
+	if entry.price then
+		return entry.price, entry.price
+	end
 	local hourly = Economy.incomeAt(entry.opens)
 	return round(entry.hours[1] * hourly), round(entry.hours[2] * hourly)
 end
@@ -191,8 +188,16 @@ function Economy.assignmentPay(level: number, minutes: number, cargo: string?): 
 end
 
 -- Employees: paid a share of each assignment THEY finish, nothing while idle, so a business can
--- never lose money by hiring and wages are always tied to revenue.
-Economy.EMPLOYEE_SHARE = 0.6
+-- never lose money by hiring and wages are always tied to revenue. (Julie, 2027-01-01) An employee gets 25% of what
+-- the one stop they finish pays, never of the whole visit, and the company keeps 75%: of $280, $70 and $210. The same
+-- for a second employee.
+Economy.EMPLOYEE_SHARE = 0.25
+-- An employee's stop is an ordinary-size job: never one that pays more than this, so that two employees on the dearest
+-- jobs can't bring their owner too much (docs/business/CONTRACT_SUMS.md has the sums).
+Economy.EMPLOYEE_MAX_STOP = 315
+function Economy.employeeMay(pay: number): boolean
+	return pay > 0 and pay <= Economy.EMPLOYEE_MAX_STOP
+end
 -- One employee's finished assignments an hour (they work at a steady Intermediate pace).
 Economy.EMPLOYEE_JOBS_PER_HOUR = 6
 
@@ -211,31 +216,18 @@ function Economy.ownerHourly(employees: number, jobsAvailablePerHour: number, pa
 end
 
 -- Contracts: a set number of jobs and a total, paid per job finished. No deposits to lose, no
--- penalty for leaving one (it just ends). Bids stay within a fair range of the standard pay.
+-- penalty for leaving one (it just ends). No bids: every stop pays its own approved pay.
 Economy.CONTRACT = {
 	deposit = 0,
 	paidPer = "Job",
-	bidRange = { 0.8, 1.2 }, -- a bid between 80% and 120% of the standard pay
 	missedVisit = "Unpaid", -- a recurring agreement's missed visit is simply not paid
 }
 
-function Economy.bidValid(bid: number, standardPay: number): boolean
-	local range = Economy.CONTRACT.bidRange
-	return bid >= standardPay * range[1] and bid <= standardPay * range[2]
-end
+-- A company has no bank account of its own: what it earns is in the owner's Wallet, and its books only record it
+-- (Util/CompanyRules).
 
--- A business's own bank account: separate from the owner's, moved either way for free, no
--- interest and no fees, and private like every balance.
-Economy.BUSINESS_ACCOUNT = {
-	separate = true,
-	interest = 0,
-	transferFee = 0,
-	ownerCanWithdraw = true,
-	public = false,
-}
-
--- Players can follow several professions and own several businesses (later), each with its own
--- account. No limit is set until a district designs it.
+-- Players can follow several professions and own several businesses (later: the second in Cedarbrook). No limit is
+-- set until a district designs it.
 Economy.SEVERAL_PROFESSIONS = true
 Economy.SEVERAL_BUSINESSES = true
 

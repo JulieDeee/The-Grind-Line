@@ -1,4 +1,4 @@
-# Renders the 11 Standard app icons (the P12.2 icons Julie approved on 2026-12-18; the vectors are
+# Renders the 12 Standard app icons (the 11 P12.2 icons Julie approved on 2026-12-18, and Business; the vectors are
 # standard-icons.js, copied from the approved mock-ups) to 512 x 512 PNGs with transparent corners,
 # in assets\Icon Packs\sliced\Standard\Standard_<App>.png, the same names as the 13 packs.
 # Uses Microsoft Edge in headless mode (installed with Windows). Run from anywhere:
@@ -11,7 +11,7 @@ $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$en
 if (-not $edge) { throw 'Microsoft Edge was not found' }
 $edgeProfile = Join-Path $env:TEMP 'grindline-icon-render'
 $page = (Join-Path $PSScriptRoot 'standard-icon.html').Replace('\', '/')
-$apps = 'GrindLine', 'Wallet', 'Maps', 'Contacts', 'Shopping', 'Inventory', 'Home', 'Community', 'Messages', 'Garage', 'Skills'
+$apps = 'GrindLine', 'Wallet', 'Maps', 'Contacts', 'Shopping', 'Inventory', 'Home', 'Community', 'Messages', 'Garage', 'Skills', 'Business'
 foreach ($app in $apps) {
     $png = Join-Path $out "Standard_$app.png"
     if (Test-Path $png) { Remove-Item $png }

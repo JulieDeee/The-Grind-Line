@@ -225,6 +225,9 @@ export type JobDef = {
 	-- Nil: it is its own kind of job.
 	like: string?,
 	displayName: string,
+	-- (2027-01-01) Its name tells what to do ("Put the Delivery Away"), so the finished card shows it with no person in
+	-- front: never "Mr. Ortiz's Put the Delivery Away".
+	nameAlone: boolean?,
 	-- How customers talk about it (Util/Dialogue): "some {work}", "{done} looked great".
 	work: string,
 	done: string,
@@ -2711,7 +2714,9 @@ Jobs.WillowYardTwo = commercial("GroundsMowing", {
 })
 -- (2026-12-24, timed in Studio) The beds are worked by hand, plant by plant: how many a second. At
 -- walking speed both beds were done in ten seconds, before a player could see the work.
-local BY_HAND = { Weed = 0.95, Leaves = 2, Plant = 1.05, Water = 1.2 }
+-- (Julie, 2026-12-31: "the flowers/ weeds seem to take a min to go away") Not the weeds: at one a second, the rest of
+-- those in reach stood there waiting their turn. They come out as the player gets to them, as in Maplewood.
+local BY_HAND = { Leaves = 2, Plant = 1.05, Water = 1.2 }
 for id, beds in { WillowYardOne = "WillowBedsOne", WillowYardTwo = "WillowBedsTwo" } do
 	Jobs[id].steps[1].label = "Mow the front lawn"
 	addSteps(id, "GroundsGardening", beds, "Pull the weeds")
@@ -3877,7 +3882,44 @@ Jobs.CollectionRouteFour = routeJob("CollectionRouteFour", {
 -- and the other 2 to 14."): Level 13's painting (J8) on the two stretches of bike lane no driveway
 -- crosses, in front of Town Hall and along Commerce Park (Config/PaintedGround): the green, then the
 -- white line at its edge. Only the painted stretch closes (Config/WorkBarriers), and riders pass in
--- the road.
+-- the road. `level` and `pending`: its own; `wash`: the lane's grime comes off first, with the pressure washer
+-- (Config/PaintedGround's first coat); `line`: a white line at its edge.
+local function bikeLane(id: string, want: { [string]: any })
+	Jobs[id] = commercial("FencePainting", {
+		id = id,
+		displayName = `Bike Lane Painting: {want.street}`,
+		work = "bike lane painting",
+		done = "the bike lane",
+		place = `{want.street}, Westbridge`,
+		order = want.order,
+		unlockLevel = want.level,
+		pending = want.pending,
+		pay = want.pay,
+		xp = want.xp,
+		skills = { PropertyMaintenance = want.skill, CustomerService = 10 },
+		estimatedSeconds = want.seconds,
+		minSeconds = want.min,
+	})
+	local rolled = Jobs[id].steps[1]
+	rolled.surface = "Painted"
+	rolled.reach = 1.4
+	rolled.ahead = 3
+	local line = table.clone(rolled)
+	rolled.label, rolled.tool, rolled.cellSize = "Paint the green", "GreenRoller", 1.65
+	line.label, line.tool, line.cellSize = "Paint the white line", "WhiteRoller", 1.8
+	local steps: { Step } = {}
+	if want.wash then
+		local wash = table.clone(Jobs.PressureWashing.steps[1])
+		wash.label, wash.surface, wash.cellSize = "Wash the bike lane", "Painted", 2.6
+		table.insert(steps, wash)
+	end
+	table.insert(steps, rolled)
+	if want.line then
+		table.insert(steps, line)
+	end
+	Jobs[id].steps = steps
+	Jobs[id].lasting = false -- (as J8: the paint is the map's)
+end
 for id, want in
 	{
 		CommerceBikeLanePainting = {
@@ -3900,30 +3942,8 @@ for id, want in
 		},
 	} :: { [string]: { any } }
 do
-	Jobs[id] = commercial("FencePainting", {
-		id = id,
-		displayName = `Bike Lane Painting: {want.street}`,
-		work = "bike lane painting",
-		done = "the bike lane",
-		place = `{want.street}, Westbridge`,
-		order = want.order,
-		unlockLevel = 14,
-		pending = LEVEL_14_WAITS,
-		pay = want.pay,
-		xp = want.xp,
-		skills = { PropertyMaintenance = want.skill, CustomerService = 10 },
-		estimatedSeconds = want.seconds,
-		minSeconds = want.min,
-	})
-	local rolled = Jobs[id].steps[1]
-	rolled.surface = "Painted"
-	rolled.reach = 1.4
-	rolled.ahead = 3
-	local line = table.clone(rolled)
-	rolled.label, rolled.tool, rolled.cellSize = "Paint the green", "GreenRoller", 1.65
-	line.label, line.tool, line.cellSize = "Paint the white line", "WhiteRoller", 1.8
-	Jobs[id].steps = { rolled, line }
-	Jobs[id].lasting = false -- (as J8: the paint is the map's)
+	want.level, want.pending, want.line = 14, LEVEL_14_WAITS, true
+	bikeLane(id, want)
 end
 
 -- K6. The two homes: Level 13's yard and driveway, then the back fence's weathered boards painted, the
@@ -4025,6 +4045,7 @@ local function forkliftJob(t: any): JobDef
 	return {
 		id = t.id,
 		displayName = t.displayName,
+		nameAlone = true,
 		work = t.work,
 		done = t.done,
 		order = t.order,
@@ -4222,7 +4243,7 @@ garden("HerbGardenCare", {
 	level = 13,
 	order = 190,
 	seconds = 90,
-	minSeconds = 40,
+	minSeconds = 25,
 	pay = 190,
 	xp = 150,
 	skills = { Landscaping = 75, CustomerService = 10 },
@@ -4240,7 +4261,7 @@ garden("CommonsFlowerBeds", {
 	level = 13,
 	order = 191,
 	seconds = 135,
-	minSeconds = 60,
+	minSeconds = 35,
 	pay = 280,
 	xp = 205,
 	skills = { Landscaping = 115, CustomerService = 10 },
@@ -4255,7 +4276,7 @@ garden("DealershipGardens", {
 	level = 13,
 	order = 192,
 	seconds = 105,
-	minSeconds = 45,
+	minSeconds = 25,
 	pay = 220,
 	xp = 165,
 	skills = { Landscaping = 90, CustomerService = 10 },
@@ -4273,7 +4294,7 @@ garden("WelcomeSignGarden", {
 	level = 14,
 	order = 193,
 	seconds = 120,
-	minSeconds = 50,
+	minSeconds = 35,
 	pay = 250,
 	xp = 185,
 	skills = { Landscaping = 100, CustomerService = 10 },
@@ -4290,7 +4311,7 @@ garden("CommerceWayBeds", {
 	level = 14,
 	order = 194,
 	seconds = 105,
-	minSeconds = 45,
+	minSeconds = 30,
 	pay = 220,
 	xp = 165,
 	skills = { Landscaping = 90, CustomerService = 10 },
@@ -4460,6 +4481,50 @@ local function waitsAt(level: number): boolean?
 		else true
 end
 
+-- K5b. Three more bike lanes (Julie, 2026-12-31: "approve the bike lanes and the jobs"; docs/gameplay/
+-- BIKE_LANES_AND_RESTAURANT_ROW_JOBS.md), one at 16, at 18 and at 19. The times are estimates until each is played
+-- in Studio; a pay that comes out differently goes to Julie first.
+for id, want in
+	{
+		MarketBikeLanePainting = {
+			order = 222,
+			level = 16,
+			street = "Market Street",
+			wash = true,
+			pay = 220,
+			xp = 165,
+			skill = 90,
+			seconds = 105,
+			min = 45,
+		},
+		NorthAvenueBikeLanePainting = {
+			order = 223,
+			level = 18,
+			street = "North Avenue",
+			pay = 250,
+			xp = 170,
+			skill = 100,
+			seconds = 120,
+			min = 50,
+		},
+		BoulevardBikeLanePainting = {
+			order = 224,
+			level = 19,
+			street = "Westbridge Boulevard",
+			wash = true,
+			line = true,
+			pay = 405,
+			xp = 280,
+			skill = 165,
+			seconds = 195,
+			min = 85,
+		},
+	} :: { [string]: { any } }
+do
+	want.pending = waitsAt(want.level)
+	bikeLane(id, want)
+end
+
 -- M1. Ms. Tran's club plaza ("yes lets move ms trans to 15"): the leaves under its four trees and round its
 -- flower bed, then the litter on the rest. It takes no older job's place.
 Jobs.ClubPlazaCare = commercial("LeafBlowing", {
@@ -4601,9 +4666,10 @@ addSteps("CommunityCenterGrounds", "GroundsCleanup", "GroundsCleanup", "Pick up 
 Jobs.CommunityCenterGrounds.steps[1].cellSize = 2.1 -- (the litter: 4 in the older job)
 -- (timed in Studio 2026-12-29: 163 s of its 225) The beds by hand, as Westbridge's, if not as slowly: at walking speed
 -- a player ran ahead of what the server takes, and marks came back. (202 to 204 s with the beds a little quicker, 2.5,
--- 4, 3.4 and 4.4 a second, the litter 2.5 apart and 0.55 of the leaves.)
+-- 4, 3.4 and 4.4 a second, the litter 2.5 apart and 0.55 of the leaves.) (Julie, 2026-12-31) The weeds at once, as
+-- everywhere else: they come out only as fast as the server takes them now (WorkController canPick).
 for _, step in Jobs.CommunityCenterGrounds.steps do
-	step.pace = ({ Weed = 2.2, Leaves = 3.5, Plant = 3, Water = 3.8 })[step.kind] or step.pace
+	step.pace = ({ Leaves = 3.5, Plant = 3, Water = 3.8 })[step.kind] or step.pace
 end
 addSteps("CommunityCenterGrounds", "LeafBlowing", "LeafBlowing", "Clear the leaves from the walks")
 Jobs.CommunityCenterGrounds.steps[7].coverage = 0.8
@@ -4621,11 +4687,11 @@ Jobs.TrailGrounds = commercial("GroundsMowing", {
 	order = 203,
 	unlockLevel = 16,
 	pending = LEVEL_16_WAITS,
-	pay = 405,
-	xp = 280,
-	skills = { Landscaping = 140, Cleaning = 25, CustomerService = 10 },
-	estimatedSeconds = 195,
-	minSeconds = 85,
+	pay = 375,
+	xp = 265,
+	skills = { Landscaping = 125, Cleaning = 25, CustomerService = 10 },
+	estimatedSeconds = 180,
+	minSeconds = 80,
 })
 Jobs.TheGreen = commercial("GroundsMowing", {
 	id = "TheGreen",
@@ -4637,11 +4703,11 @@ Jobs.TheGreen = commercial("GroundsMowing", {
 	order = 204,
 	unlockLevel = 16,
 	pending = LEVEL_16_WAITS,
-	pay = 530,
-	xp = 290,
-	skills = { Landscaping = 205, Cleaning = 10, CustomerService = 10 },
-	estimatedSeconds = 255,
-	minSeconds = 110,
+	pay = 405,
+	xp = 230,
+	skills = { Landscaping = 155, Cleaning = 10, CustomerService = 10 },
+	estimatedSeconds = 195,
+	minSeconds = 85,
 })
 for id, want in
 	{
@@ -4741,11 +4807,11 @@ center("CenterClassroom", {
 	sweep = "Sweep the classroom",
 	level = 16,
 	order = 187,
-	seconds = 150,
-	minSeconds = 65,
-	pay = 315,
-	xp = 180,
-	skills = { Cleaning = 85, PropertyMaintenance = 40, CustomerService = 10 },
+	seconds = 120,
+	minSeconds = 50,
+	pay = 250,
+	xp = 150,
+	skills = { Cleaning = 70, PropertyMaintenance = 30, CustomerService = 10 },
 })
 wipeDown("CenterClassroom", 1, "Wipe the desks and chairs")
 addSteps("CenterClassroom", "PressureWashing", "PressureWashing", "Wash the bricks out front")
@@ -4991,7 +5057,7 @@ grounds("GroundsGardening", "LindenBeds", {
 	place = "Linden Court Apartments",
 	order = 214,
 	seconds = 120,
-	minSeconds = 50,
+	minSeconds = 25,
 	pay = 250,
 	xp = 185,
 	skills = { Landscaping = 100, CustomerService = 10 },
@@ -5038,7 +5104,7 @@ grounds("GroundsGardening", "TownhomeGardens", {
 	place = "Linden Court, Westbridge",
 	order = 217,
 	seconds = 120,
-	minSeconds = 50,
+	minSeconds = 30,
 	pay = 250,
 	xp = 185,
 	skills = { Landscaping = 100, CustomerService = 10 },
@@ -5051,7 +5117,7 @@ Jobs.TownhomeGardens.steps[2].reach = 3
 
 -- (Level 16: docs/gameplay/LEVEL_16_PLAN.md section 2) The field beside the Community Center, a whole property of
 -- its own (Julie, 2026-12-28: "level 16 works"): three strips across it, for Mr. Collins, and nothing but mowing. The
--- time, pay and XP are Oak Lane's until it's timed in Studio; the XP is held back, as all of Maplewood's.
+-- pay is by the time it took in Studio (Julie, 2027-01-01); the XP is held back, as all of Maplewood's.
 for id, def in
 	{
 		CenterFieldNorth = {
@@ -5080,11 +5146,11 @@ do
 		order = def.order,
 		unlockLevel = 16,
 		pending = LEVEL_16_WAITS,
-		pay = 440,
-		xp = 245,
-		skills = { Landscaping = 175, CustomerService = 10 },
-		estimatedSeconds = 210,
-		minSeconds = 90,
+		pay = 375,
+		xp = 215,
+		skills = { Landscaping = 150, CustomerService = 10 },
+		estimatedSeconds = 180,
+		minSeconds = 80,
 	})
 	Jobs[id].steps[1].label = def.label
 	Jobs[id].led = true -- (the guide goes on to what's left of so big a lawn)
@@ -5093,7 +5159,7 @@ end
 
 -- (Level 16: docs/gameplay/LEVEL_16_PLAN.md section 3) Dog Visits (Julie, 2026-12-28: "level 16 works."): five dogs
 -- at home while their owners are at work, "fresh water and food, a little play". Everything counts, so there's nothing
--- to leave out for a smaller tip. Its time is the approved list's until it's timed in Studio.
+-- to leave out for a smaller tip. Its pay is by the time it took in Studio (Julie, 2027-01-01).
 Jobs.DogVisits = {
 	id = "DogVisits",
 	displayName = "Dog Visits",
@@ -5105,11 +5171,11 @@ Jobs.DogVisits = {
 	order = 221,
 	unlockLevel = 16,
 	pending = LEVEL_16_WAITS,
-	pay = 315,
-	xp = 225,
-	skills = { AnimalCare = 125, CustomerService = 10 },
-	estimatedSeconds = 150,
-	minSeconds = 65,
+	pay = 220,
+	xp = 165,
+	skills = { AnimalCare = 90, CustomerService = 10 },
+	estimatedSeconds = 105,
+	minSeconds = 45,
 	completionThreshold = 1,
 	lasting = false,
 	steps = {
@@ -5217,11 +5283,11 @@ event("WeddingSetup", {
 	place = "Maplewood Community Center",
 	order = 197,
 	level = 16,
-	seconds = 150,
-	minSeconds = 65,
-	pay = 315,
-	xp = 225,
-	skills = { PropertyMaintenance = 125, CustomerService = 10 },
+	seconds = 120,
+	minSeconds = 50,
+	pay = 250,
+	xp = 185,
+	skills = { PropertyMaintenance = 100, CustomerService = 10 },
 	steps = {
 		setOut("Tables", "Set up the arch and the couple's table"),
 		setOut("Tables", "Set out the round tables"),
@@ -5498,5 +5564,203 @@ for _, id in { "WorkTruckDetail", "TowTruckWash", "TruckStopWash", "TruckStopWas
 		end
 	end
 end
+
+-- M9. Restaurant Row (Julie, 2026-12-31: "approve the bike lanes and the jobs"; docs/gameplay/
+-- BIKE_LANES_AND_RESTAURANT_ROW_JOBS.md section 2, the eleven's pay and XP as in its table): outside at Level 18, inside
+-- at 19, each in the order its owner asks for it. Every step is one the game has already; the places are
+-- Config/Windows', Floors', Grounds' and Leaves', from World's RestaurantRow builder and Interior Design's plan. The times
+-- are estimates until each is played in Studio; a pay that comes out differently goes to Julie first.
+local function row(id: string, base: string, def: { [string]: any })
+	local job = commercial(base, {
+		id = id,
+		displayName = def.name,
+		work = def.work,
+		done = def.done,
+		place = def.place, -- (nil: its owner's)
+		order = def.order,
+		unlockLevel = def.level,
+		pending = waitsAt(def.level),
+		pay = def.pay,
+		xp = def.xp,
+		skills = def.skills,
+		estimatedSeconds = def.seconds,
+		minSeconds = def.minSeconds,
+	})
+	job.led = true
+	Jobs[id] = job
+end
+local THE_ROW = "Restaurant Row, Westbridge"
+row("RowWindows", "WindowCleaning", {
+	name = "Row Windows",
+	work = "window cleaning",
+	done = "the windows",
+	place = THE_ROW,
+	order = 225,
+	level = 18,
+	seconds = 120,
+	minSeconds = 50,
+	pay = 250,
+	xp = 185,
+	skills = { Cleaning = 55, PropertyMaintenance = 45, CustomerService = 10 },
+})
+-- The terraces: every table and chair wiped, then the litter.
+for id, want in
+	{
+		CoffeeTerrace = {
+			"Coffee Shop Terrace",
+			226,
+			90,
+			40,
+			190,
+			150,
+			75,
+			"Wipe the 6 tables and their chairs",
+		},
+		BakeryTerrace = { "Bakery Terrace", 227, 105, 45, 220, 165, 90, "Wipe the 8 tables and their chairs" },
+		PiazzaTerrace = { "Piazza Terrace", 228, 105, 45, 220, 165, 90, "Wipe the 8 tables and their chairs" },
+		GrillTerrace = { "Grill Terrace", 229, 105, 45, 220, 165, 90, "Wipe the 8 tables and their chairs" },
+	} :: { [string]: { any } }
+do
+	row(id, "FloorSweeping", {
+		name = want[1],
+		work = "terrace cleaning",
+		done = "the terrace",
+		order = want[2],
+		level = 18,
+		seconds = want[3],
+		minSeconds = want[4],
+		pay = want[5],
+		xp = want[6],
+		skills = { Cleaning = want[7], CustomerService = 10 },
+	})
+	Jobs[id].steps = {} -- (a floor of its own, but nothing on it to sweep)
+	wipeDown(id, 1, want[8])
+	Jobs[id].steps[1].pace = 2.6 -- (a whole terrace of them: a little more care than a desk)
+	addSteps(id, "GroundsCleanup", `{id}Litter`, "Pick up the litter")
+	Jobs[id].steps[2].pace = 1.05 -- each piece by hand, as Produce's lot
+end
+row("RowFrontWalk", "FloorSweeping", {
+	name = "Row Front Walk",
+	work = "sweeping",
+	done = "the front walk",
+	place = THE_ROW,
+	order = 232,
+	level = 19,
+	seconds = 105,
+	minSeconds = 45,
+	pay = 220,
+	xp = 165,
+	skills = { Cleaning = 90, CustomerService = 10 },
+})
+Jobs.RowFrontWalk.steps[1].label = "Sweep the front walk"
+Jobs.RowFrontWalk.steps[1].coverage = 0.7 -- (a walk is quicker to sweep than a room: nothing to go round)
+addSteps("RowFrontWalk", "GroundsCleanup", "RowFrontWalkLitter", "Pick up the litter")
+Jobs.RowFrontWalk.steps[2].pace = 1.05
+row("RowBackYards", "GroundsCleanup", {
+	name = "Row Back Yards",
+	work = "litter pickup and pressure washing",
+	done = "the back yards",
+	place = THE_ROW,
+	order = 233,
+	level = 19,
+	seconds = 120,
+	minSeconds = 50,
+	pay = 250,
+	xp = 185,
+	skills = { PropertyMaintenance = 70, Cleaning = 30, CustomerService = 10 },
+})
+addSteps("RowBackYards", "PressureWashing", "RowBackYardsWash", "Wash the yards")
+Jobs.RowBackYards.steps[2].coverage = 0.8 -- (0.45 is a driveway's; the vans leave more)
+-- The insides: the guests' floor swept, then what the guests use wiped, all from Config/Floors' one place. (The last
+-- figure is how far apart the marks to wipe are.)
+for id, want in
+	{
+		CoffeeInside = {
+			"Coffee Shop Cleaning",
+			234,
+			90,
+			40,
+			190,
+			150,
+			75,
+			"the coffee shop",
+			"counter, tables and chairs",
+			0.7,
+		},
+		BakeryInside = {
+			"Bakery Cleaning",
+			235,
+			75,
+			30,
+			155,
+			130,
+			65,
+			"the bakery",
+			"counters and window displays",
+			0.6, -- (much of each top is taken up by cakes and the till)
+		},
+		PiazzaInside = {
+			"Piazza Cleaning",
+			236,
+			120,
+			50,
+			250,
+			185,
+			100,
+			"the dining room",
+			"pizza bar, stools and chairs",
+			0.7,
+		},
+		GrillInside = {
+			"Grill Cleaning",
+			237,
+			120,
+			50,
+			250,
+			185,
+			100,
+			"the grill",
+			"bar, counter, tables and stools",
+			0.85,
+		},
+	} :: { [string]: { any } }
+do
+	row(id, "FloorSweeping", {
+		name = want[1],
+		work = "cleaning",
+		done = want[8],
+		order = want[2],
+		level = 19,
+		seconds = want[3],
+		minSeconds = want[4],
+		pay = want[5],
+		xp = want[6],
+		skills = { Cleaning = want[7], CustomerService = 10 },
+	})
+	Jobs[id].steps[1].coverage = 0.7 -- (small rooms: nearly every bit of the floor)
+	wipeDown(id, 2, `Wipe the {want[9]}`)
+	local wipe = Jobs[id].steps[2]
+	wipe.cellSize, wipe.pace = want[10], 2.4 -- (set to the approved times, from Interior Design's plan; then in Studio)
+end
+-- And the two deliveries (Level 18's list, approved 2026-12-28; Config/Deliveries): their pay is the framework's for an
+-- estimated time, and what their callers say is still Julie's to read.
+Jobs.RestaurantRowRound = routeJob("RestaurantRowRound", {
+	displayName = "Restaurant Row Round",
+	work = "a Restaurant Row round",
+	done = "the round",
+	order = 230,
+	pending = waitsAt(18),
+	pickupName = "Westbridge Produce's counter",
+	tool = "Box",
+})
+Jobs.MealsOut = routeJob("MealsOut", {
+	displayName = "Meals Out",
+	work = "deliveries",
+	done = "the deliveries",
+	order = 231,
+	pending = waitsAt(18),
+	pickupName = "Piazza Kitchen's counter",
+	tool = "Box",
+})
 
 return Jobs

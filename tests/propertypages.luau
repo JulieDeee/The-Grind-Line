@@ -733,6 +733,40 @@ return function(T: { test: any, eq: any, bench: any, measure: any, activated: { 
 		eq(q.call == nil and q.directions == nil, true, "not now")
 	end)
 
+	-- (Found in Studio on a small phone held sideways, 2027-01-01: "Come by the office and I'll show you." was left
+	-- out. Roblox drops the last line of a text whose own margins leave it a pixel short.)
+	test("whole properties: every line of what Mr. Langford says has its room, on every phone", function()
+		for _, shape in layouts() do
+			local world = bench.town()
+			local me =
+				world.join(bench.save(world, world.config("Levels")), roblox.Vector3.new(400, 13, -819))
+			local p = phone(world, me, { layout = shape[2] })
+			eq(world.service("PropertyService").callIfDue(me) ~= nil, true, "he calls")
+			p.catchUp()
+			local quote = p.call.screen:FindFirstChild("Quote", true)
+			eq(quote.Text, `“{Properties.VISITS.First}”`, `{shape[1]}: what he says`)
+			eq(
+				quote.TextWrapped and quote.AutomaticSize == roblox.Enum.AutomaticSize.Y,
+				true,
+				`{shape[1]}: as tall as its lines`
+			)
+			eq(
+				quote.Parent:FindFirstChildOfClass("UIPadding") ~= nil,
+				true,
+				`{shape[1]}: the margins are around it`
+			)
+			for _, d in p.call.screen:GetDescendants() do
+				if d:IsA("TextLabel") and d.AutomaticSize == roblox.Enum.AutomaticSize.Y then
+					eq(
+						d:FindFirstChildOfClass("UIPadding"),
+						nil,
+						`{shape[1]}: {d.Name} has no margins of its own`
+					)
+				end
+			end
+		end
+	end)
+
 	test("whole properties: his desk: the regular work, the offer, carrying on, and nothing to do", function()
 		local at = Properties.DESK.stand
 		local world = bench.town()
@@ -836,6 +870,60 @@ return function(T: { test: any, eq: any, bench: any, measure: any, activated: { 
 		s.pass(0.5)
 		eq(s.gui.Enabled, false, "gone")
 		eq(s.sent[#s.sent], "PropertyAct Close", "and the server knows")
+	end)
+
+	-- (Gameplay, 2027-01-01: the card said "Mrs. Bennett's bike lane painting: market street")
+	test("the finished card: each job's name as it's written, streets and shops included", function()
+		local world = bench.town()
+		local hud = jobHud({
+			screen = { width = 667, height = 317 },
+			measure = measure,
+			config = function(folder: string, name: string): any
+				return world.require(`src/Shared/{folder}/{name}`)
+			end,
+		})
+		local function title(jobId: string, npcId: string): string
+			hud.fire("JobReward", {
+				jobId = jobId,
+				npcId = npcId,
+				pay = 120,
+				total = 120,
+				tip = 0,
+				tipShare = 0,
+				xp = 40,
+				stars = 1,
+				quality = 1,
+			})
+			local words = hud.words()
+			local at = table.find(words, "JOB COMPLETE")
+			assert(at, jobId)
+			hud.pass(12)
+			return words[at + 1]
+		end
+		eq(title("FencePainting", "Brooks"), "Mr. Brooks's Fence Painting")
+		-- every customer with each job they call about, the ones that aren't open yet too
+		local jobs = world.config("Jobs")
+		local count, the, alone = 0, 0, 0
+		for npcId, npc in world.config("NPCs") do
+			for _, jobId in npc.jobs or {} do
+				local name = jobs[jobId].displayName
+				if string.sub(name, 1, 4) == "The " then
+					the += 1
+					name = string.sub(name, 5)
+				end
+				count += 1
+				-- (Gameplay) "Put the Delivery Away" tells what to do, so nobody's name is in front of it
+				if jobs[jobId].nameAlone then
+					alone += 1
+					eq(title(jobId, npcId), name, jobId)
+				else
+					eq(title(jobId, npcId), `{npc.displayName}'s {name}`, jobId)
+				end
+			end
+		end
+		eq(count > 250 and the > 0, true, `{count} of them, {the} with "The" in front`)
+		eq(alone > 0, true, "and some whose name stands alone")
+		eq(title("ProducePutAway", "Ortiz"), "Put the Delivery Away")
 	end)
 
 	test(

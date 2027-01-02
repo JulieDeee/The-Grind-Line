@@ -3,15 +3,16 @@
 -- Nothing in the game uses this file yet. There is no product and no price prompt, and no button here does anything:
 -- the look needs Julie's yes first, and creating the product (199 Robux) needs another.
 --
--- The words are docs/gameplay/HELPER_ROBUX_EXCEPTION_PROPOSAL.md's, section 5, with Julie's own second line before
--- Level 17 (2026-12-29: "i would just say hire one now for 199"). They promise company and speed, never more money,
--- and never say that the Robux offer ends. The prices come in from whoever shows it.
+-- The words are docs/gameplay/HELPER_ROBUX_EXCEPTION_PROPOSAL.md's, section 5, with Julie's own second line
+-- (2026-12-29: "i would just say hire one now for 199"). They promise company and speed, never more money. The same
+-- card serves Level 15 and every level after: the helper is for Robux only (Julie, 2027-01-01). The price comes in
+-- from whoever shows it.
 
 local Tokens = if script then require(script.Parent.Tokens) else (require :: any)("./Tokens")
 local Parts = if script then require(script.Parent.Parts) else (require :: any)("./Parts")
 local Glyphs = if script then require(script.Parent.Glyphs) else (require :: any)("./Glyphs")
 
-export type Offer = "Robux" | "Cash" | "Have"
+export type Offer = "Robux" | "Have"
 
 export type Words = {
 	title: string,
@@ -22,19 +23,10 @@ export type Words = {
 
 local HelperView = {}
 
--- `robux` and `cash`: the prices as written (Util/Format).
-function HelperView.words(offer: Offer, robux: string, cash: string): Words
+-- `robux`: the price as written (Util/Format).
+function HelperView.words(offer: Offer, robux: string): Words
 	if offer == "Have" then
 		return { title = "Your helper is already with you.", text = {} }
-	elseif offer == "Cash" then
-		return {
-			title = "Hire a helper",
-			text = {
-				`You can now hire a helper for {cash}. They work beside you on jobs for a whole street or building, and do a third of the work. Your pay and XP for each job stay the same.`,
-			},
-			hire = `Hire for {cash}`,
-			no = "Not now",
-		}
 	end
 	return {
 		title = "Hire a helper",

@@ -405,30 +405,24 @@ return function(given)
 				:gsub("%s+", " ")
 				:gsub("[%*>]", "")
 			plan = plan:gsub("%s+", " ")
-			local offered = HelperView.words("Robux", Format.robux(199), "$15,000")
-			local cash = HelperView.words("Cash", Format.robux(199), "$15,000")
+			local offered = HelperView.words("Robux", Format.robux(199))
 			-- (Julie, 2026-12-29: "i would just say hire one now for 199 ( with robux symbol)")
 			eq(#offered.text, 2)
 			eq(offered.text[2], `Hire one now for {Format.ROBUX_ICON} 199.`)
 			for _, line in offered.text do
-				for _, gone in { "Level 17", "$15,000", "wait", "for good" } do
+				-- (and 2027-01-01: for Robux only, at every level)
+				for _, gone in { "Level", "$", "cash", "wait", "for good" } do
 					eq(line:find(gone, 1, true), nil, gone)
 				end
-			end
-			for _, w in { offered, cash } do
-				for _, line in w.text do
-					-- (the plan writes the icon out in words)
-					local start = line:split(Format.ROBUX_ICON)
-					for _, piece in start do
-						local want = piece:gsub("^ 199", ""):gsub("^%s+", ""):gsub("%s+$", "")
-						assert(want == "" or plan:find(want, 1, true), `not the plan's words: {want}`)
-					end
+				-- (the plan writes the icon out in words)
+				for _, piece in line:split(Format.ROBUX_ICON) do
+					local want = piece:gsub("^ 199", ""):gsub("^%s+", ""):gsub("%s+$", "")
+					assert(want == "" or plan:find(want, 1, true), `not the plan's words: {want}`)
 				end
-				eq(w.no, "Not now")
 			end
+			eq(offered.no, "Not now")
 			eq(offered.hire, `Hire for {Format.robux(199)}`)
-			eq(cash.hire, "Hire for $15,000")
-			eq(HelperView.words("Have", "", "").title, "Your helper is already with you.")
+			eq(HelperView.words("Have", "").title, "Your helper is already with you.")
 			-- drawn: no words under 12, both buttons the same size and big enough, and neither does anything
 			local connected = 0
 			local kit = require("../src/client/Phone/Kit").new({
@@ -445,7 +439,7 @@ return function(given)
 			local root = roblox.Instance.new("Frame")
 			local drawn = HelperView.card(kit, root, offered, 400)
 			HelperView.row(kit, root, 1, offered)
-			HelperView.row(kit, root, 2, HelperView.words("Have", "", ""))
+			HelperView.row(kit, root, 2, HelperView.words("Have", ""))
 			eq(connected, 0, "no button does anything")
 			local hire, no = drawn:FindFirstChild("Hire", true), drawn:FindFirstChild("NotNow", true)
 			eq(hire.Size, no.Size, "saying no is as easy as saying yes")

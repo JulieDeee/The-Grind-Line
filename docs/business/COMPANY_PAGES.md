@@ -1,7 +1,7 @@
 # A company on the phone and at the desks: content and words (Department 05, 2026-12-31)
 
-**Status: for Department 12 to draw. Julie hasn't seen any of these words.** She sees the drawings, the callers' lines and the ready names in **one set,** before anything is built. Nothing goes into the game
-or Studio.
+**Status: approved by Julie "so far" on 2026-12-31** (`docs/world/APPROVALS_2026-12-31.md`, item 16): the pages as drawn, every line in section 4, and the ready names. Julie looks again when it's built, before it opens.
+One change: an employee keeps 25% of what their stop pays, and the company 75% (Julie, 2027-01-01; `APPROVALS_2027-01-01.md`, item 6).
 
 - The plan is approved (`LEVEL_17_BUSINESS_PLAN.md`, section 13). What each page can ask the server for, and every refusal with its line, is in `COMPANY_STEP_1.md`, section 4.
 - **Department 12 decides how it looks,** and may shorten any words that don't fit. A change of meaning comes back to Department 05.
@@ -109,10 +109,10 @@ or Studio.
   - "Visit 3: Linden Court Townhomes · 2 stops · $405"
 - **Three short lines:** "$2,035 in all, before tips. You're paid at every stop." · "After each visit, finish three other jobs before the next." · "No deadline. You can end it any time, for free."
 - **Buttons:** **Sign** · Not now
-- **When all three visits are the same** (Cleaning and Property Care), the stops are listed once: "Every visit · 3 stops · $970", then
+- **When all three visits are the same** (Cleaning and Property Care), the stops are listed once: "Every visit · 3 stops · $905", then
   - Cleaning: "Lobby and front windows" · "Classroom and forecourt" · "Test room and leaves"
   - Property Care: "Town Hall's forecourt" · "Commerce Way bike lane" · "Gateway Drive bike lane"
-  - "3 visits · $2,910 in all, before tips" (Property Care: "Every visit · 3 stops · $630" and "$1,890 in all")
+  - "3 visits · $2,715 in all, before tips" (Property Care: "Every visit · 3 stops · $630" and "$1,890 in all")
 - **When two are offered** (after the first contract): both as cards first, each with the customer, the pay in all and the number of stops. Tapping one opens this page.
 - **After signing:** "Signed! Your first visit is ready." with **Start the visit** · Later. On a later contract: "Signed! Ready after 2 more jobs."
 
@@ -168,15 +168,17 @@ The whole properties' pages, unchanged: "Stop 2 of 3", "Carry on later", the rew
 
 ### 13. Team, and the recruitment desk's card (Level 18)
 
+**The steps behind this page are in `COMPANY_HIRING.md`,** with letting somebody go and the lines that came with it (`WORDS_FOR_JULIE_LEVEL_18.md`, sections A and B, approved by Julie on 2027-01-01).
+
 - **Before Level 18** there's no Team tab, and nothing about employees anywhere.
 - **The desk's jobs board before 18:** "Opens at Level 18".
-- **The desk's card:** two or three people, each with a picture and a name (**placeholders:** Julie chooses the looks and names), and:
+- **The desk's card:** two or three people, each with a picture and a name (Ben, Nora and Ruth, approved by Julie on 2027-01-01), and:
   - "Does one extra stop on every visit, while you do yours."
-  - "Keeps 60% of what that stop pays. The company keeps 40%."
+  - "Keeps 25% of what that stop pays. The company keeps 75%. You get all of its XP."
   - "Works only while you do. No wages to pay when nobody's working."
   - "$2,500, once"
   - **Hire for $2,500** · Not now. Then "Are you sure?" with **Yes, hire** · Not yet
-- **Team afterwards:** the person, "14 stops · brought in $1,230 for the company", and "A second employee: Level 20"
+- **Team afterwards:** the person, "14 stops · brought in $2,310 for the company", and "A second employee: Level 20"
 
 ## 4. What the callers say
 
@@ -232,7 +234,7 @@ Six for each kind, 20 letters at the most. Plain names, as Julie likes them.
 
 No code, nothing uploaded and nothing in Studio before Julie has said yes.
 
-## 7. What Julie decides on this set
+## 7. What Julie decided on this set (all three: yes, 2026-12-31)
 
 | # | Question | My recommendation |
 |---|---|---|

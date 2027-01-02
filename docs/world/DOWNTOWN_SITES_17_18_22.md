@@ -30,7 +30,7 @@ There are three designs, in this order:
 - six units of 30, clear of the offices' west walk;
 - (Gameplay's list) each back yard's van bay, door, bins and bike stop sit side by side, so no van stands in front of a door; the bays take the van with 2 to spare; the clear 6 × 3 inside each back door lies in one room;
 - the terrace rows are 8.8 apart and the café sets stay on the terrace; each terrace is one job of 6 to 8 tables;
-- site 18's delivery bay fits a van or a pickup beside the drive, the daycare's staff door faces it and the bank's courier door opens off the turning space;
+- site 18's delivery bay fits a van or a pickup at the car park's end, about 10 from the daycare's staff door, and the bank's courier door opens off the car park's end;
 - the dogs' gate and path are 6 wide, their 6 × 6 waiting place is in the yard, the paved pad goes round the splash pool and each bowl has 3 clear;
 - the units' maples keep their leaves 2 above a van in row B.
 
@@ -101,6 +101,51 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
 - **The upper floors are closed** (blinds and a lamp in the windows), as at Town Hall.
 - **A clear 6 × 3 just inside each back door**, for deliveries in and out.
 - **The way from the front door to the tables never goes behind a counter** (what blocked Julie at Brightwater Linen).
+- **Built in Studio, in Edit, not saved (World, 2027-01-01, evening):** `RestaurantRow.build("Inside")` (tools/westbridge-build/RestaurantRowInside.luau) builds Interior Design's plan as drawn ([RESTAURANT_ROW_INTERIORS.md](RESTAURANT_ROW_INTERIORS.md), picture 51), with Gameplay's names for the wiping jobs ([RESTAURANT_ROW_NAMES.md](../gameplay/RESTAURANT_ROW_NAMES.md)). tests/restaurantrow-inside.luau checks it against the plan: every piece in its place, the clear areas at every door, front, back and inside, nothing solid within 5 over a seat or a table, the lights (8, 10, 11 and 12 inside; none in the shells; none casting shadows), each whole place at most 961 parts with the library's pieces as boxes. Where it reads the plan its own way:
+  - the café tables are Bridge Square's, as on the terraces: 2.6 high, so 3.01 across (the plan's now, Interior Design's 3401a7c1);
+  - the counter flaps are shut half doors (nobody's work is behind the counters), the staff doorways open under a header at the back doors' 8.4;
+  - WB Grill's long high table is two `Table` models, one for each table for four;
+  - Piazza Kitchen's two prints hang on its east wall over the way to the washroom, in the plan's places P24 and P25, 5.9 to 9 up;
+  - the kitchens' own pieces (the rack oven, proofer, blast chiller, cold rooms, grill line, dish stations) are built from parts, as The Copper Spoon's are;
+  - each washroom has one SawyerVanity, as in the Travel Center's restrooms, with a mirror and a hand dryer from parts; every toilet and vanity stands at its library size (SawyerVanity 2.9 × 2.1, SawyerToilet 1.6 × 2.9, as the Academy's plan records them), and the coffee's and the bakery's toilets face west in their south-east corners with a grab bar on the south wall (Interior Design's 93e49a10);
+  - the highest top a player can reach is 4.4 up (the pastry cases, the grill's booth backs), 6.8 under the ceiling; everything taller stands in an unseen guard;
+  - the herbs on Piazza Kitchen's pass are the library's HousePlant, 0.65 tall (balls stood for them, and didn't look real).
+- **What Studio showed (2027-01-01, evening):**
+  - the whole places are 445, 673, 956 and 739 parts, with 8, 10, 11 and 12 lights, none casting shadows; nothing is missing from the library;
+  - on the real meshes no top a player can reach is over 4.5, in any of the four;
+  - PropService fits the nook's two armchairs and side table and the three prints inside their places;
+  - the espresso machine's group head and the till's screen face the barista;
+  - 27 of the library's pieces were scaled down to fit their places (to 0.24 to 0.93 of the library's size): most are the cakes and pastries in the cases and windows, and also the two tills, the two combis, the deck oven and the dish and glass racks; the real sizes went to Interior Design, who kept them all but the racks (below);
+  - the route finder's usual search (radius 1.75) doesn't fit six of the 4-wide doorways, as at the Community Center; the tight one (radius 1) walks all 16, front, back and inside, which is the one the trail takes for its last stretch; the two sidewalks the lane crosses keep the trail straight on the walk past their openings, both ways.
+- **After the pictures (Interior Design's 4d174fa0), on disk, not yet in Studio:**
+  - no grinder beside the espresso machine: from parts it read as a plain black block;
+  - the dish stations' racks (P20, G17) are built from parts, as the library's stacks would have stood at a third of their size, like toys. Each is a grey plastic basket about 1.45 square and 0.4 deep, open-sided and walk-through, clear of the sinks: seven plates on edge at Piazza Kitchen, nine tumblers upside down at WB Grill. So 25 pieces are scaled down now.
+- **What read as blocks in the pictures (Executive Development, 2027-01-01: props look real), now:**
+  - the store shelves' goods: sacks with a gathered top and a printed band round them (coffee beans, flour, sugar), taped cartons with a label, round tubs with coloured lids, sleeves of cups, bottles with necks, and in Piazza Kitchen's dry store the library's rows of tins and jars (GroceryTinRow, GroceryJarRow, 0.55 high);
+  - the bakery's cake boxes: each a body, a paler lid a little wider and a white ribbon both ways with a bow, on the wrapping counter and the dispatch table;
+  - the wrapping counter's paper bags: a pile of six flat ones and one standing open, its top folded, printed in butter yellow; the scale has a display;
+  - the hoods (WB Grill's black one, Piazza Kitchen's steel one): an open canopy with a skirt, a roof sloping to the room and a steel edge, the grease filters in panels under it slanting to the wall, a duct with a collar.
+- **WB Grill's black paint is a warm charcoal now (Executive Development, 2027-01-01: "the dark blue wall pieces behind the line"):**
+  - What read navy: in play, not only in Edit, the near-black rgb(32, 32, 34) SmoothPlastic read navy under the room's lights. That's the hood, the bar's front and flaps, the back bar's cabinet, the controls and the table bases. The washroom door (34, 34, 36) and the back door's leaf (the front's black steel, 42, 43, 47) read the same: those two were the tall dark pieces behind the line.
+  - All are now rgb(56, 50, 46) Plastic, matte, with no reflectance (`L.blackPaint`, `L.doorBlack`, and `L.charcoal` for the grill's back door leaf). In play it reads a dark brown-grey beside the brick.
+  - The back door's frame, push bar and canopy, and the whole front, keep the front's steel.
+- **Piazza Kitchen's pizza oven (Julie, 2027-01-01: "too bumpy … keep it terracotta … remove the lumps"):** two smooth candidates, kept hidden in `ServerStorage.GrindLineAssets`. Its place P16 stays empty until Julie picks one.
+  - `PizzaOvenSmoothPartsCandidate`: 85 parts, nothing uploaded, 6.00 × 7.50 × 6.15.
+    - The base: brick, rgb(146, 94, 70), with a log store.
+    - The hearth: pale limestone.
+    - The drum and dome: one matte clay shell, rgb(172, 88, 60) Plaster.
+    - The arched mouth: 44 segments of the same clay, with a soot lining.
+    - A black flue.
+  - `PizzaOvenSmoothCandidate`: one Studio mesh generation (not refused), one MeshPart with the generation's own mesh and texture, 5.45 × 7.50 × 5.42. Its dome is smooth, but its arch and base read lumpy and its clay a bright orange: a little toy-like.
+  - Pictures from the front, three-quarter and close up, and each in its place in play, are in Executive Development's notes (oven-smooth-2027-01-01).
+- **The bar stools stay in their own bright red: Julie likes it (Executive Development, 2027-01-01; APPROVALS_2027-01-01.md item 10).** No oxblood and no upload. The library's stool has no SurfaceAppearance: its colour is its TextureID, which a part's Color can't change. (A repainted copy of its picture, the seat in oxblood, was made offline and stays in Executive Development's notes, unused. The Output's "TexturePack … failed to upload" lines weren't from the tint tried earlier: Department 12 saw them before it was tried, and they come in Studio's plays since at least 2026-12-30.)
+- **The bakery's window boxes (Executive Development, 2027-01-01: real flowers, light on triangles):** the balls are gone. Each box holds Julie's window-box clumps, as the townhomes' do: the light phlox (pink-red and white, 1,466 triangles) between two light catmints (lavender, 1,493), at 0.6 of their bed heights, walk-through and tagged `FarPlant`. That's 12 clumps, about 17,800 triangles. In Studio since 2027-01-01, evening.
+- **Ready for Julie's yes, not used:** a warmer cream for the bakery's walls, rgb(250, 222, 168) Plaster in place of (239, 227, 198). Set as swatches beside today's on the shaded front in a playtest (2027-01-01), today's reads a cool grey; (244, 224, 176) leaned khaki, the paler (250, 228, 192) and (252, 234, 206) still read grey, and (250, 222, 168) read the warmest and least green. One line in `RestaurantRow.luau` (`L.cream`).
+  - Tried on the whole front in play (2027-01-01, evening), one picture each from the street:
+    - today's (239, 227, 198) reads a pale grey;
+    - (250, 222, 168) reads a warm sand;
+    - a lighter, peachier (252, 224, 200) reads nearly as grey as today's.
+  - The wall stays as it is until Julie picks one.
 
 ### 1.4 The terraces
 
@@ -129,6 +174,7 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
 - **Parts and lights:** each place stays under 2,000 parts and 16 lights, none casting shadows.
 - **Materials:** signs, awning stripes and festoon lights glow by their material. No Metal on anything seen (it reads brass on phones), and no Fabric on cloths or awnings.
 - **Walking room:** aisles of 6 (4 behind counters), doors 4 wide with a clear area of 5, chairs walk-through.
+- **No climbing (found in Studio, 2027-01-01):** the awnings and canopies, front and back, the trattoria's balconies and the blade signs are walk-through, so nobody stands on one. From a terrace table a player could jump onto an awning, from the bins onto a back door's canopy, and from a door's jamb or the festoon frame onto a balcony, then climb by the sills and ledges above to a roof. Checked by every top a player fits on, with the game's jump (6.4 up, 8 across): no roof can be reached; the highest is a grill window's sill (13.8, from the festoon frame's rails), a dead end. No door has a sill: the trattoria's base course stops at its arched doors, the grill's plinth at its door.
 - **For the jobs (Gameplay):**
   - each place its own model, its fixed panes named "Glass", so a job counts only its own windows;
   - panes are washed where their tops are 12 or lower (the game has no ladder; a taller pane is left out whole);
@@ -171,7 +217,7 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
   - three teller windows behind glass screens;
   - two advisers' glass offices;
   - the strongroom door (closed, to look at), the back office, a staff room and a washroom;
-  - the courier's door on the west side, by the strongroom, off the car park's turning space. It stays 3 wide (the wall ends there); the parcel is handed over on a clear spot just outside;
+  - the courier's door on the west side, by the strongroom, off the car park's end. It stays 3 wide (the wall ends there); the parcel is handed over on a clear spot just outside;
   - the queue posts walk-through (the banking hall is swept).
 - **Money stays in the phone's Wallet:** the bank is a place to walk into, not a new system.
 - **Behind:** a garden strip of 7.
@@ -188,7 +234,7 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
   - a room for small dogs;
   - the nap room with low kennels;
   - grooming and a bath;
-  - the staff room and washroom, its door (4 wide) on the east side, 8 from the car park's delivery bay.
+  - the staff room and washroom, its door (4 wide) on the east side, about 10 from the car park's delivery bay.
 - **The yard:**
   - fenced 5 high (the dog run's black railing);
   - two gates in a row from the building, so no dog slips out;
@@ -198,7 +244,7 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
 
 ### 2.4 The dogs' way in and out (Julie's choice)
 
-- **Dogs arrive at the front door:** owners use the two drop-off stalls by the door.
+- **Dogs arrive at the front door:** owners use the drop-off space along the daycare's walk.
 - **The walk to the Commons:**
   - **A (recommended):** a walk-out gate at the yard's south-east corner, then a path across the grass to the Commons Loop and the lake path. The gate and the path are 6 wide, the path 23 long. It's new on the Commons, so it needs Julie's yes.
   - **B:** out of the front door, along Commerce Way's and the boulevard's sidewalks to the Loop (about 200). Nothing new.
@@ -206,21 +252,23 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
 
 ### 2.5 The car park, shared
 
-- **6 stalls**, 15 deep, **and a delivery bay of 11 × 22**:
-  - two for the daycare's drop-off, by its door;
-  - one accessible, by the bank;
-  - the delivery bay beside the drive, behind the drop-off stalls (two stalls give way to it): a van (19.65) or a pickup (21.1) with the daycare's food and bedding, 8 from its staff door, or the bank's courier, across the turning space to its side door;
-  - a turning space of 10 at the end (the car park reaches z −696). T&L checks a van's turn there.
-- **One two-way drive of 12** from Commerce Way (a dropped kerb on the south sidewalk), clear of both lamps.
+Julie, verbatim (2026-12-31, `APPROVALS_2026-12-31.md` item 15): **"Yes, five spaces"**. It's plan A of Transportation & Logistics' check ([BANK_AND_DAYCARE_VANS.md](BANK_AND_DAYCARE_VANS.md)). As first drawn, parked cars stood in the drive of 12 and the cargo van couldn't reach the bay.
+
+- **5 spaces and a delivery bay of 11 × 22:**
+  - **one drop-off space** for the daycare, parallel to the drive along the daycare's walk (x −137 to −129, z −742 to −725);
+  - **the east row's four**, 15 deep, the first accessible, by the bank, as before;
+  - **the delivery bay at the car park's end** (x −132 to −121, z −718 to −696): a van (19.65) or a pickup (21.1) with the daycare's food and bedding, about 10 from its staff door (9.4 from the bay's corner), or the bank's courier, across the end to its side door.
+- **Deliveries back in from Commerce Way and drive out forwards**, in one go each way. The car park's end is too short to turn a van round. A drop-off car gets in and out while a van stands in the bay.
+- **One two-way drive of 16** (x −125 to −109) from Commerce Way, its two corners at the road cut back 4. Commerce Way's south sidewalk runs straight across it in its own material and at its height, its kerb sloped. Both lamps stay clear: the one at x −132 is 2.4 from the cut corner where it stands now, and further once it moves into the strip.
 - **A bin store** at the car park's end.
+- **The front strip's bed west of the drive** is 12 long (x −137 to −125). It was 16 before the drive widened; nothing built is touched.
+- When Commerce Way has traffic, the drive becomes a junction, both ways, giving way to the sidewalk and the bike lane.
 
 ### 2.6 Agreed with
 
-- **Nobody yet:** designs only.
-- **Before building:**
-  - Gameplay, for the dogs and the walk (`DOG_WALKING_PLAN.md`: the dogs are Gameplay's);
-  - T&L, for the drive and a van's turn at the delivery bay;
-  - Interior Design, for the insides.
+- **Transportation & Logistics:** the deliveries, plan A (2.5; [BANK_AND_DAYCARE_VANS.md](BANK_AND_DAYCARE_VANS.md)).
+- **Interior Design:** the insides ([BANK_AND_DAYCARE_INTERIORS.md](BANK_AND_DAYCARE_INTERIORS.md)).
+- **Before building:** Gameplay, for the dogs and the walk (`DOG_WALKING_PLAN.md`: the dogs are Gameplay's).
 
 ## 3. The small business premises (site 22)
 
@@ -283,10 +331,37 @@ Drawn to Julie's decision (item 4, "Yes, share units"), with Executive Developme
 ### 3.5 Agreed with
 
 - **Julie:** approved as drawn (see the status above).
+- **Gameplay:** the names the game looks for, at the doors and on the sign, given 2026-12-31 (section 3.6).
 - **Before building:**
-  - Gameplay and Department 12, for the shared units (the sign and the door);
+  - Department 12, for the sign as the phone shows it;
   - Interior Design, if it wants clear glass with several owners;
-  - T&L, for the drive, the loading bays and the work-vehicle stalls.
+  - T&L: done on paper 2026-12-31 ([BUSINESS_UNITS_VANS.md](BUSINESS_UNITS_VANS.md)). Row A's stalls are for cars, and work vehicles back in.
+
+### 3.6 What the game looks for: the doors, the sign and the floor (Gameplay, 2026-12-31)
+
+The company server (`docs/business/COMPANY_STEP_1.md` section 8; `Config/Companies`: `UNIT_PLACE`, `REACH` 8, `NEAR` 14) needs these from the first build, so nothing has to be rebuilt later. They're names only: how the units look, and any new piece such as the roller door, still go through Executive Development for Julie.
+
+The units are numbered from the west: **Unit 1 is x 215 to 245 and Unit 6 is x 365 to 395.** Below, "+15" means 15 east of that unit's west wall. The front faces +z, onto Commerce Way.
+
+| What | Name, tag and attributes | Where and how |
+|---|---|---|
+| **Each unit** | A Model named `Unit1` to `Unit6`, **tagged `BusinessUnit`**, with `Unit` = "Unit3" | It holds everything of that unit below. |
+| **Its floor** | A part **named and tagged `UnitFloor`**, with `Unit` = "Unit3" | One part for the whole inside, its top at the floor. The code uses it to tell whether somebody is inside, so a door never shuts an owner in. The owner's own inside is set on it. |
+| **The door point** | A part named `ServicePoint`, with `PlaceId` = "BusinessUnits" and `Service` = "Unit1" to "Unit6" | **One per unit, at the front only.** The code takes the first point it finds for each unit, so a second one could win by chance. 4 × 4 and 6 high, centred at +15, z −794, on the landing (z −796 to −792, y 0.8 to 6.8). Anchored, invisible; CanCollide, CanTouch and CanQuery off; no shadow. Units are 30 apart, so neither the button (8) nor the card (14) ever reaches another unit's point. |
+| **The front double door** | Two leaf Models, `Door` › `Front` › `West` and `Door` › `Front` › `East`, each **tagged `UnitDoor`**, with `Unit` = "Unit3" and `Door` = "Front" | The opening is +12.5 to +17.5. West leaf +12.5 to +14.95, east leaf +15.05 to +17.5, each 2.45 long: **the free edges are 0.1 apart.** The game's double-door rule (Util/DoorPairs) pairs leaves up to 0.3 apart, but exactly 0.3 rounds to 0.30005 at Units 2 to 6 and they'd get two buttons; 0.1 pairs all six and reads as a shut door (the town's others are 0.06 and 0.12). Each leaf is a Model with an upright `Hinge` part and a `Slab` part directly in it, and its glass and handles welded in, as the town's working doors have. **The middle of each Hinge sits on the leaf's outer edge, +12.5 and +17.5**: the rule measures from there, so a Hinge set inward widens the gap it sees. Only the leaf Models carry `UnitDoor`, not `Door` or `Front` above them. **Both swing into the unit:** `OpenAngle` = 90 on the west leaf, −90 on the east. |
+| **The staff door** | One leaf Model, `Door` › `Staff`, **tagged `UnitDoor`**, with `Unit` = "Unit3" and `Door` = "Staff" | The opening is +23 to +27 in the back wall. It's built like the front leaves and hinged at its east side (+27), so it swings in against the east wall: `OpenAngle` = 90. The code opens the front first, but this leaf works from the first build. |
+| **The sign** | A part **named and tagged `UnitSign`**, with `Unit` = "Unit3". On it, a SurfaceGui `Sign` with one TextLabel `Name` reading "UNIT 3" | This is the bronze panel over the front (26 × 2.4), with the SurfaceGui on the face toward Commerce Way. The label fills the panel apart from a margin of 0.2 all round (`UDim2.fromScale(0.985, 0.83)`, centred). Nothing else in that SurfaceGui shows the number. The owner's code puts in their company's name, which is up to 20 letters, and fits it to the label. The tag lets the phone find the panel again when that part of town streams back in. |
+| **The roller door** | No tag | It stays shut. |
+| **The number at the back** | No tag | It's the same for everyone, so it isn't in the sign's SurfaceGui. |
+
+- **No `Door` and no `HomeDoor` tag on these doors.** DoorService opens every `Door` for everybody. InteriorDraw looks for `HomeDoor` when it does the homes' metal.
+- **Built shut and solid.** The owner's own screen opens the doors, as with the homes.
+- **How the angles turn:** DoorService's rule, about the hinge's own Y axis. Every `Hinge` is built square, not rotated, so a positive angle turns +x toward −z. So the front leaves open inward (−z) and the staff door opens inward (+z).
+- **Room inside:**
+  - 3 kept clear inside the front door (z −797 to −800, +12.5 to +17.5); each leaf is 2.45 long.
+  - The staff door's swing and 3 beyond it kept clear (+23 to +27, z −830 to −823).
+  - Both are clear of the washroom and tea point in the back west corner.
+- **Attributes stay short:** each string is at most 13 letters, well inside Roblox's 50.
 
 ## 4. Names: two each, checked against real companies
 
@@ -389,7 +464,7 @@ Room is left for these in the plans (the orange markers on each sheet). They com
 | 3 | The terrace rows 7 apart: a table can't be reached from both sides | The rows 8.8 apart (they still fit the 14.5); chairs walk-through. |
 | 4 | The bank's windows: glass to 17, and the game has no ladder | A bronze bar at 11.6 in each: the panes below are washed, the arch above is its own piece and stays clean. |
 | 5 | The daycare's long windows: the strip in front was a bed | The strip before the daycare paved, 6 deep; the panes' middles are at 4.2 and 8.2. |
-| 6 | Site 18's stalls are 15 deep: no van or work pickup fits | A delivery bay of 11 × 22 beside the drive (two stalls give way: 6 stalls and the bay). |
+| 6 | Site 18's stalls are 15 deep: no van or work pickup fits | A delivery bay of 11 × 22, now at the car park's end, with 5 spaces (Julie, item 15; 2.5). |
 
 ### 6.2 The jobs, site by site
 
@@ -404,11 +479,11 @@ Room is left for these in the plans (the orange markers on each sheet). They com
 | | **Inside** (new: sweep, wipe the tables, as at The Copper Spoon and the Travel Center) | aisles of 6, doors of 4, in by the front door (a WorkEntrance), never behind a counter |
 | **The bank** | **Windows** | the lower panes, to 11.6 under the bronze bar, from the walk |
 | | **Sweeping** | the forecourt and the corner; inside, the banking hall (its queue posts walk-through) |
-| | **A courier** | the car park's delivery bay, then its side door off the turning space |
+| | **A courier** | the car park's delivery bay, then its side door off the car park's end |
 | **The daycare** | **Dogs** (Gameplay's "Pet Shop Dogs", now the daycare's) | two dogs wait on a clear 6 × 6, by the walk-out gate (A) or beside the front door (B); for A, the gate and the path 6 wide |
 | | **Bowls** | 3 clear before each, in the yard and inside |
 | | **The yard** | the washer on the paved pad round the splash pool (it doesn't work on artificial grass); leaves in the yard |
-| | **Deliveries** | the delivery bay, 8 from its staff door |
+| | **Deliveries** | the delivery bay, about 10 from its staff door |
 | | **Windows** | the long low windows, from the paved front |
 | | **Sweeping** | the front strip |
 | **The units** | **Windows** | six shopfronts from the front walk of 6 |

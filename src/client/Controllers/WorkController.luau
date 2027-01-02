@@ -57,6 +57,8 @@ local TUFT_HEIGHT = { 1.0, 1.35 } -- studs
 local EDGE_SPREAD = { 0.85, 0.95 } -- tufts on the edge of a lawn stay inside it, off walks and driveways
 local CUT_SECONDS = 0.18 -- how long a tuft takes to shrink away under the mower
 local WEED = Color3.fromRGB(70, 110, 40)
+local WEED_GONE = 0.15 -- seconds for a pulled weed to go
+local OLD_GONE = 0.25 -- and for an earlier job's flowers, as the next job in the bed begins
 local LEAF_COLORS = {
 	Color3.fromRGB(214, 120, 40),
 	Color3.fromRGB(184, 70, 42),
@@ -105,6 +107,9 @@ type Bloom = { plant: BasePart, at: Vector3, turn: number, faded: number }
 -- A tree's canopy, seen from above: an oval round its middle, and its top.
 type Canopy = { x: number, z: number, rx: number, rz: number, top: number }
 
+-- A plant of the map's in a bed that's watered: its own size and place, and which change to it is the latest.
+type Dry = { plant: BasePart, size: Vector3, at: CFrame, go: number }
+
 type Work = {
 	owner: number, -- user id of the player doing the job
 	callId: string,
@@ -145,6 +150,8 @@ type Work = {
 	bedShown: number?, -- 1: all are drawn; 0: none is; nil: somewhere between
 	-- Litter: the step being picked up, since when, and how much of it was picked up already (canPick).
 	picking: { step: number, at: number, from: number }?,
+	dry: { [number]: { Dry } }, -- (2026-12-31) the bed's own plants round each spot to water (droop)
+	soaked: { [number]: boolean }, -- the watered steps whose soil is the bed's own again (soakIn)
 }
 
 local works: { [number]: Work } = {} -- every job being worked on, by the worker's user id
@@ -814,6 +821,101 @@ local function flowerFor(w: Work, index: number): Model?
 	local planted = from and Steps.matching(w.ranges, index, s, from)
 	local visual = planted and w.visuals[planted]
 	return if visual and visual:IsA("Model") and visual.Name == "Flower" then visual else nil
+end
+
+-- (Julie, 2026-12-31: "when watering the plants they did not enlarge like in other gardening jobs so you dont know
+-- which one you watered") The plants that stand in the bed already, on the worker's screen only: a little small and
+-- drooping while they're dry, and up to their own size once they're watered. `drooped` keeps each one's own size and
+-- place until it's back at them, so a plant always ends exactly as the map has it.
+local DRY_SIZE = 0.72
+local DRY_LEAN = CFrame.Angles(0.3, 0, 0.15) -- (as a thirsty flower's, setBloom)
+local PLANT_REACH = 2 -- studs from a spot: a plant belongs to the nearest one
+local PLANT_TALLEST = 5 -- (the trees in a bed stay as they are)
+local drooped: { [BasePart]: Dry } = {}
+
+local function stand(dry: Dry, watered: boolean, seconds: number)
+	dry.go += 1
+	local go, size, at = dry.go, dry.size, dry.at
+	if not watered then
+		size *= DRY_SIZE
+		at = dry.at * CFrame.new(0, -dry.size.Y / 2, 0) * DRY_LEAN * CFrame.new(0, size.Y / 2, 0)
+	end
+	local function settle()
+		if dry.go == go then
+			dry.plant.Size, dry.plant.CFrame = size, at
+			if watered then
+				drooped[dry.plant] = nil
+			end
+		end
+	end
+	if seconds <= 0 then
+		settle()
+		return
+	end
+	local style = if watered then Enum.EasingStyle.Back else Enum.EasingStyle.Quad
+	local tween = TweenService:Create(dry.plant, TweenInfo.new(seconds, style), { Size = size, CFrame = at })
+	tween.Completed:Connect(settle)
+	tween:Play()
+end
+
+-- The plants round a step's spots, each with the nearest one, droop as the watering starts.
+local function droop(w: Work, range: Steps.Range)
+	local ours: { Instance } = { w.folder }
+	for _, list in { works, kept } :: { any } do
+		for _, other in list do
+			table.insert(ours, other.folder)
+		end
+	end
+	local params = OverlapParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = ours
+	local nearest: { [BasePart]: { spot: number, away: number } } = {}
+	local box = Vector3.new(PLANT_REACH * 2, PLANT_TALLEST + 1, PLANT_REACH * 2)
+	for i = range.first, range.last do
+		local spot = w.spots[i]
+		if not spot or w.cleared[i] then
+			continue
+		end
+		for _, p in
+			Workspace:GetPartBoundsInBox(CFrame.new(spot + Vector3.new(0, box.Y / 2 - 0.5, 0)), box, params)
+		do
+			if not p:IsA("MeshPart") or p.Name ~= "body_geom" then
+				continue
+			end
+			local known = drooped[p]
+			local size, at = if known then known.size else p.Size, if known then known.at else p.CFrame
+			local away = Vector2.new(at.X - spot.X, at.Z - spot.Z).Magnitude
+			if
+				size.Y <= PLANT_TALLEST
+				and at.UpVector.Y > 0.99
+				and math.abs(at.Y - size.Y / 2 - spot.Y) < 0.6 -- on this soil
+				and away <= PLANT_REACH
+				and (not nearest[p] or away < nearest[p].away)
+			then
+				nearest[p] = { spot = i, away = away }
+			end
+		end
+	end
+	for p, at in nearest do
+		local dry = drooped[p] or { plant = p, size = p.Size, at = p.CFrame, go = 0 }
+		drooped[p] = dry
+		local list = w.dry[at.spot] or {}
+		table.insert(list, dry)
+		w.dry[at.spot] = list
+		stand(dry, false, 0.4)
+	end
+end
+
+-- Every plant this work drooped is its own size again (the job was cancelled, or is over).
+local function standAll(w: Work)
+	for _, list in w.dry do
+		for _, dry in list do
+			if drooped[dry.plant] == dry then
+				stand(dry, true, 0.4)
+			end
+		end
+	end
+	w.dry = {}
 end
 
 -- Car wash --------------------------------------------------------------------------------------
@@ -1504,6 +1606,9 @@ local function makeSpot(w: Work, index: number): Instance?
 		)
 	elseif kind == "Wipe" then
 		return makeDust(w, index, Images.SurfaceDust, 1.6)
+	elseif kind == "Stain" and w.def.steps[w.stepOf[index]].surface == "Painted" then
+		-- (Level 16) a bike lane's grime, over its worn paint: smaller patches, so they stay in the lane
+		return makeDust(w, index, Images.DriveGrime, 1.5)
 	elseif kind == "Stain" then
 		return makeDust(w, index, Images.DriveGrime, 2.1)
 	elseif kind == "Scrub" then
@@ -1522,8 +1627,8 @@ local function makeSpot(w: Work, index: number): Instance?
 	return nil
 end
 
-local function fadeAway(visual: Instance, rise: number, seconds: number)
-	local info = TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+local function fadeAway(visual: Instance, rise: number, seconds: number, easing: Enum.EasingDirection?)
+	local info = TweenInfo.new(seconds, Enum.EasingStyle.Quad, easing or Enum.EasingDirection.In)
 	local list = visual:GetDescendants()
 	if visual:IsA("BasePart") then
 		table.insert(list, visual)
@@ -1583,7 +1688,8 @@ local function showCleared(w: Work, index: number)
 	elseif kind == "Weed" then
 		w.visuals[index] = nil
 		if visual then
-			fadeAway(visual, 1.6, 0.35)
+			-- (Julie, 2026-12-31: "the flowers/ weeds seem to take a min to go away") out at once
+			fadeAway(visual, 1.2, WEED_GONE, Enum.EasingDirection.Out)
 		end
 	elseif kind == "Leaves" then
 		w.visuals[index] = nil
@@ -1619,15 +1725,21 @@ local function showCleared(w: Work, index: number)
 				end)
 			end)
 		elseif visual and visual:IsA("BasePart") then
-			-- (Level 13) the dry soil goes dark, then is the bed's own again
-			w.visuals[index] = nil
+			-- (Level 13) the dry soil goes dark, and (2026-12-31) stays dark till the whole step is watered
+			-- (soakIn); the bed's own plants there stand up to their full size
 			emit(w.owner, "Spout", "Water", 30)
 			TweenService:Create(visual, TweenInfo.new(0.5), { Color = WET_SOIL }):Play()
-			task.delay(4, function()
-				TweenService:Create(visual, TweenInfo.new(1.5), { Transparency = 1 }):Play()
-				task.wait(1.6)
-				visual:Destroy()
-			end)
+			local plants = w.dry[index]
+			if plants then
+				w.dry[index] = nil
+				task.delay(if w.loading then 0 else 0.15, function()
+					for _, dry in plants do
+						if drooped[dry.plant] == dry then
+							stand(dry, true, if w.loading then 0 else 0.7)
+						end
+					end
+				end)
+			end
 		end
 	elseif kind == "Mud" then
 		-- Scrubbed: the mud fades under a puff of suds (kept on the mud spot for the next steps).
@@ -1772,6 +1884,28 @@ local function showCleared(w: Work, index: number)
 	end
 end
 
+-- A watering step that's done: its wet soil is the bed's own again.
+local function soakIn(w: Work, s: number)
+	local step, range = w.def.steps[s], w.ranges[s]
+	if not step or step.kind ~= "Water" or step.sameSpotsAs or w.soaked[s] then
+		return
+	end
+	w.soaked[s] = true
+	task.delay(4, function()
+		if w.step <= s then
+			w.soaked[s] = nil -- (the server sent a spot back: it's still being watered)
+			return
+		end
+		for i = range.first, range.last do
+			local soil = w.visuals[i]
+			if soil and w.cleared[i] then
+				w.visuals[i] = nil
+				fadeAway(soil, 0, 1.5)
+			end
+		end
+	end)
+end
+
 -- Puts a step's spots in the world (once).
 local function build(w: Work, s: number)
 	local range = w.ranges[s]
@@ -1784,6 +1918,10 @@ local function build(w: Work, s: number)
 			w.visuals[i] = makeSpot(w, i)
 		end
 	end
+	local step = w.def.steps[s]
+	if w.owner == player.UserId and step and step.kind == "Water" and not step.sameSpotsAs then
+		droop(w, range)
+	end
 end
 
 -- Moves on to whichever step now needs work, putting its spots out. (Level 13) And the mess at the
@@ -1791,6 +1929,9 @@ end
 -- leaves, marks and panes, so each place's is drawn one step ahead, not all as the job starts.
 local function refreshStep(w: Work)
 	w.step = Steps.current(w.ranges, w.counts)
+	for s = 1, w.step - 1 do
+		soakIn(w, s)
+	end
 	build(w, w.step)
 	local ahead = w.def.steps[w.step + 1]
 	if ahead and ahead.from and SHOWN_FROM_START[ahead.kind] then
@@ -1815,7 +1956,9 @@ end
 -- (2026-12-25) How many pieces of litter may be picked up now: only as fast as the server takes them.
 -- The pieces past that were refused, and came back on the ground behind the player. Now they stay where
 -- they are, and are picked up a moment later. (2026-12-27) The marks on a car too: rinsing and polishing
--- the vans and trucks of a fleet wash, 220 came back in one round.
+-- the vans and trucks of a fleet wash, 220 came back in one round. (2026-12-31) And the rest of a garden's work:
+-- in Maplewood's, about 30 of a round's leaves and plants came back.
+local AS_TAKEN = { Trash = true, Weed = true, Leaves = true, Plant = true, Water = true }
 local function canPick(w: Work): number
 	local s = w.step
 	local picking = w.picking
@@ -1842,10 +1985,16 @@ local function restore(w: Work, index: number)
 	local kind = kindOf(w, index)
 	if kind == "Water" then
 		local flower = flowerFor(w, index)
+		local soil = w.visuals[index]
 		if flower then
 			setBloom(flower, 0)
-		elseif not w.visuals[index] then
+		elseif soil and soil:IsA("BasePart") then
+			TweenService:Create(soil, TweenInfo.new(0.2), { Color = DRY_SOIL }):Play()
+		else
 			w.visuals[index] = makeSpot(w, index)
+		end
+		if not flower and w.owner == player.UserId then
+			droop(w, { first = index, last = index, needed = 1 })
 		end
 	elseif kind == "Rinse" or kind == "Polish" then
 		-- Back to how the mud spot looked before this step: suds to rinse, or wet paint to polish.
@@ -1880,19 +2029,21 @@ end
 
 -- Start and end ---------------------------------------------------------------------------------
 
-local function cleanup(w: Work, delay: number)
+local function cleanup(w: Work, delay: number, seconds: number?)
+	local gone = seconds or 1
 	if works[w.owner] == w then
 		works[w.owner] = nil
 	end
+	standAll(w)
 	task.delay(delay, function()
 		unpaint(w)
 		for _, visual in w.visuals do
-			fadeAway(visual, 0, 1)
+			fadeAway(visual, 0, gone)
 		end
 		for _, pile in w.pileModels do
-			fadeAway(pile, 0, 1)
+			fadeAway(pile, 0, gone)
 		end
-		task.delay(1.1, function()
+		task.delay(gone + 0.1, function()
 			w.folder:Destroy()
 		end)
 	end)
@@ -1929,14 +2080,14 @@ local function begin(owner: number, info: { [string]: any }): Work?
 	local old = siteId and kept[siteId]
 	if old then
 		kept[siteId :: string] = nil
-		cleanup(old, 0)
+		cleanup(old, 0, OLD_GONE)
 	end
 	-- (Level 15) So do the flowers of the older jobs in the same beds (JobService replanted).
 	for _, id in if type(info.replants) == "table" then info.replants else {} do
 		local older = if type(id) == "string" then kept[id] else nil
 		if older then
 			kept[id] = nil
-			cleanup(older, 0)
+			cleanup(older, 0, OLD_GONE)
 		end
 	end
 	local folder = Instance.new("Folder")
@@ -1963,6 +2114,8 @@ local function begin(owner: number, info: { [string]: any }): Work?
 		paceBudget = 0,
 		pileModels = {},
 		pileSize = {},
+		dry = {},
+		soaked = {},
 	}
 	local ignore: { Instance } = { folder }
 	for _, other in Players:GetPlayers() do
@@ -2364,7 +2517,7 @@ function WorkController.Start()
 					clear(w, best, true)
 				end
 			end
-			local room = if (step.kind == "Trash" or step.surface == "Car") and w.tools[w.step]
+			local room = if (AS_TAKEN[step.kind] or step.surface == "Car") and w.tools[w.step]
 				then canPick(w)
 				else math.huge
 			for i = if tool.pace then range.last + 1 else range.first, range.last do

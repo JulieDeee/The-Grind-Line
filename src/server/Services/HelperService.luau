@@ -1,5 +1,5 @@
 -- (Off; docs/gameplay/LEVEL_15_IDEAS.md section 2) The helper: a person in work clothes who does a third of the work on
--- a whole property's stops. Who has one, hiring one with cash, and what they do on the job. The terms are
+-- a whole property's stops. Who has one, and what they do on the job. The terms are
 -- Config/Helper, their share and their way round Util/HelperWork; JobService counts their spots as the player's own,
 -- and HelperController walks them on every screen.
 --
@@ -24,7 +24,6 @@ local Windows = require(ReplicatedStorage.Shared.Config.Windows)
 local Net = require(ReplicatedStorage.Shared.Net)
 local HelperWork = require(ReplicatedStorage.Shared.Util.HelperWork)
 local RateLimiter = require(ReplicatedStorage.Shared.Util.RateLimiter)
-local EconomyService = require(script.Parent.EconomyService)
 local EquipmentService = require(script.Parent.EquipmentService)
 local JobService = require(script.Parent.JobService)
 local PlayerDataService = require(script.Parent.PlayerDataService)
@@ -100,7 +99,6 @@ local function view(player: Player)
 		have = hired(player),
 		offer = offer,
 		robux = Helper.ROBUX,
-		cash = Helper.CASH,
 		trial = if TesterSaveService.isTester(player) then trial[player] == true else nil,
 	}
 end
@@ -124,27 +122,9 @@ end
 -- THE ONE PLACE FOR THE PRODUCT. There is none: no product, no product id and no purchase prompt, until Julie says
 -- yes to them (docs/gameplay/HELPER_ROBUX_EXCEPTION_PROPOSAL.md, sections 4 to 6). When there is one, the game's only
 -- ProcessReceipt (WallpaperService) calls this for its receipts, and answers PurchaseGranted only on true. It's
--- granted whatever the player's level is by then. Nobody is ever told which way a helper was hired.
+-- granted whatever the player's level is by then. Cash never hires one (Julie, 2027-01-01).
 function HelperService.bought(player: Player): boolean
 	return Helper.OPEN and keep(player)
-end
-
-local function hire(player: Player): Result
-	if not Helper.open() then
-		return { ok = false, reason = "Closed", message = "That isn't open yet" }
-	elseif not PlayerDataService.get(player) then
-		return { ok = false, reason = "Unknown", message = "One moment" }
-	elseif hired(player) then
-		return { ok = false, reason = "Have", message = "Your helper is already with you" }
-	elseif Helper.offer(ProgressionService.getLevel(player), false) ~= "Cash" then
-		return { ok = false, reason = "Level", message = "That isn't open yet" }
-	elseif EconomyService.getCash(player) < Helper.CASH then
-		return { ok = false, reason = "Cash", message = "You don't have enough cash" }
-	elseif not EconomyService.trySpend(player, Helper.CASH, "Helper") then
-		return { ok = false, reason = "Cash", message = "You don't have enough cash" }
-	end
-	keep(player)
-	return { ok = true }
 end
 
 -- The work -------------------------------------------------------------------------------------
@@ -582,8 +562,6 @@ function HelperService.Start()
 	Net.func("HelperAct").OnServerInvoke = function(player: Player, action: unknown, value: unknown): Result
 		if type(action) ~= "string" or not limiter:allow(player) then
 			return { ok = false, reason = "Busy", message = "One moment" }
-		elseif action == "Hire" then
-			return hire(player)
 		elseif action == "Trial" and Properties.open() and TesterSaveService.isTester(player) then
 			trial[player] = if value == true then true else nil
 			send(player)

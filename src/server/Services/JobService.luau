@@ -224,8 +224,7 @@ type Job = {
 	normals: { Vector3 }, -- which way each spot's surface faces (up, or out from the car)
 	-- (Level 15; every window job since 2026-12-28) which window each patch of glass is on and where a player
 	-- stands for it, the order round the building at each step (Util/WorkRoute) with, until it's worked out, how
-	-- far each window is on foot, the window the guide is on (`lead`) and another the player is at (`other`:
-	-- Led.worked), and the window the last clean patch was on
+	-- far each window is on foot, and the window the last clean patch was on (Led.worked)
 	windowOf: { [number]: number }?,
 	standAt: { [number]: Vector3 }?,
 	visitedAt: { [number]: number }?, -- (Level 16) Dog Visits: when each mark was done (Util/DogVisitRules)
@@ -235,8 +234,6 @@ type Job = {
 			order: { number },
 			at: number,
 			places: { [number]: Vector3 }?,
-			lead: number?,
-			other: { window: number, since: number, last: number }?,
 			walk: { from: Vector3, places: { Vector3 }, far: { number }, waiting: number, since: number }?,
 			street: boolean?, -- (Level 15) homes in a row (Site `street`), not round one building
 		},
@@ -245,6 +242,7 @@ type Job = {
 	floorSeen: string?, -- (2026-12-25) the floor (its site) the player last walked in on (farDirt)
 	-- (Level 11, L6) a floor: the dust the guide leads to, while no dust is near (farDirt)
 	dirtLead: number?,
+	dirtArea: boolean?, -- (2026-12-31) and whether that's only where the work is: a trail, with no pin on the piece
 	-- (2026-12-20) a detail: the cars it details (its pay goes by how many, Config/Detailing)
 	carModels: { Model }?,
 	visiting: { Model }?, -- (Level 17) those of them that came with the job (VisitingCars)
@@ -317,6 +315,7 @@ type Job = {
 	-- of this step that are theirs, which the guide leads to last (HelperService)
 	helped: { [number]: number }?,
 	theirs: { [number]: boolean }?,
+	visit: string?, -- (Level 17) a stop of this contract's visit, for the player's own company (Config/Companies)
 }
 
 local JobService = {}
@@ -368,6 +367,7 @@ type CompletedInfo = {
 	percent: number,
 	skills: { [string]: number },
 	stop: Stopped?, -- (Level 15) the job was a stop of a whole property
+	company: { [string]: any }?, -- (Level 17) what it did for the player's company (Util/CompanyRules.jobDone)
 }
 local completedCallbacks: { (player: Player, info: CompletedInfo) -> () } = {}
 -- (Milestone 7A) callback(player, props) whenever a route's packages on the bike change: one prop
@@ -426,6 +426,10 @@ local Stops = {
 	Properties = require(ReplicatedStorage.Shared.Config.Properties),
 	HelperWork = require(ReplicatedStorage.Shared.Util.HelperWork),
 	Rules = require(ReplicatedStorage.Shared.Util.PropertyRules),
+	-- (Level 17, off) the stops of a company's visits: ordinary jobs, so it's the call that says so (`job.visit`)
+	Companies = require(ReplicatedStorage.Shared.Config.Companies),
+	CompanyRules = require(ReplicatedStorage.Shared.Util.CompanyRules),
+	companyName = nil :: ((player: Player) -> string?)?, -- as it may be shown (CompanyService)
 	WAITS = "The rest waits on your phone  ·  carry on any time", -- (a stop put aside)
 	Beds = require(ReplicatedStorage.Shared.Config.Beds),
 	yards = {} :: { [string]: boolean }, -- the stops that are front yards (Config/WorkSites `yards`)
@@ -1143,7 +1147,7 @@ function SiteMakers.addFloorSites(markers: Folder)
 			keepOut = place.keepOut,
 			rooms = if place.rooms then place.areas else nil,
 			lead = if place.lead then Vector3.new(place.lead[1], place.y, place.lead[2]) else nil,
-			indoor = true,
+			indoor = not place.outdoors,
 		}
 		siteByAddress[key] = id
 	end
@@ -4384,10 +4388,10 @@ function Led.onFoot(from: Vector3, places: { Vector3 })
 	return walk
 end
 
--- (Level 15; every window step since 2026-12-28) The window to do next, from the first moment. The windows go
--- one after another round the building, the closest on foot first, and the wipe comes back the same way
--- (Util/WorkRoute). It stays on a window until that's done; a player who goes and works at another one
--- (Led.worked) is led on from there, and back to the ones left.
+-- (Level 15; every window step since 2026-12-28) The window to go to next. (Julie, 2026-12-31: "the yellow spot
+-- showed up for each window") Only the last two are pointed out. Before that it's a trail, with no pin, while the
+-- nearest left is far off (WorkRoute.FAR): to the next one round the building from the last the player washed
+-- (Led.worked), the closest on foot first, and the wipe comes back the same way (Util/WorkRoute).
 -- Returns a patch of that window still to do: the one the player gets to first, the lowest there (which the
 -- washer gets to last). nil for a moment at the start, while the closest is found.
 Led.WAIT = 2 -- seconds at most
@@ -4407,10 +4411,10 @@ function Led.done(job: Job, range: Steps.Range): { [number]: any }
 	end
 	return if others then done else job.cleared
 end
-function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
+function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): (number?, boolean?)
 	local windowOf, standAt = job.windowOf, job.standAt
 	if not windowOf or not standAt then
-		return nil
+		return nil, nil
 	end
 	local done = Led.done(job, range)
 	local left: { [number]: number } = {}
@@ -4420,6 +4424,10 @@ function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 		if not done[i] then
 			local now, stand = left[window], standAt[i]
 			local d = math.sqrt((stand.X - at.X) ^ 2 + (stand.Z - at.Z) ^ 2)
+			-- (2026-12-31) from behind the glass (inside, or round a corner of the building) there's a way to go
+			if (at - job.spots[i]):Dot(job.normals[i]) < 0 then
+				d += WorkRoute.FAR
+			end
 			if
 				not now
 				or d < off[window] - 0.1
@@ -4479,7 +4487,7 @@ function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 	local walk = round.walk
 	if walk then
 		if walk.waiting > 0 and os.clock() - walk.since < Led.WAIT then
-			return nil
+			return nil, nil
 		end
 		local names, order = round.order, {}
 		local way = if round.street
@@ -4490,9 +4498,24 @@ function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 		end
 		round.order, round.walk = order, nil
 	end
-	local window = WorkRoute.next(round.order, round.at, left)
-	round.lead = window
 	local lead = job.dirtLead
+	local on = if lead and lead >= range.first and lead <= range.last then windowOf[lead] else nil
+	local windows, nearest = 0, nil :: number?
+	for window in left do
+		windows += 1
+		nearest = if nearest and off[nearest] <= off[window] then nearest else window
+	end
+	local few = windows <= WorkRoute.LAST
+	if not nearest or (not few and off[nearest] <= (if on then WorkRoute.NEAR else WorkRoute.FAR)) then
+		return nil, nil
+	end
+	-- the last two: the nearer, and it stays there (WorkRoute.TURN); before that the next one round the building
+	local window: number? = nearest
+	if not few then
+		window = WorkRoute.next(round.order, round.at, left)
+	elseif on and left[on] and not job.dirtArea and off[on] <= off[nearest] + WorkRoute.TURN then
+		window = on
+	end
 	if
 		lead
 		and lead >= range.first
@@ -4500,16 +4523,12 @@ function Led.nextWindow(job: Job, range: Steps.Range, at: Vector3): number?
 		and not done[lead]
 		and windowOf[lead] == window
 	then
-		return lead
+		return lead, not few
 	end
-	return if window then left[window] else nil
+	return if window then left[window] else nil, not few
 end
 
--- (2026-12-28, the first walk in Studio) A patch is clean. The tool also reaches the edge of the window next to
--- the guide's, and washes the ones a player walks past: neither is a choice. Taking it for one left ten patches
--- behind on the first window, a long walk back at the end. The guide goes to another window only when the
--- player has worked there for a while and not touched the guide's own.
-Led.CHOSEN, Led.PAUSE = 3, 1.5 -- seconds at it, with no longer stop than this
+-- A patch is clean: the way round goes on from its window.
 function Led.worked(job: Job, index: number)
 	local window = job.windowOf and job.windowOf[index]
 	local round = job.rounds and job.rounds[job.step]
@@ -4517,24 +4536,14 @@ function Led.worked(job: Job, index: number)
 		return
 	end
 	job.glassLast = window
-	if not round or round.walk or not round.lead then
-		return
-	elseif window == round.lead then
-		round.other = nil
-		return
-	end
-	local now, other = os.clock(), round.other
-	if not other or other.window ~= window or now - other.last > Led.PAUSE then
-		other = { window = window, since = now, last = now }
-		round.other = other
-	end
-	other.last = now
-	if now - other.since >= Led.CHOSEN then
-		round.at, round.other = table.find(round.order, window) or round.at, nil
+	if round and not round.walk then
+		round.at = table.find(round.order, window) or round.at
 	end
 end
 
-local function farDirt(player: Player, job: Job): number?
+-- (2026-12-31) Also whether it's only where the work is (true: a trail, no pin on the piece): a single piece is
+-- pointed out when it's one of the last two (Util/WorkRoute), a detail's next car and a box's place always.
+local function farDirt(player: Player, job: Job): (number?, boolean?)
 	local site = stepSite(job, job.step) -- (Level 11) the floor of the step being worked
 	local range = job.steps[job.step]
 	-- (2026-12-20) and a detail's next car, once the cars near the player are done
@@ -4567,7 +4576,13 @@ local function farDirt(player: Player, job: Job): number?
 	if job.phase ~= "Working" or not site or not range or job.run then
 		return nil -- (Level 14: the forklift's own markers show where the pallets go)
 	elseif not (site.indoor or detail or elsewhere or led) then
-		return nil
+		-- in any other job, the last two pieces and nothing before them
+		local left = if stepDef and WorkRoute.PIECES[stepDef.kind]
+			then WorkRoute.piecesLeft(range.first, range.last, Led.done(job, range))
+			else nil
+		if not left or left > WorkRoute.LAST then
+			return nil
+		end
 	end
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -4596,9 +4611,9 @@ local function farDirt(player: Player, job: Job): number?
 		end
 		return distance
 	end
-	if led then
-		-- on sooner, a lone piece before a pile farther on, and the last few one by one
-		return WorkRoute.nextPiece(
+	if stepDef and stepDef.surface ~= "Car" then
+		-- to work that's far off, a lone piece before a pile farther on; and the last two one by one
+		local piece, alone = WorkRoute.nextPiece(
 			job.spots,
 			range.first,
 			range.last,
@@ -4606,6 +4621,7 @@ local function farDirt(player: Player, job: Job): number?
 			job.dirtLead,
 			distanceTo
 		)
+		return piece, not alone
 	end
 	local best, bestDistance = nil, math.huge
 	for i = range.first, range.last do
@@ -4741,7 +4757,13 @@ end
 
 -- (Level 15) A stop of a whole property, for the phone: which one it is of how many (this one counted, in the
 -- order they're done), the pay for all of them, and whether it can still be put aside for nothing.
+-- (Level 17) The same for a stop of a company's visit.
 function Stops.info(data: any, job: Job): { [string]: any }?
+	if job.visit then
+		local info = Stops.CompanyRules.stopInfo(data, job.visit, job.jobId, os.time())
+		info.free = job.phase == "Travel"
+		return info
+	end
 	local property = if Jobs[job.jobId].stopOf then Stops.Properties.ofStop(job.jobId) else nil
 	if not property then
 		return nil
@@ -4758,11 +4780,21 @@ function Stops.info(data: any, job: Job): { [string]: any }?
 	}
 end
 
+-- Is this job one of several stops: of a whole property (Level 15), or of a company's visit (Level 17)?
+function Stops.isStop(job: Job): boolean
+	return job.visit ~= nil or Jobs[job.jobId].stopOf ~= nil
+end
+
+-- (Level 17) The company's name, on a stop that's done for it.
+function Stops.companyOf(player: Player, job: Job): string?
+	return if job.visit and Stops.companyName then Stops.companyName(player) else nil
+end
+
 -- (Level 15) A stop starts without a call, so its work never begins by surprise: not in its first seconds, when
 -- "Carry on later" must still be there to tap (the last lawn can be next to this one), and not while riding or
 -- driving past. Stopping there counts, as for any job.
 function Stops.mayBegin(player: Player, job: Job): boolean
-	if not Jobs[job.jobId].stopOf then
+	if not Stops.isStop(job) then
 		return true
 	elseif os.clock() - job.acceptedAt < Stops.Properties.LATER_SECONDS then
 		return false
@@ -4877,6 +4909,16 @@ local function send(player: Player, message: string?)
 				elseif visit then Vector3.new(visit.stand[1], visit.stand[2], visit.stand[3])
 				else start.lead or start.target,
 			leading = stop ~= nil or dirt ~= nil,
+			-- (2026-12-31) a trail only, no pin at its end; or one of the last two pieces, with a small ring
+			area = if dirt and job.dirtArea then true else nil,
+			piece = if dirt
+					and not job.dirtArea
+					and stepDef
+					and not stepDef.putAway
+					and stepDef.surface ~= "Car"
+					and stepDef.surface ~= "Visits"
+				then true
+				else nil,
 			stopName = if stop and job.stopNames
 				then job.stopNames[stop]
 				elseif
@@ -4900,7 +4942,7 @@ local function send(player: Player, message: string?)
 					site.fixtures and site.fixtures.pin
 				) or "Dusty counter" -- (Level 15) "Dusty desk"
 				elseif dirt then stepDef and (LEFT_NAMES[stepDef.kind] or LEFT_NAMES[stepDef.tool])
-					or "Dusty floor"
+					or (if site.indoor then "Dusty floor" else "Dusty walk") -- (Level 19: Restaurant Row's)
 				else pickupName,
 			-- (Level 11, L6) the work, named on the way ("a floor sweep"), whether it's inside, and
 			-- the building's way in, where the guide leads first
@@ -4941,7 +4983,8 @@ local function send(player: Player, message: string?)
 			packages = if job.parcels then #job.parcels else nil,
 			delivered = if job.parcels then delivered(job) else nil,
 			count = Led.count(job), -- (2026-12-28) "3 of 10 windows", "6 pieces left"
-			stop = if Jobs[job.jobId].stopOf then Stops.info(PlayerDataService.get(player), job) else nil,
+			stop = if Stops.isStop(job) then Stops.info(PlayerDataService.get(player), job) else nil,
+			company = Stops.companyOf(player, job),
 			gear = job.gear.items, -- the pro items in use on this job (named on the job card)
 			unitLabel = unitLabel,
 			unitHint = unitHint,
@@ -5705,6 +5748,7 @@ function JobService.begin(player: Player, call: Calls.CallInfo)
 		gear = gear,
 		carModels = carModels,
 		visiting = if site and site.rounds then carModels else nil,
+		visit = call.visit,
 		run = if pallets then ForkliftTasks.new(pallets.tasks) else nil,
 	}
 	if pallets then
@@ -5752,12 +5796,17 @@ end
 -- messages, invitations) comes now.
 function JobService.between(player: Player): boolean
 	local job = jobs[player]
-	return job ~= nil and job.phase == "Travel" and Jobs[job.jobId].stopOf ~= nil
+	return job ~= nil and job.phase == "Travel" and Stops.isStop(job)
 end
 
 -- Does the player have a job that everything else waits for?
 function JobService.onJob(player: Player): boolean
 	return jobs[player] ~= nil and not JobService.between(player)
+end
+
+-- (Level 17) The player's company's name, as it may be shown: `fn` is asked at each of its stops (CompanyService).
+function JobService.setCompanyName(fn: (player: Player) -> string?)
+	Stops.companyName = fn
 end
 
 -- "Carry on later": the stop they were heading to is let go. No star, no pay. False: it had begun.
@@ -5871,8 +5920,20 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		leveledUp = levelAfter > levelBefore,
 		stars = Reputation.apply(starsBefore, Reputation.FINISHED) - starsBefore,
 		stop = stop,
+		company = Stops.companyOf(player, job),
 	})
-	EconomyService.addCash(player, pay, `Job: {def.displayName}`, { kind = "Pay", id = job.jobId })
+	-- (Level 17) one that goes into the company's books says so in the Wallet (EconomyService.setWording)
+	local forCompany = false
+	if Stops.Companies.open() then
+		local ok, booked = pcall(Stops.CompanyRules.isBooked, data, job.jobId, job.visit, os.time())
+		forCompany = ok and booked
+	end
+	EconomyService.addCash(
+		player,
+		pay,
+		`{if forCompany then Stops.Companies.WALLET else "Job"}: {def.displayName}`,
+		{ kind = "Pay", id = job.jobId }
+	)
 	if tip > 0 then
 		EconomyService.addCash(
 			player,
@@ -5888,9 +5949,26 @@ function JobService.complete(player: Player, qualityOverride: number?)
 	ProgressionService.addXp(player, xp)
 	ReputationService.recordJobFinished(player)
 	local stopped: Stopped? = nil
+	local noted: { [string]: any }? = nil
 	PlayerDataService.update(player, function(d)
-		if def.stopOf then
+		if def.stopOf and not job.visit then
 			stopped = Stops.Rules.stopDone(d, job.jobId, os.time()) -- (never the stop without its pay)
+		end
+		if Stops.Companies.open() then
+			-- (Level 17) the visit's stop, the books and the wait, in the same update. Whatever goes wrong there, the
+			-- job still ends: its pay is in already, and it would be paid again.
+			local ok, result = pcall(Stops.CompanyRules.jobDone, d, {
+				jobId = job.jobId,
+				npcId = job.npcId,
+				pay = pay,
+				visit = job.visit,
+				part = stopped ~= nil and not stopped.last,
+			}, os.time())
+			if ok then
+				noted = result
+			else
+				warn(`[JobService] the company's books, {job.jobId}: {result}`)
+			end
 		end
 		local stats = d.Stats
 		stats.BaseEarnings += pay
@@ -5921,6 +5999,7 @@ function JobService.complete(player: Player, qualityOverride: number?)
 		-- (Milestone 10.4) this job, once: weekly goals count each job at most once per goal
 		key = string.format("%s-%.3f", job.callId, job.acceptedAt),
 		stop = stopped, -- (Level 15) of a whole property
+		company = noted, -- (Level 17) and what it did for the player's company
 	}
 	for _, callback in completedCallbacks do
 		task.spawn(callback, player, info)
@@ -6224,7 +6303,7 @@ local function clearSpots(player: Player, indices: unknown)
 			carryNext(player, job)
 			local now = def.steps[job.step]
 			if now and now.putAway then
-				job.dirtLead = farDirt(player, job) -- the next box's place at once, so the pin never blinks
+				job.dirtLead, job.dirtArea = farDirt(player, job), nil -- the next box's place at once, so the pin never blinks
 			end
 		else
 			table.insert(refused, index)
@@ -6814,9 +6893,10 @@ function JobService.Start()
 							walkDogs(player, job)
 						end
 						-- (Level 11, L6) on a big floor, the guide points to the nearest dust
-						local lead = farDirt(player, job)
-						if lead ~= job.dirtLead then
-							job.dirtLead = lead
+						local lead, area = farDirt(player, job)
+						area = if lead and area then true else nil
+						if lead ~= job.dirtLead or area ~= job.dirtArea then
+							job.dirtLead, job.dirtArea = lead, area
 							send(player)
 						end
 						if washerDue(player, job) then

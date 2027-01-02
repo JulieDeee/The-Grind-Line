@@ -243,6 +243,20 @@ Windows.BY_JOB = {
 	},
 	-- The Academy's front: the entrance's two side panes and the break room's window beyond, stood on
 	-- the covered walk. Its north and west faces and the warehouse's staff door aren't in it.
+	-- (Level 18) Restaurant Row's four shopfronts (World's builder, tools/westbridge-build/RestaurantRow.luau): the big
+	-- panes, the trattoria's three arches, the lights over the doors, and the coffee shop's window on the boulevard. The
+	-- awnings and the grill's canopy hide the sky, so which way the glass looks is written here. Stood at on the front
+	-- walk, the same ground as its sweep.
+	RowWindows = {
+		building = { "Westbridge", "RestaurantRow" },
+		keepOut = {},
+		maxSpots = 420,
+		ground = "Restaurant Row front walk",
+		outside = {
+			{ x0 = 41, x1 = 191, z0 = -907, z1 = -903, face = { 0, -1 } },
+			{ x0 = 39, x1 = 41, z0 = -902, z1 = -890, face = { -1, 0 } },
+		},
+	},
 	AcademyWindows = {
 		building = { "Westbridge", "CommercePark", "TransportAcademy" },
 		keepOut = {

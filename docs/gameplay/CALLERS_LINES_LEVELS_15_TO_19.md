@@ -5,6 +5,7 @@ For Julie, 2026-12-28. Every line is copied from the game's files. **No player h
 **Level 15's nine lines are approved** (Julie, 2026-12-28: "Yes, use them"; docs/world/APPROVALS_2026-12-28.md). If the timing changes what one of
 those jobs includes, its line is made true to the job again. The gardens' six (last section) are approved too. The rest of this page hasn't been shown to Julie yet, and any of it can still change.
 
+- **For Julie now:** Level 16's lines, with the bike lanes' and Restaurant Row's, are together on [one page](CALLERS_LINES_FOR_JULIE_2026-12-31.md). The bike lanes' three aren't repeated here.
 - **A call starts with the caller's own greeting,** as today: "Hello! This is Mr. Collins at the Community Center. Your name keeps coming up for sweeping…" Then comes the line below. Next time, the
   line comes after a shorter greeting.
 - Where there are two lines, one of them is picked.

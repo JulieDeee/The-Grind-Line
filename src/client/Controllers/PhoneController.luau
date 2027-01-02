@@ -52,6 +52,7 @@ local SkillsApp = require(script.Parent.SkillsApp)
 local WallpaperApp = require(script.Parent.WallpaperApp)
 local IconPackApp = require(script.Parent.IconPackApp)
 local GrindLineApp = require(script.Parent.GrindLineApp)
+local BusinessApp = require(script.Parent.BusinessApp)
 local PropertyApp = require(script.Parent.PropertyApp)
 local HomeController = require(script.Parent.HomeController)
 local Badges = require(script.Parent.Parent.Phone.Badges)
@@ -891,9 +892,10 @@ end
 
 -- (Home buying, 2026-12-27; only while homes are for sale) The Home app's pages name themselves in the
 -- header, with a small light pill beside the name (under it on the rail): the cash, or which home it is.
-type Header = { title: string, note: string?, money: boolean }
+-- (Level 17, off) The Business app's pages too. `app`: whose page it is, so one app never shows another's.
+type Header = { app: string, title: string, note: string?, money: boolean }
 local function homeHeader()
-	local h: Header? = if state.appId == "Home" then ui.header else nil
+	local h: Header? = if ui.header and ui.header.app == state.appId then ui.header else nil
 	local pill = ui.headerPill
 	if not h then
 		if pill.Visible or ui.headerOn then
@@ -914,43 +916,51 @@ local function homeHeader()
 	ui.headerOn = true
 	local rail = state.layout.kind == "Expanded"
 	ui.appTitle.Text = h.title
-	ui.appTitle.TextWrapped = true
 	pill.Text = h.note or ""
 	pill.BackgroundColor3 = if h.money then Color3.fromRGB(209, 250, 229) else Color3.fromRGB(226, 231, 237)
 	pill.TextColor3 = if h.money then Color3.fromRGB(6, 95, 70) else INK_MUTED
+	-- (On a small phone the letters come out a little wider than they measure, and the name's last word went:
+	-- "Find a"; Gameplay, 2026-12-31. So a twentieth to spare, and a name on one line is never wrapped.)
 	local function wide(says: string, size: number, font: Enum.Font): number
-		return TextService:GetTextSize(says, size, font, Vector2.new(1000, 100)).X
+		return TextService:GetTextSize(says, size, font, Vector2.new(1000, 100)).X * 1.05
 	end
 	if rail then
 		-- the name in one line or two, then the pill, above "Smaller" at the rail's foot
 		local lines = if wide(h.title, 16, ui.appTitle.Font) > RAIL - 14 then 2 else 1
 		local y = if state.h - 90 < 78 + lines * 18 then 44 else 50 -- (closer up on the shortest phone)
+		ui.appTitle.TextWrapped = lines == 2
 		ui.appTitle.TextSize = 16
 		ui.appTitle.TextYAlignment = Enum.TextYAlignment.Top
 		ui.appTitle.Position = UDim2.fromOffset(10, y)
-		ui.appTitle.Size = UDim2.fromOffset(RAIL - 14, lines * 18)
+		ui.appTitle.Size = UDim2.fromOffset(RAIL - 14, lines * 18 + 4) -- (room for the last line's tails)
 		pill.AnchorPoint = Vector2.zero
 		pill.Position = UDim2.fromOffset(6, y + lines * 18 + 6)
 		pill.Visible = h.note ~= nil and state.h - 90 >= y + lines * 18 + 6 + 22
 	else
 		local taken = if h.note then wide(h.note, pill.TextSize, pill.Font) + 18 + 8 else 0
-		local room = state.layout.w - (if state.layout.full then 0 else BEZEL * 2) - 82 - 14 - taken
+		local room =
+			math.floor(state.layout.w - (if state.layout.full then 0 else BEZEL * 2) - 82 - 14 - taken)
 		local size = 22
 		while size > 15 and wide(h.title, size, ui.appTitle.Font) > room do
 			size -= 1
 		end
-		ui.appTitle.TextSize = size
+		-- (a longer one, "4 Willow Crescent", goes on two lines)
+		local two = wide(h.title, size, ui.appTitle.Font) > room
+		ui.appTitle.TextWrapped = two
+		ui.appTitle.TextSize = if two then 14 else size
 		ui.appTitle.TextYAlignment = Enum.TextYAlignment.Center
-		ui.appTitle.Size = UDim2.fromOffset(room, 34)
+		ui.appTitle.Size = UDim2.fromOffset(room, if two then 38 else 34)
 		pill.AnchorPoint = Vector2.new(1, 0)
 		pill.Position = UDim2.new(1, -14, 0, 48)
 		pill.Visible = h.note ~= nil
 	end
 end
 
-local function setHeader(title: string, note: string?, money: boolean?)
-	ui.header = { title = title, note = note, money = money == true }
-	homeHeader()
+local function headerOf(app: string): (title: string, note: string?, money: boolean?) -> ()
+	return function(title, note, money)
+		ui.header = { app = app, title = title, note = note, money = money == true }
+		homeHeader()
+	end
 end
 
 -- The app view's colours and header for the open app's page. Nothing here changes a light page.
@@ -1121,6 +1131,9 @@ local function refreshHome()
 	local lv, new = level(), newThings()
 	local apps = {}
 	for _, app in Apps.LIST do
+		if app.notBefore and not Apps.isUnlocked(app, lv) then
+			continue -- (Level 17) the Business app isn't there before its level
+		end
 		table.insert(apps, {
 			id = app.id,
 			name = app.name,
@@ -1526,6 +1539,21 @@ local function showCall(call: CallInfo)
 	end)
 end
 
+-- (QA, 2026-12-31) A call can come up just as a finger comes down on something else: its answers stand where the
+-- level-up card's Continue does. For its first moment the phone's screen takes no taps. (It rings as before, and
+-- the strip over the road isn't part of it.)
+local CALL_FIRST_TAP = 0.5 -- seconds; the phone takes 0.28 of them to come up
+local function callComesUp()
+	local since = os.clock()
+	ui.callHeldAt = since
+	ui.callHold.Visible = true
+	task.delay(CALL_FIRST_TAP, function()
+		if ui.callHeldAt == since then
+			ui.callHold.Visible = false
+		end
+	end)
+end
+
 -- New call state from the server.
 local function setCalls(newState: unknown)
 	if type(newState) ~= "table" then
@@ -1545,6 +1573,7 @@ local function setCalls(newState: unknown)
 		-- (Home buying) Mr. Lockwood's call gives way; the phone it raised counts as raised by this one
 		local raised = putOtherCallAway(true)
 		showCall(ringing)
+		callComesUp()
 		if raised then
 			ring.autoOpened = true
 		end
@@ -1568,6 +1597,7 @@ local function buildCallView(screen: Instance)
 		Name = "CallView",
 		Size = UDim2.fromScale(1, 1),
 		BackgroundColor3 = C.White,
+		Active = true, -- (a tap beside a button doesn't press what's behind)
 		Visible = false,
 		ZIndex = 4,
 		Parent = screen,
@@ -1775,6 +1805,18 @@ local function buildCallView(screen: Instance)
 	ui.answerButton, ui.answerLabel = callButton("Answer", 0.73, C.Emerald, "📞", "Answer", function()
 		respond("Accept")
 	end)
+	-- over every call's screen for its first moment (callComesUp): it can't be seen, and it takes the taps
+	ui.callHold = make("TextButton", {
+		Name = "FirstMoment",
+		Size = UDim2.fromScale(1, 1),
+		BackgroundTransparency = 1,
+		Text = "",
+		AutoButtonColor = false,
+		Selectable = false,
+		ZIndex = 6,
+		Visible = false,
+		Parent = screen,
+	})
 end
 
 -- Places the call screen's pieces for the phone's height: tall (the full phone), short (a smaller
@@ -2926,6 +2968,7 @@ local function overCall(draw: CallPage, mine: boolean, gone: () -> ()): ((keepUp
 	ui.otherView.Visible = true
 	holdToasts(true)
 	fit() -- (draws it, and sizes its status bar)
+	callComesUp()
 	if not state.open then
 		setOpen(true, true)
 	end
@@ -3124,6 +3167,51 @@ function PhoneController.Start()
 	local function appWidth(): number
 		local L = state.layout
 		return L.w - (if L.full then 0 else BEZEL * 2) - (if L.kind == "Expanded" then RAIL else 0) - 28
+	end
+	-- (Level 17, off) The player's own company: the Business app, Mr. Langford's call about it, and its desks.
+	BusinessApp.init({
+		renderApp = renderApp,
+		scrollTop = function()
+			ui.appBody.CanvasPosition = Vector2.zero
+		end,
+		appId = function()
+			return state.appId
+		end,
+		appView = ui.appView,
+		header = headerOf("Business"),
+		card = card,
+		showToast = showToast,
+		isOpen = function(): boolean
+			return state.open
+		end,
+		close = function()
+			setOpen(false)
+		end,
+		openPhone = function(appId: string)
+			setOpen(true)
+			openApp(appId)
+		end,
+		width = appWidth,
+		calls = function()
+			return calls
+		end,
+		districtName = function(): string
+			return Places.nameOf(Districts, here())
+		end,
+		setDot = function(on: boolean)
+			dots.Business = if on then true else nil
+			refreshHome()
+		end,
+		overCall = overCall,
+	})
+	if BusinessApp.on() then
+		shell:add({
+			id = "Business",
+			show = BusinessApp.reset,
+			draw = BusinessApp.draw,
+			back = BusinessApp.back,
+			hide = BusinessApp.hide,
+		})
 	end
 	-- Shopping and Inventory (Milestone 5.2) live in their own module and draw with these helpers.
 	ShopApps.init({
@@ -3327,7 +3415,7 @@ function PhoneController.Start()
 		-- "Are you sure?"), the header, the phone itself, and Mr. Lockwood's call
 		width = appWidth,
 		appView = ui.appView,
-		header = setHeader,
+		header = headerOf("Home"),
 		openPhone = function(appId: string)
 			setOpen(true)
 			openApp(appId)
@@ -3460,6 +3548,7 @@ function PhoneController.Start()
 			setOpen(false)
 		elseif not driving() and not state.open then
 			setOpen(true, true)
+			callComesUp()
 		end
 	end)
 

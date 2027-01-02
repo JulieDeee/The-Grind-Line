@@ -48,6 +48,13 @@ Metrics.EVENTS = {
 	PropertyGivenUp = "PropertyGivenUp",
 	PropertyRegular = "PropertyRegular", -- the work regularly: Yes or No
 	MetLangford = "MetLangford", -- at his desk for the first time
+	-- (Level 17) the player's own company: registered (by kind, and whose name), a contract signed, a visit done, a
+	-- contract finished, and a visit or a contract left early, by contract
+	CompanyRegistered = "CompanyRegistered",
+	CompanySigned = "CompanySigned",
+	CompanyVisit = "CompanyVisit",
+	CompanyFinished = "CompanyFinished",
+	CompanyLeft = "CompanyLeft",
 	-- (Level 15) rowing, by course: a finished row (its seconds, and the boat), and one that was stopped (why)
 	RowFinished = "RowFinished",
 	RowStopped = "RowStopped",

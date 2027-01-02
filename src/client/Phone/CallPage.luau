@@ -6,7 +6,8 @@
 --   CallPage.draw(kit, screen, size, model, on)
 --     size: the phone's screen in design px
 --     model: { name?, title ("INCOMING CALL"), agent = { name, id, portrait }, place, line (what they say),
---       big, small (the two lines in the box), yes (the green button's words) }
+--       big, small (the two lines in the box), yes (the green button's words: one line, or two with a line break),
+--       long? (he has a lot to say: smaller on the two smallest phones, so it all fits over the buttons) }
 --     on: { notNow, visit }
 -- Returns what it drew, and what moves it while it rings (seconds since it began).
 --
@@ -36,6 +37,7 @@ function CallPage.draw(
 	local wide = size.width >= 400 -- the bigger sideways phone: three columns
 	local short = size.height < 536
 	local least = size.height < 220 -- (the smallest of those)
+	local tight = m.long == true and (least or (not wide and size.height < 430))
 	-- the three columns: him, what he offers, and the two answers beside each other
 	local round = if wide and size.width < 480 then 58 else 64
 	local visitAt = if wide then size.width - math.max(size.width * 0.08, round / 2 + 12) else 0
@@ -75,11 +77,11 @@ function CallPage.draw(
 		"Who",
 		0,
 		if wide then offerAt else size.width,
-		if least then 26 else 40,
+		if least then 26 elseif tight then 18 else 40,
 		if wide then 8 else 16
 	)
 	say(who, 1, "Label", "Min", m.title, C.Money).Font = bold
-	local face = if wide then 64 elseif short then 68 else 96
+	local face = if wide then 64 elseif tight then 52 elseif short then 68 else 96
 	local photo = kit.make("Frame", {
 		Name = "Portrait",
 		Size = E.UDim2.fromOffset(face + 10, face + 10),
@@ -116,10 +118,25 @@ function CallPage.draw(
 	say(who, 4, "Place", "Body", m.place, C.InkOnDarkMuted)
 
 	local offer = if wide
-		then lines("Offer", offerAt, notNowAt - round / 2 - 8 - offerAt, if least then 28 else 44, 6)
+		then lines(
+			"Offer",
+			offerAt,
+			notNowAt - round / 2 - 8 - offerAt,
+			if tight then 12 elseif least then 28 else 44,
+			6
+		)
 		else who
-	local quoted = say(offer, 5, "Quote", "Body", `“{m.line}”`, C.InkOnDark)
-	kit.padding(4, if wide then 0 else 8, 6).Parent = quoted
+	-- (its margins are on a frame around it: on the words themselves they could round their room down by a pixel, and
+	-- Roblox then leaves out the whole last line, as it did on a small phone held sideways)
+	local room = kit.make("Frame", {
+		Name = "QuoteRoom",
+		Size = E.UDim2.fromScale(1, 0),
+		AutomaticSize = E.Enum.AutomaticSize.Y,
+		BackgroundTransparency = 1,
+		LayoutOrder = 5,
+		Parent = offer,
+	}, { kit.padding(4, if wide then 0 else 8, 6) })
+	say(room, 1, "Quote", if tight then "Min" else "Body", `“{m.line}”`, C.InkOnDark)
 	local box = kit.make("Frame", {
 		Name = "Box",
 		Size = E.UDim2.fromScale(1, 0),
@@ -142,7 +159,14 @@ function CallPage.draw(
 		m.big,
 		{ Name = "Big", TextColor3 = kit.color(C.Gold) }
 	)
-	words(kit, box, 2, "Body", m.small, { Name = "Small", TextColor3 = kit.color(C.InkOnDark) })
+	words(
+		kit,
+		box,
+		2,
+		if tight then "Min" else "Body",
+		m.small,
+		{ Name = "Small", TextColor3 = kit.color(C.InkOnDark) }
+	)
 
 	local foot = if wide then 30 elseif short then 26 else 40
 	local function answer(name: string, x: number, fill: RGB, says: string, onTap: () -> ()): any
@@ -180,10 +204,11 @@ function CallPage.draw(
 				}, { kit.corner(2) })
 			end
 		end
+		local two = string.find(says, "\n", 1, true) ~= nil
 		kit.text("Body", {
 			Name = "Says",
-			Position = E.UDim2.fromOffset(0, round + 6),
-			Size = E.UDim2.new(1, 0, 0, 18),
+			Position = E.UDim2.fromOffset(if two then -12 else 0, round + 6),
+			Size = E.UDim2.new(1, if two then 24 else 0, 0, if two then 34 else 18),
 			AutomaticSize = E.Enum.AutomaticSize.None,
 			Font = bold,
 			TextXAlignment = E.Enum.TextXAlignment.Center,

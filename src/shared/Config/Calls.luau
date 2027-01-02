@@ -45,6 +45,8 @@ export type CallInfo = {
 	-- (Level 15) A whole property (Config/Properties): its stops with their pay and XP
 	-- (Util/PropertyRules.view). The call is for all of them; `jobId` is the one it starts with.
 	property: { [string]: any }?,
+	-- (Level 17) A stop of a contract's visit, of the player's own company (Config/Companies): the contract's id.
+	visit: string?,
 }
 
 export type CallState = {

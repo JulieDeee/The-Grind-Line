@@ -206,7 +206,7 @@ local function makePrompt(place: Place, mark: number, holder: BasePart): Proximi
 	spot.Name = `{kind}{throw}`
 	spot.Parent = holder
 	spot.WorldPosition =
-		Vector3.new(at[1], at[2] + (if kind == "Food" or kind == "Water" then 0.6 else 1.5), at[3])
+		Vector3.new(at[1], at[2] + (if kind == "Food" or kind == "Water" then 0.6 else 2.4), at[3])
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ObjectText = place.name
 	prompt.ActionText = if kind == "Out"
@@ -215,6 +215,8 @@ local function makePrompt(place: Place, mark: number, holder: BasePart): Proximi
 		elseif kind == "Water" then "Fill the water bowl"
 		elseif throw == 1 then "Throw the ball"
 		else "Throw it again"
+	-- Roblox draws the button 72 high, its middle on the spot: raised, so a phone shows the dog and the bowls under it
+	prompt.UIOffset = Vector2.new(0, 42)
 	prompt.HoldDuration = 0
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
 	prompt.MaxActivationDistance = DogVisits.PROMPT

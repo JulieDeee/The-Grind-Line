@@ -1,9 +1,11 @@
 -- Checks HomePlans.luau on disk (SWAPPABLE_INTERIOR_STANDARD.md, section 6), and draws it.
 --   lune run tools/westbridge-build/HomePlansCheck.luau [drawing.svg]
--- 1. Every spot, set and place is inside its room, off every other one and off every kept-clear area.
+-- 1. Every spot, set and place is inside its room, off every other one and off every kept-clear area (a rug
+--    lies flat: it may be under furniture and on a way through).
 -- 2. Each wall's pieces and its openings add up to the whole wall; each floor covers its room.
 -- 3. Windows, lights, the front door and the size are the ones in Residential.luau (what was built).
--- 4. Ids are short, unique and use the standard's names; the mirrored plan is the same, turned.
+-- 4. Where a player arrives is clear of the front door's swing and straight before it, on the landing outside.
+-- 5. Ids are short, unique and use the standard's names; the mirrored plan is the same, turned.
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local luau = require("@lune/luau")
@@ -84,23 +86,24 @@ local function checkPlan(plan, tag)
 							end
 						end
 					else
+						-- any frame (Props FRAMES: up to 4.5 wide, 4 high) on solid wall, across its pieces or not
+						local filled = 0
 						for _, s in room.surfaces do
 							if s.group == "Walls" and s.faceX == p.faceX and s.faceZ == p.faceZ then
 								local along, at =
 									if s.faceX ~= 0 then p.z else p.x, if s.faceX ~= 0 then p.x else p.z
-								for _, f in s.faces do -- any frame (Props FRAMES: up to 4.5 wide, 4 high) on one solid piece
-									if
-										near(at, s.at)
-										and along - 2.25 >= f.a0
-										and along + 2.25 <= f.a1
-										and p.height - 2 >= f.y0
-										and p.height + 2 <= f.y1
-									then
-										ok = true
-									end
+								for _, f in if near(at, s.at) then s.faces else {} do
+									filled += math.max(
+										0,
+										math.min(f.a1, along + 2.25) - math.max(f.a0, along - 2.25)
+									) * math.max(
+										0,
+										math.min(f.y1, p.height + 2) - math.max(f.y0, p.height - 2)
+									)
 								end
 							end
 						end
+						ok = near(filled, 18)
 					end
 					check(ok, `{name}.{p.id}: not on a solid wall or its piece`)
 				end
@@ -108,10 +111,14 @@ local function checkPlan(plan, tag)
 		end
 		for i, g in ground do
 			check(inside(g.r, room.rects), `{name}.{g.p.id}: outside its room`)
+			local flat = g.p.kind == "Rug"
 			for j = i + 1, #ground do
-				check(shared(g.r, ground[j].r) < 0.001, `{name}.{g.p.id} overlaps {ground[j].p.id}`)
+				check(
+					flat ~= (ground[j].p.kind == "Rug") or shared(g.r, ground[j].r) < 0.001,
+					`{name}.{g.p.id} overlaps {ground[j].p.id}`
+				)
 			end
-			for _, c in room.clear do
+			for _, c in if flat then {} else room.clear do
 				check(
 					shared(g.r, c) < 0.001,
 					`{name}.{g.p.id} stands in "{c.name}" by {string.format("%.2f", shared(g.r, c))}`
@@ -254,6 +261,21 @@ for _, q in AP.LIGHTS do
 		`{q[1]} light {count[q[1]]}: not as built`
 	)
 end
+do -- the front door is in the wall to the core, its leaf 4.2 long from that wall's inner face into the hall
+	local a, mid = plan.arrive, plan.depth / 2 - (AP.ENTRY[1] + AP.ENTRY[2]) / 2
+	local wall = plan.width / 2 - AP.INNER
+	local body =
+		{ x0 = a.inside.x - 1.5, x1 = a.inside.x + 1.5, z0 = a.inside.z - 1.5, z1 = a.inside.z + 1.5 }
+	check(near(a.inside.z, mid) and near(a.outside.z, mid), "arriving: not straight before the front door")
+	check(inside(body, rooms.Hall.clear), "arriving: not in the hall's way through")
+	check(body.x1 <= wall - AP.DOOR.w, "arriving: in the front door's swing")
+	local out = a.outside.x + plan.width / 2
+	check(out >= AP.FW + 1.5 and out <= AP.CORE[2] - 1.5, "arriving: not on the landing")
+	check(
+		near(mid, math.clamp(mid, plan.depth / 2 - AP.LAND[2] + 1.5, plan.depth / 2 - AP.LAND[1] - 1.5)),
+		"arriving: off the landing"
+	)
+end
 local windows, lights = 0, 0
 for _, r in plan.rooms do
 	windows += #r.windows
@@ -266,7 +288,9 @@ for id, home in HomePlans.HOMES do
 	check(HomePlans.PLANS[home.plan] ~= nil, id .. ": no such plan")
 	check(HomePlans.forHome(id) ~= nil, id)
 end
-for _, id in { "LindenApartmentsA1", "LindenCourt07", "WillowCrescent1", "WillowCrescent2", "WillowCrescent3" } do
+for _, id in
+	{ "LindenApartmentsA1", "LindenCourt07", "WillowCrescent1", "WillowCrescent2", "WillowCrescent3" }
+do
 	check(HomePlans.HOMES[id] == nil, id .. ": a customer lives there, never for sale")
 end
 -- turned twice, it's itself again

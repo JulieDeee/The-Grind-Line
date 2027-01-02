@@ -2,7 +2,7 @@
 -- Buttercup Bakery, Piazza Kitchen and WB Grill (site 17). Julie approved the row as drawn on 2026-12-31
 -- ("approve the restaurant row drawings", APPROVALS_2026-12-31.md item 6; picture 48). This lays out each
 -- place's furniture where World can build it, checks the walking rules, prints each place's piece list,
--- and draws picture 51. Planning only: nothing in the game reads this, and nothing is built or generated.
+-- and draws picture 51. A plan only: nothing in the game reads it, and it builds and generates nothing.
 --   lune run tools/westbridge-plan/restaurant-row-interiors
 -- Writes docs/world/westbridge/51-restaurant-row-interiors.svg. The plan is
 -- docs/world/RESTAURANT_ROW_INTERIORS.md.
@@ -33,10 +33,13 @@ local STEP = 0.1
 --   "table"  a table top or booth table: solid, and must be reached (its seats are counted)
 --   "chairs" where chairs or stools stand (walk-through, but the 6 aisles are measured from it)
 --   "solid"  stands on the floor (counters, cases, racks, ovens, sofas, booth benches)
---   "gate"   a counter flap: shut for guests, open for staff
+--   "gate"   a counter flap: a shut half door (World builds them shut, so no prompt clashes with the
+--            wiping jobs); staff reach behind every counter from the back door
 --   "flat"   on a counter, wall or ceiling: no footprint (drawn as a mark)
 -- status: "have" (in the shared library, the home catalog or a builder), "parts" (built from parts,
--- in a builder), "new" (generated: Julie said yes to the nine on 2026-12-31, item 10, and sees each first).
+-- in a builder), "new" (generated, and kept by Julie on 2026-12-31, item 14: in Studio, hidden, under the
+-- name its lib gives), "waits" (the all-clay pizza oven: its place stays empty until Julie says yes to its
+-- pictures, APPROVALS_2026-12-31 item 19).
 -- face: the way the piece's front looks (N is toward the square).
 
 local PLACES = {}
@@ -76,17 +79,17 @@ table.insert(PLACES, {
 	lights = { { "pendants over the café tables (green glass shades)", 3 }, { "pendants over the counter", 2 }, { "the nook's table lamp", 1 }, { "the kitchen", 1 }, { "the washroom", 1 } },
 	pieces = {
 		-- three café sets by the front windows (Bridge Square's, as on the terrace: marble tops, green and rattan chairs)
-		{ id = "F1", name = "café table for four", r = { 50.7, -902.3, 53.3, -899.7 }, kind = "table", set = "t1", seats = 4, status = "have", lib = "CafeTable, 4 CafeChair (Bridge Square)", face = "-", high = 2.6 },
+		{ id = "F1", name = "café table for four", r = { 50.495, -902.505, 53.505, -899.495 }, kind = "table", set = "t1", seats = 4, status = "have", lib = "CafeTable (3.01 across), 4 CafeChair (Bridge Square), set out from the table's real size", face = "-", high = 2.6 },
 		{ id = "", name = "its chairs", r = { 48.5, -904, 55.5, -897.65 }, kind = "chairs", set = "t1" },
-		{ id = "F2", name = "café table for four", r = { 57.7, -902.3, 60.3, -899.7 }, kind = "table", set = "t2", seats = 4, status = "have", lib = "CafeTable, 4 CafeChair (Bridge Square)", face = "-", high = 2.6 },
+		{ id = "F2", name = "café table for four", r = { 57.495, -902.505, 60.505, -899.495 }, kind = "table", set = "t2", seats = 4, status = "have", lib = "CafeTable (3.01 across), 4 CafeChair (Bridge Square), set out from the table's real size", face = "-", high = 2.6 },
 		{ id = "", name = "its chairs", r = { 55.5, -904, 62.5, -897.65 }, kind = "chairs", set = "t2" },
-		{ id = "F3", name = "café table for four", r = { 64.7, -902.3, 67.3, -899.7 }, kind = "table", set = "t3", seats = 4, status = "have", lib = "CafeTable, 4 CafeChair (Bridge Square)", face = "-", high = 2.6 },
+		{ id = "F3", name = "café table for four", r = { 64.495, -902.505, 67.505, -899.495 }, kind = "table", set = "t3", seats = 4, status = "have", lib = "CafeTable (3.01 across), 4 CafeChair (Bridge Square), set out from the table's real size", face = "-", high = 2.6 },
 		{ id = "", name = "its chairs", r = { 62.5, -904, 69.5, -897.65 }, kind = "chairs", set = "t3" },
 		-- the counter: a deep green tiled front, a pale marble-look top
 		{ id = "F4", name = "the counter (green tiled front, pale marble-look top)", r = { 50.9, -891.5, 62.0, -889.0 }, kind = "solid", status = "parts", lib = "parts", face = "N", high = 3.6 },
 		{ id = "F5", name = "pastry case, in the counter (glass front, chilled; the bakery trays and cakes inside)", r = { 51.2, -891.5, 55.7, -889.0 }, kind = "flat", status = "parts", lib = "parts: the pastry case (see the note); BakeryRollTray, CateringCupcakes in it", face = "N", high = 4.4 },
 		{ id = "F6", name = "till", r = { 56.3, -890.4, 57.4, -889.4 }, kind = "flat", status = "have", lib = "TCPosTerminal", face = "S" },
-		{ id = "F7", name = "espresso machine and grinder, on the counter", r = { 57.8, -890.6, 60.6, -889.2 }, kind = "flat", status = "new", lib = "the espresso machine in light steel (Julie's yes, item 10)", face = "S" },
+		{ id = "F7", name = "espresso machine, on the counter", r = { 57.8, -891.4, 60.6, -889.1 }, kind = "flat", status = "new", lib = "EspressoMachineCandidate (1.55 wide, 2.24 deep), centred on the counter's depth; no grinder (from parts it read as a black block)", face = "S" },
 		{ id = "F8", name = "the counter's west end panel", r = { 50.6, -891.5, 50.9, -881.15 }, kind = "solid", status = "parts", lib = "parts", high = 3.6 },
 		{ id = "F9", name = "the counter's east end", r = { 62.0, -891.5, 62.3, -886.7 }, kind = "solid", status = "parts", lib = "parts", high = 3.6 },
 		{ id = "F10", name = "the counter flap (a half door, 3 wide)", r = { 62.0, -886.7, 62.3, -883.7 }, kind = "gate", status = "parts", lib = "parts", high = 3.6 },
@@ -97,14 +100,14 @@ table.insert(PLACES, {
 		{ id = "F13", name = "soft chair (caramel leather)", r = { 41.0, -885.05, 44.4, -881.15 }, kind = "solid", seats = 1, status = "have", lib = "UrbanLivingArmchair (home catalog)", face = "N", high = 3.5, access = true },
 		{ id = "F14", name = "side table and lamp (its place runs out to the chairs' fronts)", r = { 44.4, -885.05, 47.2, -881.15 }, kind = "solid", status = "have", lib = "UrbanLivingSideTable (home catalog)", face = "N", high = 3.7 },
 		{ id = "F15", name = "soft chair (caramel leather)", r = { 47.2, -885.05, 50.6, -881.15 }, kind = "solid", seats = 1, status = "have", lib = "UrbanLivingArmchair (home catalog)", face = "N", high = 3.5, access = true },
-		{ id = "F16", name = "the Morning Coffee print, over the side table", r = { 44.3, -881.3, 47.3, -881.15 }, kind = "flat", status = "have", lib = "MorningCoffee print", face = "N" },
+		{ id = "F16", name = "the Morning Coffee print, over the side table", r = { 44.3, -881.3, 47.3, -881.15 }, kind = "flat", status = "have", lib = "MorningCoffeePrint (the home wall prints)", face = "N" },
 		-- the kitchen and store
 		{ id = "F17", name = "combi oven on a stand, worktable, hand-wash basin", r = { 41.0, -880.85, 49.8, -878.55 }, kind = "solid", status = "have", lib = "CateringCombi; the worktable and basin from parts", face = "S", high = 3.6 },
 		{ id = "F18", name = "store shelving (beans, cups, syrups, milk crates)", r = { 41.0, -874.3, 49.8, -873.0 }, kind = "solid", status = "parts", lib = "Copper Spoon's shelving (code)", face = "N", high = 6.5 },
 		{ id = "F19", name = "dish station (two-bowl sink, glass washer, rack shelf)", r = { 56.0, -880.85, 57.85, -873.0 }, kind = "solid", status = "parts", lib = "parts", face = "W", high = 3.6 },
 		-- the washroom
-		{ id = "F20", name = "toilet, grab bars", r = { 66.9, -875.6, 69.3, -873.0 }, kind = "solid", status = "have", lib = "SawyerToilet, GrabBar", face = "N", high = 2.8 },
-		{ id = "F21", name = "vanity and mirror", r = { 58.15, -879.7, 60.2, -876.7 }, kind = "solid", status = "have", lib = "SawyerVanity", face = "E", high = 3.0 },
+		{ id = "F20", name = "toilet, grab bars (in the corner, its back to the east wall)", r = { 66.6, -875.8, 69.5, -873.0 }, kind = "solid", status = "have", lib = "SawyerToilet (1.6 wide, 2.9 deep), GrabBar on the back wall beside it", face = "W", high = 3.2 },
+		{ id = "F21", name = "vanity and mirror", r = { 58.15, -879.6, 60.3, -876.6 }, kind = "solid", status = "have", lib = "SawyerVanity (2.9 along the wall, 2.1 deep)", face = "E", high = 3.6 },
 	},
 })
 
@@ -152,8 +155,8 @@ table.insert(PLACES, {
 	targets = { { "the till, from the shop", { 85.0, -897.0, 89.5, -896.5 } }, { "the cake case", { 75.5, -897.0, 80.0, -896.5 } }, { "the west bread rack", { 70.5, -897.0, 75.5, -896.5 } }, { "the east bread rack", { 104.0, -897.0, 109.5, -896.5 } } },
 	lights = { { "pendants over the shop (white enamel domes)", 3 }, { "pendants over the counter", 2 }, { "the bakehouse", 2 }, { "dispatch", 1 }, { "the cold room", 1 }, { "the washroom", 1 } },
 	pieces = {
-		{ id = "B1", name = "window display: tiered cake stands, loaves", r = { 70.5, -904, 86.0, -902.5 }, kind = "solid", status = "parts", lib = "a low shelf from parts; CateringCake, CateringCupcakes, BakeryLoafRow on it", face = "N", high = 2.6 },
-		{ id = "B2", name = "window display: tiered cake stands, loaves", r = { 94.0, -904, 109.5, -902.5 }, kind = "solid", status = "parts", lib = "a low shelf from parts; CateringCakeSmall, CateringMacarons, BakeryRollTray on it", face = "N", high = 2.6 },
+		{ id = "B1", name = "window display: tiered cake stands, loaves", r = { 70.5, -904, 86.0, -902.5 }, kind = "solid", status = "parts", lib = "a low shelf from parts; CateringCake, CateringCupcakes, BakeryLoafRow on its west 13; its east 2.5 (x 83.5 to 86) left bare for wiping", face = "N", high = 2.6 },
+		{ id = "B2", name = "window display: tiered cake stands, loaves", r = { 94.0, -904, 109.5, -902.5 }, kind = "solid", status = "parts", lib = "a low shelf from parts; CateringCakeSmall, CateringMacarons, BakeryRollTray on its east 13; its west 2.5 (x 94 to 96.5) left bare for wiping", face = "N", high = 2.6 },
 		{ id = "B3", name = "bread rack, open-backed (loaves, rolls, baguettes)", r = { 70.5, -896.5, 75.5, -894.0 }, kind = "solid", status = "have", lib = "Maple Market's wooden racks (code) with BakeryLoafRow, BakeryRollTray, BakeryBaguettes", face = "N", high = 6.2 },
 		{ id = "B4", name = "cake case", r = { 75.5, -896.5, 80.0, -894.0 }, kind = "solid", status = "have", lib = "CateringDisplay", face = "N", high = 4.5 },
 		{ id = "B5", name = "pastry case", r = { 80.0, -896.5, 85.0, -894.0 }, kind = "solid", status = "parts", lib = "parts: the pastry case (see the note); CateringMacarons, CateringCupcakes in it", face = "N", high = 4.4 },
@@ -174,8 +177,8 @@ table.insert(PLACES, {
 		{ id = "B20", name = "store shelving (flour, sugar, boxes)", r = { 70.5, -878.85, 72.0, -873 }, kind = "solid", status = "parts", lib = "Copper Spoon's shelving and sacks (code)", face = "E", high = 6.5 },
 		{ id = "B21", name = "cake dispatch table (buttercup-yellow cake boxes)", r = { 72.0, -878.85, 79.7, -877.05 }, kind = "solid", status = "parts", lib = "parts; CateringCake, CateringCupcakes", face = "S", high = 3.0 },
 		{ id = "B22", name = "cold room racks", r = { 99.35, -878.85, 100.85, -873 }, kind = "solid", status = "parts", lib = "Copper Spoon's shelving (code)", face = "W", high = 6.5 },
-		{ id = "B23", name = "toilet, grab bars", r = { 107.0, -875.5, 109.3, -873 }, kind = "solid", status = "have", lib = "SawyerToilet, GrabBar", face = "N", high = 2.8 },
-		{ id = "B24", name = "vanity and mirror", r = { 107.6, -878.7, 109.5, -876.6 }, kind = "solid", status = "have", lib = "SawyerVanity", face = "W", high = 3.0 },
+		{ id = "B23", name = "toilet, grab bars (in the corner, its back to the east wall)", r = { 106.6, -875.6, 109.5, -873 }, kind = "solid", status = "have", lib = "SawyerToilet (1.6 wide, 2.9 deep), GrabBar on the back wall beside it", face = "W", high = 3.2 },
+		{ id = "B24", name = "vanity and mirror, on the east wall", r = { 107.4, -878.8, 109.5, -875.9 }, kind = "solid", status = "have", lib = "SawyerVanity (2.9 along the wall, 2.1 deep)", face = "W", high = 3.6 },
 	},
 })
 
@@ -186,18 +189,18 @@ table.insert(PLACES, {
 	key = "trattoria", name = "Piazza Kitchen", feel = "the family trattoria round its oven",
 	box = { 110.5, -904, 149.5, -873 },
 	walls = {
-		{ 139.85, -883.5, 140.15, -873 }, -- the washrooms' west wall (the kitchen's east side)
-		{ 144.5, -882.15, 149.5, -881.85 }, -- the washrooms' north wall: the door 140.15 to 144.5
+		{ 139.85, -883.5, 140.15, -873 }, -- the washroom's west wall (the kitchen's east side)
+		{ 144.5, -882.15, 149.5, -881.85 }, -- the washroom's north wall: the door 140.15 to 144.5
 	},
 	rooms = {
 		{ "guest", "the dining room", { 110.5, -904, 149.5, -882.15 } },
 		{ "staff", "the open kitchen", { 110.5, -883.5, 139.85, -873 } },
-		{ "wc", "the two washrooms", { 140.15, -881.85, 149.5, -873 } },
+		{ "wc", "the washroom", { 140.15, -881.85, 149.5, -873 } },
 	},
 	floors = {
 		{ "the dining room", "pale cotto (terracotta) tiles", { 220, 164, 126 }, true },
 		{ "the open kitchen", "light grey quarry tiles", { 196, 194, 188 } },
-		{ "the washrooms", "cream tiles", { 236, 230, 218 } },
+		{ "the washroom", "cream tiles", { 236, 230, 218 } },
 	},
 	front = { door = { 127.5, 132.5 }, clear = { 126.5, -904, 133.5, -899 } },
 	back = { door = { 133, 137 }, clear = { 132, -878, 138, -873 }, drop = { 132, -876, 138, -873 } },
@@ -209,22 +212,22 @@ table.insert(PLACES, {
 		{ "the pass flap, dining side", { 116, -891, 121, -886 } },
 	},
 	targets = {},
-	lights = { { "pendants over the banquette tables (terracotta shades)", 6 }, { "pendants over the pizza bar", 2 }, { "a warm light in the oven's mouth", 1 }, { "the kitchen", 2 }, { "the washrooms", 1 } },
+	lights = { { "pendants over the banquette tables (terracotta shades)", 6 }, { "pendants over the pizza bar", 2 }, { "a warm light in the oven's mouth (with the oven)", 1 }, { "the kitchen", 2 }, { "the washroom", 1 } },
 	pieces = {
 		-- the banquettes along the front, below the arched doors' glass; three tables for four on each
 		{ id = "P1", name = "banquette (olive-green leather, high back)", r = { 110.5, -904, 126.3, -902 }, kind = "solid", status = "parts", lib = "parts", face = "S", high = 3.8 },
 		{ id = "P2", name = "banquette (olive-green leather, high back)", r = { 133.7, -904, 149.5, -902 }, kind = "solid", status = "parts", lib = "parts", face = "S", high = 3.8 },
-		{ id = "P3", name = "table for four (cream cloth to the top's edge)", r = { 110.5, -902, 115.0, -899.5 }, kind = "table", set = "w1", seats = 4, status = "parts", lib = "parts", high = 2.6 },
+		{ id = "P3", name = "table for four (cream cloth to the top's edge; the banquette seats two)", r = { 110.5, -902, 115.0, -899.5 }, kind = "table", set = "w1", seats = 4, status = "parts", lib = "parts; 2 CafeChair (Bridge Square)", high = 2.6 },
 		{ id = "", name = "its two chairs", r = { 110.5, -899.5, 115.0, -897.0 }, kind = "chairs", set = "w1" },
-		{ id = "P4", name = "table for four", r = { 115.0, -902, 119.5, -899.5 }, kind = "table", set = "w2", seats = 4, status = "parts", lib = "parts", high = 2.6 },
+		{ id = "P4", name = "table for four", r = { 115.0, -902, 119.5, -899.5 }, kind = "table", set = "w2", seats = 4, status = "parts", lib = "parts; 2 CafeChair (Bridge Square)", high = 2.6 },
 		{ id = "", name = "its two chairs", r = { 115.0, -899.5, 119.5, -897.0 }, kind = "chairs", set = "w2" },
-		{ id = "P5", name = "table for four", r = { 119.5, -902, 124.0, -899.5 }, kind = "table", set = "w3", seats = 4, status = "parts", lib = "parts", high = 2.6 },
+		{ id = "P5", name = "table for four", r = { 119.5, -902, 124.0, -899.5 }, kind = "table", set = "w3", seats = 4, status = "parts", lib = "parts; 2 CafeChair (Bridge Square)", high = 2.6 },
 		{ id = "", name = "its two chairs", r = { 119.5, -899.5, 124.0, -897.0 }, kind = "chairs", set = "w3" },
-		{ id = "P6", name = "table for four", r = { 136.0, -902, 140.5, -899.5 }, kind = "table", set = "e1", seats = 4, status = "parts", lib = "parts", high = 2.6 },
+		{ id = "P6", name = "table for four", r = { 136.0, -902, 140.5, -899.5 }, kind = "table", set = "e1", seats = 4, status = "parts", lib = "parts; 2 CafeChair (Bridge Square)", high = 2.6 },
 		{ id = "", name = "its two chairs", r = { 136.0, -899.5, 140.5, -897.0 }, kind = "chairs", set = "e1" },
-		{ id = "P7", name = "table for four", r = { 140.5, -902, 145.0, -899.5 }, kind = "table", set = "e2", seats = 4, status = "parts", lib = "parts", high = 2.6 },
+		{ id = "P7", name = "table for four", r = { 140.5, -902, 145.0, -899.5 }, kind = "table", set = "e2", seats = 4, status = "parts", lib = "parts; 2 CafeChair (Bridge Square)", high = 2.6 },
 		{ id = "", name = "its two chairs", r = { 140.5, -899.5, 145.0, -897.0 }, kind = "chairs", set = "e2" },
-		{ id = "P8", name = "table for four", r = { 145.0, -902, 149.5, -899.5 }, kind = "table", set = "e3", seats = 4, status = "parts", lib = "parts", high = 2.6 },
+		{ id = "P8", name = "table for four", r = { 145.0, -902, 149.5, -899.5 }, kind = "table", set = "e3", seats = 4, status = "parts", lib = "parts; 2 CafeChair (Bridge Square)", high = 2.6 },
 		{ id = "", name = "its two chairs", r = { 145.0, -899.5, 149.5, -897.0 }, kind = "chairs", set = "e3" },
 		{ id = "P9", name = "chairs, 12 (green bistro chairs with rattan seats)", r = { 111.0, -899.0, 111.1, -898.9 }, kind = "flat", status = "have", lib = "CafeChair (Bridge Square)" },
 		{ id = "P10", name = "place settings, 24 (a cream ceramic charger, green napkins)", r = { 111.2, -901.0, 111.3, -900.9 }, kind = "flat", status = "have", lib = "Hospitality.placeSetting, its charger not Metal" },
@@ -233,18 +236,20 @@ table.insert(PLACES, {
 		{ id = "P12", name = "the pass counter (white marble-look top, cream tiles with a terracotta band)", r = { 110.5, -886.0, 117.0, -883.5 }, kind = "solid", status = "parts", lib = "parts", face = "N", high = 3.6 },
 		{ id = "P13", name = "the pass flap (3 wide)", r = { 117.0, -886.0, 120.0, -883.5 }, kind = "gate", status = "parts", lib = "parts", high = 3.6 },
 		{ id = "", name = "the pass counter, the pizza bar", r = { 120.0, -886.0, 139.85, -883.5 }, kind = "solid", status = "parts", lib = "parts", face = "N", high = 3.6 },
-		{ id = "P14", name = "pizza bar stools, 8", r = { 121.0, -888.0, 139.0, -886.0 }, kind = "chairs", set = "bar", seats = 8, status = "new", lib = "the round bar stool (Julie's yes, item 10)", access = true },
+		{ id = "P14", name = "pizza bar stools, 8", r = { 121.0, -888.0, 139.0, -886.0 }, kind = "chairs", set = "bar", seats = 8, status = "new", lib = "8 BarStoolCandidate, in its own bright red", access = true },
 		{ id = "P15", name = "basil in small terracotta pots, olive oil, a stack of plates on the pass", r = { 124.0, -885.0, 136.0, -884.5 }, kind = "flat", status = "parts", lib = "parts" },
 		-- the open kitchen, seen over the pass
-		{ id = "P16", name = "wood-fired pizza oven (its mouth to the room)", r = { 123.5, -879.0, 129.5, -873.0 }, kind = "solid", status = "new", lib = "the pizza oven, tiled dome on a brick base (Julie's yes, item 10)", face = "N", high = 8.0 },
+		{ id = "P16", name = "wood-fired pizza oven (its mouth to the room)", r = { 123.5, -879.0, 129.5, -873.0 }, kind = "solid", status = "waits", lib = "PizzaOvenTerracottaCandidate with its top repainted: an all-clay dome and arch on a brick base. The place stays empty until Julie says yes", face = "N", high = 8.0 },
 		{ id = "P17", name = "cold room (white panels, a door on its north face)", r = { 110.5, -878.5, 116.5, -873.0 }, kind = "solid", status = "parts", lib = "Copper Spoon's WalkIns (parts)", face = "N", high = 9.0 },
 		{ id = "P18", name = "range under a hood", r = { 116.5, -876.0, 120.5, -873.0 }, kind = "solid", status = "have", lib = "CateringRange; the hood from parts", face = "N", high = 9.0 },
 		{ id = "P19", name = "combi oven", r = { 120.5, -876.0, 123.5, -873.0 }, kind = "solid", status = "have", lib = "CateringCombi", face = "N", high = 6.0 },
-		{ id = "P20", name = "dish station (sink, dishwasher, racks)", r = { 135.6, -883.5, 139.85, -881.2 }, kind = "solid", status = "parts", lib = "parts; EventDishCrates", face = "S", high = 3.6 },
+		{ id = "P20", name = "dish station (sink, dishwasher, racks)", r = { 135.6, -883.5, 139.85, -881.2 }, kind = "solid", status = "parts", lib = "parts (its racks too: EventDishCrates, 4.15 tall, would sit on it at 0.29)", face = "S", high = 3.6 },
 		{ id = "P21", name = "dry store shelf (flour, tins, wine)", r = { 138.3, -881.2, 139.85, -873.0 }, kind = "solid", status = "parts", lib = "Copper Spoon's shelving (code)", face = "W", high = 6.5 },
-		-- the two washrooms
-		{ id = "P22", name = "two stalls (working doors)", r = { 145.6, -881.85, 149.5, -873.0 }, kind = "solid", status = "have", lib = "TCRestroomTwoStall's stalls, along the east wall", face = "W", high = 7.0 },
-		{ id = "P23", name = "vanity with two basins, hand dryer", r = { 140.15, -874.8, 145.4, -873.0 }, kind = "solid", status = "have", lib = "TCRestroomTwoStall's vanity", face = "N", high = 3.0 },
+		-- the washroom: one wide open stall, no stall door (Julie at the Travel Center, 2026-12-25)
+		{ id = "P22", name = "one wide open stall, no stall door (its toilet on the back wall)", r = { 145.5, -878.9, 149.5, -873.0 }, kind = "solid", status = "parts", lib = "parts: the Travel Center's one open stall (restroom()), its unseen guards and CameraZone; SawyerToilet, GrabBar", face = "N", high = 7.0 },
+		{ id = "P23", name = "vanity, mirror and hand dryer", r = { 140.15, -875.1, 145.4, -873.0 }, kind = "solid", status = "have", lib = "SawyerVanity (2.9 × 2.1), as in the Travel Center's restrooms; the mirror and hand dryer from parts", face = "N", high = 3.6 },
+		{ id = "P24", name = "the Lemons in a Bowl print, over the way to the washroom", r = { 149.35, -895.0, 149.5, -892.0 }, kind = "flat", status = "have", lib = "LemonsPrint (the home wall prints), 5.9 to 9 up", face = "W" },
+		{ id = "P25", name = "the Olive Branch print, over the way to the washroom", r = { 149.35, -890.3, 149.5, -887.3 }, kind = "flat", status = "have", lib = "OliveBranchPrint (the home wall prints), 5.9 to 9 up", face = "W" },
 	},
 })
 
@@ -255,20 +260,20 @@ table.insert(PLACES, {
 	key = "grill", name = "WB Grill", feel = "the grill bar",
 	box = { 150.5, -904, 189, -873 },
 	walls = {
-		{ 161.0, -883.5, 161.3, -873 }, -- the washrooms' east wall (the kitchen's west side)
-		{ 150.5, -882.15, 156.0, -881.85 }, -- the washrooms' north wall: the door 156 to 160
+		{ 161.0, -883.5, 161.3, -873 }, -- the washroom's east wall (the kitchen's west side)
+		{ 150.5, -882.15, 156.0, -881.85 }, -- the washroom's north wall: the door 156 to 160
 		{ 160.0, -882.15, 161.0, -881.85 },
 	},
 	rooms = {
 		{ "guest", "the dining room and bar", { 150.5, -904, 189, -882.15 } },
 		{ "staff", "behind the bar", { 183.8, -897.6, 189, -883.5 } },
 		{ "staff", "the open grill and kitchen", { 161.3, -883.5, 189, -873 } },
-		{ "wc", "the two washrooms", { 150.5, -881.85, 161.0, -873 } },
+		{ "wc", "the washroom", { 150.5, -881.85, 161.0, -873 } },
 	},
 	floors = {
 		{ "the dining room and behind the bar", "light polished concrete", { 186, 183, 177 }, true },
 		{ "the open grill and kitchen", "grey quarry tiles", { 194, 192, 186 } },
-		{ "the washrooms", "pale grey tiles", { 230, 228, 224 } },
+		{ "the washroom", "pale grey tiles", { 230, 228, 224 } },
 	},
 	front = { door = { 182.5, 187.5 }, clear = { 181.5, -904, 188.5, -899 } },
 	back = { door = { 173, 177 }, clear = { 172, -878, 178, -873 }, drop = { 172, -876, 178, -873 } },
@@ -279,7 +284,7 @@ table.insert(PLACES, {
 		{ "the bar flap, behind the bar", { 183.8, -897.6, 187.8, -892.6 } },
 	},
 	targets = {},
-	lights = { { "pendants over the bar (black cages)", 4 }, { "pendants over the booths", 2 }, { "pendants over the long table", 3 }, { "the grill line and kitchen", 2 }, { "the washrooms", 1 } },
+	lights = { { "pendants over the bar (black cages)", 4 }, { "pendants over the booths", 2 }, { "pendants over the long table", 3 }, { "the grill line and kitchen", 2 }, { "the washroom", 1 } },
 	pieces = {
 		-- two booths along the west wall, back to back
 		{ id = "G1", name = "booth bench (oxblood leather, high back)", r = { 150.5, -904, 155.0, -902.0 }, kind = "solid", status = "parts", lib = "parts", face = "S", high = 4.4 },
@@ -289,26 +294,26 @@ table.insert(PLACES, {
 		{ id = "G4", name = "booth table for four", r = { 150.5, -895.5, 155.0, -893.0 }, kind = "table", set = "b2", seats = 4, status = "parts", lib = "parts", high = 2.6, access = true },
 		{ id = "", name = "booth bench", r = { 150.5, -893.0, 155.0, -891.0 }, kind = "solid", status = "parts", lib = "parts", face = "N", high = 4.4 },
 		-- the long high table in the big window
-		{ id = "G5", name = "two high tables for four, end to end in the window (butcher-block tops, black bases)", r = { 162.0, -902.0, 172.5, -899.5 }, kind = "table", set = "h1", seats = 8, status = "parts", lib = "parts", high = 3.6 },
+		{ id = "G5", name = "two high tables for four, end to end in the window (butcher-block tops, black bases)", r = { 162.0, -902.0, 172.5, -899.5 }, kind = "table", set = "h1", seats = 8, status = "parts", lib = "parts; 8 BarStoolCandidate round them, in its own bright red", high = 3.6 },
 		{ id = "", name = "its stools, four a side", r = { 162.0, -904, 172.5, -897.5 }, kind = "chairs", set = "h1" },
 		-- the bar along the east wall, inside the door
 		{ id = "G6", name = "the bar (dark oak top, black panelled front, a dark foot rail)", r = { 181.3, -897.6, 183.8, -886.0 }, kind = "solid", status = "parts", lib = "parts", face = "W", high = 3.8 },
 		{ id = "G7", name = "the bar's north end", r = { 181.3, -897.9, 184.0, -897.6 }, kind = "solid", status = "parts", lib = "parts", high = 3.8 },
 		{ id = "G8", name = "the bar flap (3 wide)", r = { 184.0, -897.9, 187.0, -897.6 }, kind = "gate", status = "parts", lib = "parts", high = 3.8 },
 		{ id = "", name = "the bar's north end", r = { 187.0, -897.9, 189.0, -897.6 }, kind = "solid", status = "parts", lib = "parts", high = 3.8 },
-		{ id = "G9", name = "bar stools, 5", r = { 179.3, -897.1, 181.3, -886.5 }, kind = "chairs", set = "bar", seats = 5, status = "new", lib = "the round bar stool (Julie's yes, item 10)", access = true },
+		{ id = "G9", name = "bar stools, 5", r = { 179.3, -897.1, 181.3, -886.5 }, kind = "chairs", set = "bar", seats = 5, status = "new", lib = "5 BarStoolCandidate, in its own bright red", access = true },
 		{ id = "G10", name = "back bar (oak shelves, bottles, a mirror, beer coolers under)", r = { 187.8, -897.6, 189.0, -883.5 }, kind = "solid", status = "parts", lib = "parts", face = "W", high = 8.0 },
 		{ id = "G11", name = "beer taps on the bar (black and oak)", r = { 182.0, -893.0, 183.0, -891.0 }, kind = "flat", status = "parts", lib = "parts" },
 		-- the open grill at the back, seen over its counter; the chef's counter stools along it
 		{ id = "G12", name = "the grill counter (dark brick front, thick oak ledge, a glass guard)", r = { 161.0, -886.0, 183.8, -883.5 }, kind = "solid", status = "parts", lib = "parts", face = "N", high = 3.8 },
-		{ id = "G13", name = "chef's counter stools, 5, facing the fire", r = { 161.5, -888.0, 172.5, -886.0 }, kind = "chairs", set = "chef", seats = 5, status = "new", lib = "the round bar stool (Julie's yes, item 10)", access = true },
+		{ id = "G13", name = "chef's counter stools, 5, facing the fire", r = { 161.5, -888.0, 172.5, -886.0 }, kind = "chairs", set = "chef", seats = 5, status = "new", lib = "5 BarStoolCandidate, in its own bright red", access = true },
 		{ id = "G14", name = "the grill line: charcoal grill, griddle, two fryers, under one black hood", r = { 161.3, -876.0, 171.5, -873.0 }, kind = "solid", status = "parts", lib = "Copper Spoon's Charbroiler, Griddle, Fryers, Hood (parts: save them as a piece)", face = "N", high = 9.0 },
 		{ id = "G15", name = "range and combi oven, side by side on the west wall", r = { 161.3, -883.5, 164.3, -876.0 }, kind = "solid", status = "have", lib = "CateringRange, CateringCombi", face = "E", high = 6.0 },
 		{ id = "G16", name = "cold room (white panels, a door on its north face)", r = { 182.8, -878.5, 189.0, -873.0 }, kind = "solid", status = "parts", lib = "Copper Spoon's WalkIns (parts)", face = "N", high = 9.0 },
-		{ id = "G17", name = "dish station (sink, dishwasher, glass racks)", r = { 178.3, -875.3, 182.8, -873.0 }, kind = "solid", status = "parts", lib = "parts; EventGlassRacks", face = "N", high = 3.6 },
-		-- the two washrooms
-		{ id = "G18", name = "two stalls (working doors)", r = { 150.5, -881.85, 154.2, -873.0 }, kind = "solid", status = "have", lib = "TCRestroomTwoStall's stalls, along the west wall", face = "E", high = 7.0 },
-		{ id = "G19", name = "vanity with two basins, hand dryer", r = { 154.5, -874.8, 160.5, -873.0 }, kind = "solid", status = "have", lib = "TCRestroomTwoStall's vanity", face = "N", high = 3.0 },
+		{ id = "G17", name = "dish station (sink, dishwasher, glass racks)", r = { 178.3, -875.3, 182.8, -873.0 }, kind = "solid", status = "parts", lib = "parts (its racks too: EventGlassRacks, 3.55 tall, would sit on it at 0.34)", face = "N", high = 3.6 },
+		-- the washroom: one wide open stall, no stall door (Julie at the Travel Center, 2026-12-25)
+		{ id = "G18", name = "one wide open stall, no stall door (its toilet on the back wall)", r = { 150.5, -878.9, 155.0, -873.0 }, kind = "solid", status = "parts", lib = "parts: the Travel Center's one open stall (restroom()), its unseen guards and CameraZone; SawyerToilet, GrabBar", face = "N", high = 7.0 },
+		{ id = "G19", name = "vanity, mirror and hand dryer", r = { 155.25, -875.1, 161.0, -873.0 }, kind = "solid", status = "have", lib = "SawyerVanity (2.9 × 2.1), as in the Travel Center's restrooms; the mirror and hand dryer from parts", face = "N", high = 3.6 },
 	},
 })
 
@@ -622,8 +627,8 @@ for _, P in PLACES do
 	print(string.format("  the guests' floor reached by a 5-wide way (the swept floor): %.0f; narrower floor left out: %.1f in %d places of 0.5 or more", sweptArea, leftOut, #pockets))
 	for _, p in pockets do print(string.format("    left out: %.1f at %s", p[1], rectText(p[2]))) end
 
-	-- 4. behind the counters and in the kitchens: a 4-wide walk, from the back door, the flaps open
-	local b4 = union(walls, solid)
+	-- 4. behind the counters and in the kitchens: a 4-wide walk, from the back door, the flaps shut
+	local b4 = union(walls, solid, gates)
 	local ok4 = G.erode(b4, math.floor((2 - 0.05) / STEP))
 	local reach4 = G.flood(ok4, G.seed(ok4, P.back.clear))
 	local swept4 = G.dilate(reach4, math.floor((2 - 0.05) / STEP))
@@ -722,7 +727,7 @@ for _, P in PLACES do
 end
 
 -- the piece lists, for the plan (paste into RESTAURANT_ROW_INTERIORS.md)
-local STATUS = { have = "have", parts = "parts", new = "**new**" }
+local STATUS = { have = "have", parts = "parts", new = "**kept**", waits = "**waits**" }
 local FACES = { N = "the square (north)", S = "the back (south)", E = "east", W = "west", ["-"] = "-" }
 print("")
 print("== The piece lists (centre x, z; size along x by along z; facing)")
@@ -764,6 +769,7 @@ local function hex(c) return string.format("#%02x%02x%02x", c[1], c[2], c[3]) en
 
 local COL = {
 	have = "#cfe8c4", haveLine = "#3f7a33", parts = "#cfe0f5", partsLine = "#2f62a8", new = "#fbd2a0", newLine = "#c46a10",
+	waits = "#ffffff", waitsLine = "#c46a10",
 	wall = "#3a3a3a", chairs = "#fff6d6", chairsLine = "#b89a3a", clear = "#2f6db5", way = "#ffe9a8", staff = "#e3e1dc",
 }
 
@@ -772,8 +778,8 @@ add(string.format('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d
 add([[<defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#b89a3a" stroke-width="1"/></pattern></defs>]])
 add(string.format('<rect width="%d" height="%d" fill="#fbfaf7"/>', W, H))
 text(32, 40, "51  Restaurant Row (site 17): the four insides, furnished (Interior Design, 2026-12-31)", 24, 'font-weight="700" fill="#1d1d1d"')
-text(32, 66, "From above, north (the square) up, drawn to size. Each place's own look; none copies The Copper Spoon. Planning only: nothing is built, generated or uploaded.", 13, 'fill="#444"')
-text(32, 86, "Green: in the library already. Blue: built from parts. Orange: generated new (Julie said yes to these on 2026-12-31, item 10; she sees each before it stays). Yellow: where the 6-wide aisles from the front door reach.", 13, 'fill="#444"')
+text(32, 66, "From above, north (the square) up, drawn to size. Each place's own look; none copies The Copper Spoon. A plan: it builds, generates and uploads nothing. Checked against the pieces in Studio, 2027-01-01.", 13, 'fill="#444"')
+text(32, 86, "Green: in the library already. Blue: built from parts. Orange: generated, kept by Julie (2026-12-31, item 14). White with an orange dash: the all-clay oven, left empty until Julie says yes. Yellow: the 6-wide aisles' reach.", 13, 'fill="#444"')
 text(32, 104, "Hatched: chairs and stools (walk-through). Dashed blue: kept clear at doors; inside each back door the 6 × 3 for deliveries. Grey: behind the counters and the kitchens.", 13, 'fill="#444"')
 
 -- the row's shell
@@ -816,7 +822,11 @@ for _, R in RESULTS do
 			local st = a.status or "parts"
 			local fill, line = COL[st], COL[st .. "Line"]
 			if a.kind == "gate" then fill = "#ffe066" end
-			rect(a.r, fill, string.format('stroke="%s" stroke-width="1"', line))
+			if st == "waits" then
+				rect(a.r, fill, string.format('stroke="%s" stroke-width="1.6" stroke-dasharray="5 3"', line))
+			else
+				rect(a.r, fill, string.format('stroke="%s" stroke-width="1"', line))
+			end
 		end
 	end
 	for _, a in P.pieces do

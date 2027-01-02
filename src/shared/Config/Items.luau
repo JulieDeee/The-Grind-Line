@@ -288,6 +288,7 @@ local WINDOW_JOBS = {
 	"OakLaneYards",
 	"BirchCourtYards",
 	"CenterOpenHouse", -- (Level 18)
+	"RowWindows",
 }
 -- (Wave A) and their own areas' jobs (Config/Jobs D)
 local BLOWER_JOBS = {
@@ -381,6 +382,9 @@ local WASHER_JOBS = {
 	"WillowYardFenceTwo",
 	"CenterClassroom", -- (Levels 16 and 18)
 	"CenterOpenHouse",
+	"MarketBikeLanePainting", -- (Levels 16 and 19) washed before they're painted
+	"BoulevardBikeLanePainting",
+	"RowBackYards", -- (Level 19)
 }
 local BROOM_JOBS = {
 	"FloorSweeping",
@@ -432,6 +436,11 @@ local BROOM_JOBS = {
 	"CenterClassroom", -- (Levels 16 to 18)
 	"CenterTestRoom",
 	"CenterOpenHouse",
+	"RowFrontWalk", -- (Level 19)
+	"CoffeeInside",
+	"BakeryInside",
+	"PiazzaInside",
+	"GrillInside",
 }
 -- (Level 13) and the painted parking spaces: a roller comes with the brush, a wider one with the Pro
 local PAINT_JOBS = {
@@ -441,6 +450,9 @@ local PAINT_JOBS = {
 	-- (Level 14) the bike lanes, and the two homes' back fences
 	"CommerceBikeLanePainting",
 	"GatewayBikeLanePainting",
+	"MarketBikeLanePainting", -- (Level 16)
+	"NorthAvenueBikeLanePainting", -- (Levels 18 and 19)
+	"BoulevardBikeLanePainting",
 	"WillowYardFenceOne",
 	"WillowYardFenceTwo",
 }
@@ -500,6 +512,12 @@ local TRASH_JOBS = {
 	"TrailGrounds", -- (Level 16)
 	"TheGreen",
 	"CenterTestRoom", -- (Level 17)
+	"CoffeeTerrace", -- (Level 18)
+	"BakeryTerrace",
+	"PiazzaTerrace",
+	"GrillTerrace",
+	"RowFrontWalk", -- (Level 19)
+	"RowBackYards",
 	"HouseCleaning",
 	"HomeCleaning",
 	"CreekTrailLeaves", -- (Level 14)
@@ -526,6 +544,7 @@ local LEVEL_15_JOBS = {
 }
 -- (Level 16) And these with its switch.
 local LEVEL_16_JOBS = {
+	"MarketBikeLanePainting",
 	"TrailGrounds",
 	"TheGreen",
 	"CenterClassroom",
@@ -535,6 +554,8 @@ local LEVEL_16_JOBS = {
 }
 -- And the ones that can't ring yet: Levels 17 to 19's, which have no switch.
 local LATER_JOBS = {
+	"NorthAvenueBikeLanePainting",
+	"BoulevardBikeLanePainting",
 	"AutoSpaContractFive",
 	"AutoSpaContractSix",
 	"AutoSpaContractSeven",
@@ -545,6 +566,17 @@ local LATER_JOBS = {
 	"TruckStopWashWhole",
 	"CenterTestRoom",
 	"CenterOpenHouse",
+	"RowWindows",
+	"CoffeeTerrace",
+	"BakeryTerrace",
+	"PiazzaTerrace",
+	"GrillTerrace",
+	"RowFrontWalk",
+	"RowBackYards",
+	"CoffeeInside",
+	"BakeryInside",
+	"PiazzaInside",
+	"GrillInside",
 }
 for _, list in
 	{
@@ -556,6 +588,7 @@ for _, list in
 		BLOWER_JOBS,
 		WASHER_JOBS,
 		BROOM_JOBS,
+		PAINT_JOBS,
 		TRASH_JOBS,
 	}
 do

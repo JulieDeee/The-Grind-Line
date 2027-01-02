@@ -1,7 +1,7 @@
 # A company: what's saved, the server's steps, and the later contracts (Department 05, 2026-12-31)
 
-**Status: a design for Gameplay to review.** No code is written. Julie approved the plan behind it the same day (`LEVEL_17_BUSINESS_PLAN.md`, section 13). **Gameplay reviews it after the live fixes and
-Level 16;** nothing here is urgent. Names in `code` are suggestions, and Gameplay owns the real ones. What the pages say is in `COMPANY_PAGES.md`.
+**Status: reviewed and built on disk by Gameplay the same day, switched off (`Levels.COMPANIES`), not in Studio.** The design is sound and built as written, but for the changes in section 8. Julie approved
+the plan behind it (`LEVEL_17_BUSINESS_PLAN.md`, section 13). What the pages say is in `COMPANY_PAGES.md`.
 
 It follows what works already: buying a home (`Data/HomeSave`, `HomeBuyingService`) for everything that's paid for, and whole properties (`Util/PropertyRules`, `PropertyService`) for the visits.
 
@@ -47,7 +47,8 @@ Companies = {
 				Week = { Id = "2026_53", Jobs = 0, In = 0, Wages = 0 },
 				Lines = {},                  -- the last 20, newest first: { At, Job, From, In, Wages }
 			},
-			Team = {},                       -- from Level 18: person id -> { At, Price, Stops, Earned }
+			Team = {},                       -- from Level 18: COMPANY_HIRING.md section 10
+			Needs = nil,                     -- only a later version writes it (hiring: 2). Section 8, 8
 		},
 	},
 }
@@ -61,7 +62,7 @@ Companies = {
 | **Everything's saved by name, never by number** (stops, contracts, customers, units) | A changed list can't mark the wrong one done |
 | **The full price is saved with each purchase** | Anything decided later about giving money back can use it |
 | **The books only record. They never pay** | The job pays, as it does today. If the books were ever wrong, no money would be |
-| **The books count each job's pay, without tips** | A contract's total does too, and wages are 60% of the pay. The Wallet lists tips on a line of their own already |
+| **The books count each job's pay, without tips** | A contract's total does too, and wages are 25% of the pay (Julie, 2027-01-01; the company keeps 75%). The Wallet lists tips on a line of their own already |
 | **"Kept" is worked out, not saved** | Two numbers can't disagree |
 | **Nothing goes on the player's attributes** | They're full, and other players could read them |
 
@@ -247,8 +248,8 @@ So I'd ask the **call** whether it's a stop ("this call is stop 2 of a visit"), 
 |---|---|---|---|---|---|
 | **Grounds** | `FernwayProperties` (first) | Mr. Langford | WillowYardsOneToThree, FourToSix, SevenToNine; then LindenCourtyard, LindenBeds, LindenParking; then TownhomeLawn, TownhomeGardens | $845, $785, $405 | 17 to 20 |
 | | `NewPark` | Mr. Langford | Park Paths, Park Lawns | $660 | 17 to 22 |
-| | `CityParks` | Ms. Tran | BandstandLawns, TrailGrounds | $780 | 17 to 20 |
-| **Cleaning** | `CommunityCenter` (first at 17) | Mr. Collins | CenterLobbyWindows, CenterClassroom, CenterTestRoom | $970 | 17 only |
+| | `CityParks` | Ms. Tran | BandstandLawns, TrailGrounds | $750 | 17 to 20 |
+| **Cleaning** | `CommunityCenter` (first at 17) | Mr. Collins | CenterLobbyWindows, CenterClassroom, CenterTestRoom | $905 | 17 only |
 | | `CommunityCenterOpenHouse` (first from 18) | Mr. Collins | CenterTestRoom, then CenterOpenHouse | $810 | 18 to 22 |
 | | `TravelCenter` | Mr. Dawson | TravelCenterInside, TravelCenterGrounds | $785 | 17 and 18 |
 | **Property** | `TownHallLanes` (first at 17 and 18) | Mrs. Bennett | TownHallGrounds, CommerceBikeLanePainting, GatewayBikeLanePainting | $630 | 17 and 18 |
@@ -262,20 +263,20 @@ this order. The customer's stars count, as for a call.
 
 | Contract | 17 | 18 | 19 | 20 |
 |---|---|---|---|---|
-| Fernway's properties | +6%, +3% | +6%, +3% | +6%, +3% | +6%, +3% |
-| The new park | +5%, +3% | | | +5%, +3% |
-| The city's parks | +7%, +4% | | | +7%, +4% |
-| The Community Center | +9%, +5% | +7%, +4% | +8%, +5% | +8%, +5% |
-| The Travel Center | +8%, +5% | +7%, +5% | | |
-| Town Hall and the bike lanes | +3%, +1% | +3%, +1% | | |
-| The creek trail and the square | +2%, 0% | | +2%, +1% | |
-| Town Hall and Bridge Square | | +5%, +2% | +5%, +3% | +5%, +3% |
+| Fernway's properties | +7%, +4% | +7%, +4% | +7%, +4% | +7%, +4% |
+| The new park | +6%, +4% | | | +7%, +4% |
+| The city's parks | +8%, +5% | | | +8%, +6% |
+| The Community Center | +9%, +6% | +9%, +6% | +9%, +6% | +10%, +6% |
+| The Travel Center | +9%, +6% | +9%, +6% | | |
+| Town Hall and the bike lanes | +5%, +2% | +4%, +2% | | |
+| The creek trail and the square | +3%, +1% | | +2%, +1% | |
+| Town Hall and Bridge Square | | +6%, +4% | +6%, +4% | +7%, +4% |
 
 (An empty box wasn't run, or can't be signed.)
 
 - **All of them stay inside what Julie was told,** 1% to 9% more, give or take a point.
 - **Tried and left out:** the corner shop's Open the Shop and Stock the Shelves ($310 a visit), because an owner would make 2% to 3% **less** than players today; and Maplewood's The Green with Park
-  Lawns and Loop ($1,000), at 7% to 11% more. Park Lawns and Loop's pay isn't settled yet either.
+  Lawns and Loop ($875 since The Green's new pay), at 7% to 11% more. Park Lawns and Loop's pay isn't settled yet either.
 - **Order inside a visit:** at the Community Center the leaves come off the front walk before it's washed. The rest go by the nearest free stop.
 - **Written already:** Fernway's, the Community Center's, Town Hall and the lanes, and the Travel Center's. **Waiting for jobs still to be built:** the new park (Level 17), the trail and the square
   (Square Wash, 17), and Town Hall and Bridge Square (Sitting Area Care, 18).
@@ -293,3 +294,60 @@ this order. The customer's stars count, as for a call.
   know,** so the real one has to be tried in Grind Line Test.
 - Two players with the same unit and the same contract.
 - **With the switch off:** nothing in `Companies` is read or written, and every call rings as it does today.
+
+## 8. What's built, and what changed from the design (Gameplay, 2026-12-31)
+
+| File | What it is |
+|---|---|
+| `Config/Companies` | The kinds, the ready names, the nine contracts, every stop's short name, the prices, the call, the greetings |
+| `Util/CompanyRules` | Every rule, and the save put right each time it's read. No Roblox in it |
+| `Services/CompanyService` | The steps, the name filter, Mr. Langford's call, the desks, what the phone is told |
+| `CallService`, `JobService` | The mark on the call (`visit`), in place of `stopOf`; the books in the same save update that counts the job |
+| `PropertyService`, `MessageService`, `EconomyService` | A property under contract doesn't ring; one thank-you a visit; today's company name in the Wallet's lines |
+| `tests/company.luau` | 21 tests: section 7's list, on the game's own jobs, calls, properties and money |
+| `tests/companyserver.luau` | Now the real service, so Department 12's 32 page tests run on it |
+
+**The answers to section 1:** 1 yes; 2 a mark on the call; 3 yes; 4 as proposed (an even split goes to the first kind, so the Travel Center's windows are Cleaning); 5 yes; 6 as listed.
+
+**The save and version 174.** Nothing is saved before a player answers Mr. Langford or registers, and there's no new save version. Version 174 never reads `Companies` and hands it back as it was. It pays and
+counts a contract's job as an ordinary one; only the wait and the books stand still meanwhile.
+
+**Changed or added**
+
+1. **Roblox checks one typed name a minute for each player.** So there's one more refusal, `Soon`: "You can check another name in 40 seconds, or pick a ready one". **Approved by Julie, 2027-01-01** (item 18).
+2. **`Ended`** is saved beside `Finished`, because "ended once" had no place. The first contract is alone until that kind's first one was finished or ended. Leaving the last visit counts as ending it.
+3. **Anything unknown leaves the whole company alone,** not just that part: every step is refused, no job counts, and the phone says it's safe.
+4. **Shorter stop names** in the contracts' lists, 26 letters at the most ("Restrooms, store, windows"). **Approved by Julie, 2027-01-01** (item 18).
+5. **A whole property with a stop under contract** doesn't ring, isn't at Mr. Langford's desk and can't be called back. At his desk he then says today's "Nothing needs doing right now" line.
+6. **An order inside a visit is preferred, never a must:** if the first stop is taken, the other one may start. The Travel Center's inside goes before its forecourt, as the leaves do before the wash.
+7. **If the books ever failed,** the job still ends and is paid once. The stop then isn't ticked off.
+8. **A number in the save, `Needs`** (built 2026-12-31, Executive Development's yes). `Companies.SAVE` is how much of a company this server knows: 1 today. A later version that saves more writes its own number on the
+   company and raises `SAVE`; a server that knows less then leaves that company alone, as in 3. Nothing writes it today.
+9. **A kind is at the registration desk only when this player could sign one of its contracts** (built 2026-12-31, Executive Development's yes). "First contract" names the one they'd really be offered.
+   - A kind that opens later shows its small line only if it will have a contract at its level. **So "Car Care · Level 18" isn't there until Car Care's contracts are written and their jobs are open.**
+   - An owner's own kind always stays in the list. Changing to another kind follows the same rule.
+   - Stars count too: the Community Center asks for 3.
+   - With only Level 16's jobs open, a player at 19 or 20 would find Grounds Care alone. Cleaning and Property Care need Level 17's jobs there.
+
+**Not there yet**
+
+- **The units.** Until they're built `places.unit` is missing. World adds a service point at each door: `PlaceId = "BusinessUnits"`, `Service = "Unit1"` to `"Unit6"`.
+  - **Names agreed with World (2026-12-31), for its builder plan.** One point at each front door, none at the staff door. Door leaves: Models tagged `UnitDoor` (`Unit`, `Door` = "Front" or "Staff", `OpenAngle`;
+    a `Hinge` and a `Slab` in each), swinging in. The sign: a part `UnitSign`, tagged so too, with SurfaceGui `Sign` and TextLabel `Name`. The unit's Model is tagged `BusinessUnit`, its floor `UnitFloor`.
+  - **Not `HomeDoor`:** `InteriorDraw` looks for that tag. **Not `Door`:** `DoorService` opens those for everybody.
+  - **Still to write:** the owner's door, the sign's name and the unit's own inside. "Look at this unit" must then go for that unit's owner, on their own screen: it stands beside the door's own "Open", and Roblox shows one of the two.
+- **Hiring (Level 18).** Only the employee's share (25%, the company 75%, since 2027-01-01), the $315 limit a stop and the place in the save. The design is `COMPANY_HIRING.md`. Gameplay has read it: it can be built, with changes sent to Department 05.
+- **Car Care (Level 18)** has no contracts and no ready names. It shows as "Opens at Level 18" before that, and isn't offered from 18 on until it has them.
+- **Contracts waiting for jobs:** the new park, the trail and the square, and Town Hall and Bridge Square have jobs that aren't built; the Community Center's two wait for Level 17's and 18's jobs. Each one is offered by
+  itself once its jobs can ring. Ready with Level 16 open: Fernway's, the city's parks, the Travel Center, Town Hall and the lanes.
+- **The helper** comes along on whole properties' stops. Fernway's contract is made of those, so the helper comes there too, and on no other contract (`HelperService` looks at the job's `stopOf`).
+- **Contacts, fixed by Department 12** (on main since 45c1807b): a call's "what it paid" looked for "Job: Lawn Mowing", and a job in the company's books reads "Job, Long Lawn Company: Lawn
+  Mowing". So that call showed the standard pay, without the tip.
+
+**For Gameplay, from that reading**
+
+- **Built:** the number in the save and the rule for the desk, 8 and 9 above.
+- **With hiring:** raise `Companies.SAVE` to 2, and write `Needs = 2` at the first hire.
+- **With Car Care's contracts** (not built): `CompanyService`'s `nearestFree` must ask `JobService.carsReady`, and the stop must hold its cars (`chooseCars`), as a call does. None of the nine contracts today has such a job.
+
+**Before it opens:** its own Studio turn, switched off; then played with the switch on, with two players; and the real name filter tried in Grind Line Test.

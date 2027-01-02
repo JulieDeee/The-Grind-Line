@@ -125,6 +125,7 @@ until she does.
 | Jobs have fixed payments, balanced on the work, its difficulty and typical travel. Delivery driving is part of the pay. The quality tips stay. The travel allowance and the new-customer bonus are removed completely | Julie's directive, 2026-12-19 |
 | Rolling six-level eligibility: offers come only from the player's level and the five below it. It's permanent and configurable | Julie's directive, 2026-12-19 |
 | The first ten levels stay easy and rewarding; from Level 11 progression is more substantial. Level 11 to 12 needs 3,000 XP | Julie's directive, 2026-12-19 |
+| A level's XP after 16 = the hours it should take, times the XP an hour a player can earn there with everything game cash has opened. 9,000, 10,500, 13,000, 14,000 and 17,000 for Levels 16 to 21; the last is worked out again with Level 20 (`XP_STEPS_PROPOSAL.md`) | Julie, 2027-01-01, item 17 |
 | Banked XP: XP earned at a district's cap carries to the next district's first level, never further | Roadmap section 10, approved |
 | Registration and licensing happen at the Westbridge Enterprise Center. Site 25 keeps the business bank and co-working | `docs/world/ENTERPRISE_CENTER_PLAN.md`, decision 5, 2026-12-19 |
 | The Business District's outer walls are built now, without waiting for business design | Roadmap, "Approved by Julie", 2026-12-19 |
@@ -144,7 +145,7 @@ until she does.
   - **Catalog entries** priced in hours of play: `BusinessRegistration` (15), `BusinessAccount`,
     `EmployeeHire` (16), `FixedContract` and `BidContract` (17), `SecondBusiness` (18),
     `ServiceAgreement` (19), `BusinessUpgrade` (20).
-  - **Rules:** a 60% employee share; the owner's income capped by the work available; contracts
+  - **Rules:** a 60% employee share (25% since 2027-01-01, Julie); the owner's income capped by the work available; contracts
     with no deposit and bids within 80–120%; a separate, private business account with free
     transfers; several professions and businesses allowed.
   - **Its state:** no game code reads it yet, and the offline tests in `tests/run.luau` check its
@@ -184,7 +185,7 @@ ready.
 
 1. **When employees work.** Recommended: only while the owner is in the game. Offline income stays
    deferred, as the approved guideline says.
-2. **Owner XP from employees' jobs.** Recommended: none. The owner earns business reputation
+2. **Owner XP from employees' jobs.** (Decided by Julie, 2027-01-01: the job's full XP.) Recommended then: none. The owner earns business reputation
    instead, so levels can't be bought by hiring.
 3. **How employees appear.** Recommended: they work out of sight, with a summary of their finished
    jobs, first. Visible characters come later where phones can afford them.
@@ -347,7 +348,7 @@ The eight parts Julie listed:
      calls).
 5. **Employees and wages** (Enterprise Center, desk 5).
    - An employee is hired once and takes the business's jobs.
-   - They're paid a share of each job **they finish** (proposed 60%) and nothing while idle, so
+   - They're paid a share of each job **they finish** (25% since 2027-01-01, Julie) and nothing while idle, so
      hiring can never lose money.
    - The owner's income from staff can't grow past the work available, so it can't compound.
 6. **Equipment and vehicle assignments.**
@@ -388,7 +389,7 @@ re-measured from real Level 11 and 12 play before anything is approved.
 | Business expansion | 20 | 10–15 h | $90,000–135,000 |
 
 The rules that go with them:
-- **Employees** get 60% of each job they finish, and the owner keeps 40%.
+- **Employees** get 25% of each job they finish, and the owner keeps 75% (Julie, 2027-01-01).
 - **Contracts:** no deposits, bids within 80–120%, and a missed visit is unpaid.
 - **Running costs and offline income** are off ($0) until Julie decides (decisions 1 and 5).
 - **Contract and employee jobs have fixed payments,** set per job like Level 11's.
@@ -400,7 +401,7 @@ None of these blocks Level 11 or 12.
 | # | Decision | Options | Recommendation |
 |---|---|---|---|
 | 1 | When employees work | **A:** only while the owner is in the game. **B:** offline too (offline income) | **A** (the approved guideline defers offline income) |
-| 2 | Whether the owner gets XP from employees' jobs | **A:** none; the owner earns business reputation instead. **B:** a small share, set on its own | **A**: levels can't be bought by hiring |
+| 2 | Whether the owner gets XP from employees' jobs | **A:** none; the owner earns business reputation instead. **B:** a small share, set on its own | **A**: levels can't be bought by hiring. (Julie, 2027-01-01: the job's full XP) |
 | 3 | How employees appear | **A:** they work out of sight, and a summary shows their finished jobs. **B:** they're visible characters at the jobs | **A** first; B where phones can afford it |
 | 4 | Players hiring other players | Later, after the multiplayer tests, or never | Later |
 | 5 | Running costs (rent, fuel, maintenance, insurance) | Stay off until the housing and vehicle economies are set, or design them now | Stay off |

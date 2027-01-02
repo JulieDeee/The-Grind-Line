@@ -47,6 +47,8 @@ export type World = {
 	porch: ((from: Point, to: Point) -> { before: { Point }, after: { Point }, whole: boolean }?)?,
 	-- and a route the search made over one, led round it
 	round: ((from: Point, points: { Point }) -> { Point })?,
+	-- (2027-01-01) the two ends of an open doorway the search takes for a wall, this side's first, if it's in the way
+	doorway: ((from: Point, to: Point) -> (Point?, Point?))?,
 }
 export type Plan = {
 	points: { Point },
@@ -411,6 +413,33 @@ local function search(world: World, from: Point, target: Point, via: Point?): Pl
 	return { points = GuideRoute.line(from, target), whole = false, straight = true }
 end
 
+-- To the doorway on this side, straight through it, and on from the other (each its own route). A player already in
+-- the doorway isn't led back to this side of it.
+local function throughDoorway(world: World, from: Point, target: Point, near: Point, far: Point): Plan?
+	local points: { Point } = { from }
+	local straight = false
+	if apart(from, far) > apart(near, far) then
+		local first = GuideRoute.plan(world, from, near)
+		if not first then
+			return nil
+		end
+		straight = first.straight
+		table.move(first.points, 1, #first.points, 2, points)
+		if apart(points[#points], near) > 0.5 then
+			table.insert(points, near)
+		end
+	end
+	table.insert(points, far)
+	local rest = GuideRoute.plan(world, far, target)
+	if not rest then
+		return nil
+	end
+	points = GuideRoute.fill(points)
+	table.remove(points, 1) -- (where the player is)
+	table.move(rest.points, 1, #rest.points, #points + 1, points)
+	return { points = points, whole = rest.whole and not straight, straight = straight or rest.straight }
+end
+
 -- The dots' points from the player to the job. `via`: the place found last time for this job, tried
 -- first (one search, not all of them again). Nil if the guide has moved on meanwhile.
 -- Onto a porch and off it by its steps, as the world tells it; the search does the rest, from the steps or to them.
@@ -427,6 +456,12 @@ function GuideRoute.plan(world: World, from: Point, target: Point, via: Point?):
 			end
 		end
 		return plan
+	end
+	if world.doorway then
+		local near, far = world.doorway(from, target)
+		if near and far then
+			return throughDoorway(world, from, target, near, far)
+		end
 	end
 	local way = if world.porch then world.porch(from, target) else nil
 	if not way then

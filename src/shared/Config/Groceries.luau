@@ -327,6 +327,23 @@ Groceries.ORDERS = {
 		slotName = "route",
 		pickupName = "Precision Auto Spa's reception",
 	},
+	-- (Level 18) Restaurant Row's two rounds
+	RestaurantRowRound = {
+		at = { -511, 0.8, -475.5 }, -- Westbridge Produce's order pickup
+		shelf = { -511, 4.25, -480.4 },
+		carry = "HartwellBox",
+		scale = 1.3,
+		slots = 6,
+		slotName = "route",
+	},
+	MealsOut = {
+		at = { 114, 0.8, -887.6 }, -- Piazza Kitchen: the guests' side of the counter beside the pizza bar
+		shelf = { 113.75, 4.6, -884.75 },
+		carry = "CakeBox", -- a plain white box
+		scale = 1.1,
+		slots = 6,
+		slotName = "route",
+	},
 } :: { [string]: Order }
 
 -- What an order from a shop holds while it's out (the shop's own orders, not its whole property).

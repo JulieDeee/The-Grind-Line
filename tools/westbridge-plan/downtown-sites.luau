@@ -85,10 +85,16 @@ local CARE = {
 local YARD = { x0 = -189, x1 = -139, z0 = -718, z1 = -696, fence = 5, gateIn = -180, gateOut = { -143, -696 } }
 local DOGPATH = { x0 = -146, x1 = -140, z0 = -696, z1 = -673 } -- option A: to the Commons Loop (Gameplay: the gate and the path 6 wide)
 local DOGWAIT = { A = { -146, -702, -140, -696 }, B = { -144.4, -748, -138.4, -742 } } -- (Gameplay) 6 x 6 where two dogs wait: by the walk-out gate, or beside the front door (not in its way)
-local PARK18 = { x0 = -137, x1 = -94, z0 = -742, z1 = -696, aisle = { -121, -109 }, stallEnd = -706 }
--- (Gameplay) one bay of 11 x 22 for the daycare's deliveries and the bank's courier, beside the drive (two west stalls give way)
-local BAY18 = { x0 = -132, x1 = -121, z0 = -724, z1 = -702 }
-local CARE_STAFF = { -727, -723 } -- the daycare's staff door on its east wall, 4 wide, 8 from the bay
+-- The car park as Julie approved it (2026-12-31, "Yes, five spaces", APPROVALS_2026-12-31.md item 15): Transportation &
+-- Logistics' plan A (BANK_AND_DAYCARE_VANS.md). As first drawn, parked cars stood in the drive of 12 and the cargo van
+-- couldn't reach the bay. Now: the drive 16 wide (4 more on its west side), its two corners at Commerce Way cut back 4;
+-- one drop-off space, parallel to the drive along the daycare's walk; the bay at the car park's end. Deliveries back in
+-- from Commerce Way and drive out forwards. The east row's four stalls stay.
+local PARK18 = { x0 = -137, x1 = -94, z0 = -742, z1 = -696, aisle = { -125, -109 }, stallEnd = -706, mouth = 4 }
+local DROP18 = { x0 = -137, x1 = -129, z0 = -742, z1 = -725 } -- the drop-off space, a car parked along the drive
+-- (Gameplay) one bay of 11 x 22 for the daycare's deliveries and the bank's courier, at the car park's end
+local BAY18 = { x0 = -132, x1 = -121, z0 = -718, z1 = -696 }
+local CARE_STAFF = { -727, -723 } -- the daycare's staff door on its east wall, 4 wide, about 10 from the bay
 local DOOR_MIN = 4 -- (Gameplay) every door a job goes through is 4 wide (the guide's usual search needs 3.5); the bank's courier door stays 3, the wall ends there
 local BANK_COURIER = { -706, -703 } -- the bank's courier door on its west wall, by the strongroom, off the turning space
 local POOLPAD = { -181.5, -705, -170.5, -697 } -- (Gameplay) paving round the splash pool: the yard washer's place
@@ -192,13 +198,19 @@ check(BANK.x1 <= S18.x1 and CARE.x0 >= S18.x0 and YARD.x0 >= S18.x0 and YARD.z1 
 check(YARD.x1 < PARK18.x0, "the yard keeps clear of the car park")
 for _, l in LAMPS18 do
 	check(l[1] < PARK18.aisle[1] - 3 or l[1] > PARK18.aisle[2] + 3, "a moved lamp keeps clear of the car park's drive")
+	-- where it stands now too (on the walk, 0.7 from the road): clear of the drive's cut corners
+	check(l[1] + 0.6 <= PARK18.aisle[1] - PARK18.mouth - 2 or l[1] - 0.6 >= PARK18.aisle[2] + PARK18.mouth + 2,
+		"a lamp keeps 2 clear of the drive's cut corners")
 	check(l[1] < BANK.porch[1] - 3 or l[1] > BANK.porch[2] + 3, "a moved lamp keeps clear of the bank's porch")
 end
-local stalls18 = 2 + 4 -- the west row's two drop-off stalls (the bay takes the other two), the east row's four
-check(BAY18.x0 >= PARK18.x0 and BAY18.x1 == PARK18.aisle[1] and BAY18.z0 >= PARK18.z0 + 18 and BAY18.z1 <= PARK18.z1, "the delivery bay is beside the drive, behind the two drop-off stalls")
+local stalls18 = 1 + 4 -- the drop-off space along the daycare's walk, the east row's four
+check(BAY18.x0 >= PARK18.x0 and BAY18.z1 == PARK18.z1 and BAY18.z0 >= DROP18.z1 + 5, "the delivery bay is at the car park's end, south of the drop-off space")
+check(DROP18.x0 >= PARK18.x0 and DROP18.x1 <= PARK18.aisle[1] - 4 and DROP18.z1 - DROP18.z0 >= 15.87 + 1 and DROP18.x1 - DROP18.x0 >= 7.38 + 0.5,
+	"the drop-off space takes the library's SUV (15.87 x 7.38) along the drive, clear of it")
 check(BAY18.z1 - BAY18.z0 >= PICKUP.len + 0.5 and BAY18.x1 - BAY18.x0 >= VAN.w + 2, "a van or a pickup fits the delivery bay")
-check(CARE_STAFF[1] >= CARE.z0 and CARE_STAFF[2] <= CARE.z1 and CARE_STAFF[1] < BAY18.z1 and CARE_STAFF[2] > BAY18.z0 - 3, "the daycare's staff door faces the bay")
-check(BANK_COURIER[1] >= BANK.z0 and BANK_COURIER[2] <= BANK.z1 and BANK_COURIER[1] >= PARK18.stallEnd, "the bank's courier door opens off the turning space")
+local toStaff = math.sqrt((BAY18.x0 - CARE.x1) ^ 2 + (BAY18.z0 - CARE_STAFF[2]) ^ 2) -- the bay's corner to the door
+check(CARE_STAFF[1] >= CARE.z0 and CARE_STAFF[2] <= CARE.z1 and toStaff <= 11, "the daycare's staff door is about 10 from the bay")
+check(BANK_COURIER[1] >= BANK.z0 and BANK_COURIER[2] <= BANK.z1 and BANK_COURIER[1] >= PARK18.stallEnd, "the bank's courier door opens off the car park's end")
 check(DOGPATH.x1 - DOGPATH.x0 >= 6, "option A's gate and path are 6 wide")
 check(CARE_STAFF[2] - CARE_STAFF[1] >= DOOR_MIN, "the daycare's staff door is 4 wide")
 local wb = DOGWAIT.B
@@ -209,7 +221,7 @@ check(wa[1] >= YARD.x0 and wa[3] <= YARD.x1 and wa[2] >= YARD.z0 and wa[4] <= YA
 check(POOLPAD[1] <= -176 - 2.6 - 1 and POOLPAD[3] >= -176 + 2.6 + 1 and POOLPAD[2] <= -701 - 2.6 - 1 and POOLPAD[4] >= -701 + 2.6 + 1 and POOLPAD[4] <= YARD.z1, "the paved pad goes round the splash pool")
 for _, b in BOWLS do check(b[2] + 0.6 + 3 <= -712, "a bowl has 3 clear before it, short of the ramp") end
 print(string.format("  bank %d x %d x %d; daycare %d x %d x %d; yard %d x %d, fenced %d high", BANK.x1 - BANK.x0, BANK.z1 - BANK.z0, BANK.h, CARE.x1 - CARE.x0, CARE.z1 - CARE.z0, CARE.h, YARD.x1 - YARD.x0, YARD.z1 - YARD.z0, YARD.fence))
-print(string.format("  car park: %d stalls (2 for the daycare's drop-off, 1 accessible) and a delivery bay of %d x %d, drive %d wide, turning space %d deep", stalls18, BAY18.x1 - BAY18.x0, BAY18.z1 - BAY18.z0, PARK18.aisle[2] - PARK18.aisle[1], PARK18.z1 - PARK18.stallEnd))
+print(string.format("  car park: %d spaces (1 for the daycare's drop-off, 1 accessible) and a delivery bay of %d x %d at the end, %.1f from the daycare's staff door; drive %d wide, its corners cut %d", stalls18, BAY18.x1 - BAY18.x0, BAY18.z1 - BAY18.z0, toStaff, PARK18.aisle[2] - PARK18.aisle[1], PARK18.mouth))
 print(string.format("  option A, the dogs' path to the Commons Loop: %d wide, %d long", DOGPATH.x1 - DOGPATH.x0, DOGPATH.z1 - DOGPATH.z0))
 
 print("The small business premises")
@@ -231,6 +243,41 @@ check(LANDING.x[1] <= DOORW[1] - 3 and LANDING.x[2] >= DOORW[2] + 3, "each landi
 for _, px in PLANTERS22 do check(px + 1.2 <= LANDING.x[1] or px - 1.2 >= LANDING.x[2], "the planters keep clear of the landing") end
 for _, t in STRIP_TREES do for _, l in STRIP_LAMPS do check(math.abs(t - l) >= 10, "the strip's lamps keep clear of its trees") end end
 check(STRIP_CROWN >= VAN_H + 2, "the strip's maples keep their leaves 2 above a van in row B")
+
+-- What the game looks for (section 3.6; Gameplay, 2026-12-31): one door point a unit, the working leaves, the sign
+do
+	local REACH, NEAR = 8, 14 -- Config/Companies: the button shows from 8, the card works to 14
+	local POINT = { x = 15, z = -794, half = 2, y0 = 0.8, y1 = 6.8 } -- ServicePoint, PlaceId "BusinessUnits"
+	local LEAVES = { west = { 12.5, 14.95 }, east = { 15.05, 17.5 } } -- the front double door's two leaves, 0.1 apart (Gameplay: DoorPairs pairs up to 0.3, and 0.3 itself rounds over)
+	local HINGES = { 12.5, 17.5 } -- the middle of each leaf's Hinge, on its outer edge: DoorPairs measures from there
+	local STAFF = { 23, 27, hinge = 27 } -- the staff door in the back wall, hinged at its east side
+	local WASH = { x = { 0.5, 9.5 }, z = { UNITS.back + 0.4, UNITS.back + 9.4 } } -- the washroom and tea point
+	local SIGN = { w = 26, h = 2.4, margin = 0.2 }
+	local NAMES = { "BusinessUnits", "Unit1", "Unit6", "Front", "Staff" }
+	print(string.format("  door points at +%d, z %d, 30 apart (button %d, card %d); front leaves %.2f long, %.2f apart", POINT.x, POINT.z, REACH, NEAR, LEAVES.west[2] - LEAVES.west[1], LEAVES.east[1] - LEAVES.west[2]))
+	check(POINT.x - POINT.half >= LANDING.x[1] and POINT.x + POINT.half <= LANDING.x[2], "each door point stands on its landing")
+	check(POINT.z - POINT.half >= FWALK[1] and POINT.z + POINT.half <= FWALK[2], "and on the front walk, outside the door")
+	check(math.abs((POINT.y0 + POINT.y1) / 2 - (POINT.y0 + 3)) < 0.01, "its middle about 3 above the landing")
+	check(UNITS.w >= 2 * NEAR, "no unit's card reaches the next unit's door point")
+	check(UNITS.w >= 2 * REACH, "nor does its button")
+	check(LEAVES.west[1] == DOORW[1] and LEAVES.east[2] == DOORW[2], "the two leaves fill the double door")
+	check(LEAVES.east[1] - LEAVES.west[2] <= 0.2 + 1e-6, "the leaves' free edges are 0.2 apart at the most")
+	check(HINGES[1] == LEAVES.west[1] and HINGES[2] == LEAVES.east[2], "each Hinge's middle is on its leaf's outer edge")
+	for i = 1, 6 do -- DoorPairs' distance at each unit's real x, hinge to hinge less the two leaves
+		local x0 = UNITS.x0 + (i - 1) * UNITS.w
+		local gap = (x0 + HINGES[2]) - (x0 + HINGES[1]) - (LEAVES.west[2] - LEAVES.west[1]) - (LEAVES.east[2] - LEAVES.east[1])
+		check(gap < 0.3 - 0.1, "Unit " .. i .. "'s leaves pair as one door, well inside DoorPairs' 0.3")
+	end
+	for _, l in LEAVES do check(l[2] - l[1] <= 3, "a front leaf swings inside the 3 kept clear") end
+	check(STAFF[2] - STAFF[1] >= 4 and STAFF.hinge == STAFF[2], "the staff door is 4 wide, hinged at its east side")
+	check(UNITS.w - STAFF.hinge >= 2, "its open leaf stands clear of the east wall")
+	local staffClear = { x = { STAFF[1], STAFF[2] }, z = { UNITS.back, UNITS.back + (STAFF[2] - STAFF[1]) + 3 } }
+	check(staffClear.x[1] >= WASH.x[2] or staffClear.z[1] >= WASH.z[2], "the staff door's swing and 3 beyond miss the washroom")
+	check(DOORW[1] >= WASH.x[2] or UNITS.front - 3 >= WASH.z[2], "the 3 inside the front door miss the washroom")
+	check(STAFF[1] >= 20, "the staff door stays clear of the roller door (+10 to +20)")
+	check(SIGN.w - 2 * SIGN.margin > 0 and math.abs((SIGN.w - 2 * SIGN.margin) / SIGN.w - 0.985) < 0.001 and math.abs((SIGN.h - 2 * SIGN.margin) / SIGN.h - 0.833) < 0.001, "the sign's label fills the panel but for 0.2")
+	for _, n in NAMES do check(#n <= 50, "attribute strings stay inside Roblox's 50") end
+end
 print(fails == 0 and "All checks pass." or (fails .. " checks FAIL."))
 
 ----------------------------------------------------------------------------------------------------
@@ -918,9 +965,15 @@ do
 	p.rect(BANK.x0, BANK.z1, BANK.x1, S18.z1, "#7fa35d")
 	-- the car park
 	p.rect(PARK18.x0, PARK18.z0, PARK18.x1, PARK18.z1, C.asphalt)
-	p.rect(PARK18.aisle[1], COMMERCE.south[1], PARK18.aisle[2], PARK18.z0, C.asphalt)
-	p.rect(PARK18.x0, PARK18.stallEnd, PARK18.x1, PARK18.z1, "url(#hatchw)", 'opacity="0.35"')
-	p.text((PARK18.aisle[1] + PARK18.aisle[2]) / 2, (PARK18.stallEnd + PARK18.z1) / 2, "turning space", 8, 'fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke"')
+	-- the drive: Commerce Way's sidewalk runs straight across it in its own material, its kerb sloped, 4 wider each side
+	p.rect(PARK18.aisle[1], COMMERCE.south[2], PARK18.aisle[2], PARK18.z0, C.asphalt)
+	local m = PARK18.mouth
+	p.rect(PARK18.aisle[1] - m, COMMERCE.south[1], PARK18.aisle[2] + m, COMMERCE.south[1] + 2, "#b5b8bd")
+	p.poly({ { PARK18.aisle[1] - m, COMMERCE.south[1] }, { PARK18.aisle[1], COMMERCE.south[1] }, { PARK18.aisle[1], COMMERCE.south[1] + m } }, "#b5b8bd")
+	p.poly({ { PARK18.aisle[2] + m, COMMERCE.south[1] }, { PARK18.aisle[2], COMMERCE.south[1] }, { PARK18.aisle[2], COMMERCE.south[1] + m } }, "#b5b8bd")
+	p.rect(CARE.x1, PARK18.z0, PARK18.x0, CARE.z1, C.walk) -- the daycare's walk, along its east wall
+	p.rect(BAY18.x1, PARK18.stallEnd, PARK18.x1, PARK18.z1, "url(#hatchw)", 'opacity="0.35"')
+	p.text((BAY18.x1 + PARK18.x1) / 2, (PARK18.stallEnd + PARK18.z1) / 2, "the end: to the courier door", 8, 'fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke"')
 	p.rect(BANK.x0 - 0.6, BANK_COURIER[1], BANK.x0 + 0.6, BANK_COURIER[2], "#ffffff", 'stroke="#333" stroke-width="1"') -- the bank's courier door
 	p.text(BANK.x0 - 6.5, (BANK_COURIER[1] + BANK_COURIER[2]) / 2, "courier door", 7.5, 'fill="#333"')
 	-- (Gameplay) the delivery bay, 11 x 22, beside the drive: the daycare's food and bedding, the bank's courier
@@ -930,17 +983,20 @@ do
 		local bx, bz = (BAY18.x0 + BAY18.x1) / 2, (BAY18.z0 + BAY18.z1) / 2
 		p.text(bx, bz, "delivery bay 11 × 22", 8, 'fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke" transform="rotate(-90 ' .. string.format("%.1f %.1f", p.X(bx), p.Y(bz)) .. ')"')
 	end
-	p.rect(CARE.x1, CARE_STAFF[1] - 1, BAY18.x0, CARE_STAFF[2] + 1, C.walk) -- the walk from the bay to the daycare's staff door
-	for side = 1, 2 do
-		local xa, xb = if side == 1 then PARK18.x0 + 1 else PARK18.aisle[2], if side == 1 then PARK18.aisle[1] else PARK18.x1 - 1
-		for k = 0, (side == 1 and 1 or 3) do
-			local za = PARK18.z0 + k * 9
-			p.rect(xa, za, xb, za + 9, "none", 'stroke="#ffffff" stroke-width="1.2"')
-			if side == 1 and k < 2 then p.text((xa + xb) / 2, za + 4.5, "drop-off", 8, 'fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke"') end
-			if side == 2 and k == 0 then p.rect(xa + 1, za + 1, xb - 1, za + 8, C.accessible, 'opacity="0.8"') end
-		end
+	-- from the bay to the daycare's staff door, about 10
+	p.line({ { BAY18.x0, BAY18.z0 + 1 }, { CARE.x1 + 1.5, BAY18.z0 + 1 }, { CARE.x1 + 1.5, (CARE_STAFF[1] + CARE_STAFF[2]) / 2 } }, "#2f6db5", 1.5, 'stroke-dasharray="4 3"')
+	-- the drop-off space along the daycare's walk, and the east row's four stalls (the first accessible)
+	p.rect(DROP18.x0, DROP18.z0, DROP18.x1, DROP18.z1, "none", 'stroke="#ffffff" stroke-width="1.2"')
+	do
+		local dx, dz = (DROP18.x0 + DROP18.x1) / 2, (DROP18.z0 + DROP18.z1) / 2
+		p.text(dx, dz, "drop-off", 8, 'fill="#ffffff" stroke="#6f6f73" stroke-width="2" paint-order="stroke" transform="rotate(-90 ' .. string.format("%.1f %.1f", p.X(dx), p.Y(dz)) .. ')"')
 	end
-	p.arrow(-117, -752, -117, -744) p.arrow(-113, -744, -113, -752)
+	for k = 0, 3 do
+		local xa, xb, za = PARK18.aisle[2], PARK18.x1 - 1, PARK18.z0 + k * 9
+		p.rect(xa, za, xb, za + 9, "none", 'stroke="#ffffff" stroke-width="1.2"')
+		if k == 0 then p.rect(xa + 1, za + 1, xb - 1, za + 8, C.accessible, 'opacity="0.8"') end
+	end
+	p.arrow(-121, -752, -121, -744) p.arrow(-113, -744, -113, -752)
 	-- the daycare and its yard
 	p.rooms(CARE.rooms, { CARE.x0, CARE.z0, CARE.x1, CARE.z1 }, "#f4f2ec")
 	p.rect(CARE.door - 2.5, CARE.z0 - 0.6, CARE.door + 2.5, CARE.z0 + 0.6, "#ffffff", 'stroke="#333" stroke-width="1"')
@@ -974,7 +1030,7 @@ do
 	-- job markers
 	p.tag(-70, -745, "W") p.tag(-172, -745, "W")
 	p.tag(-40, -745, "S") p.tag(-160, -706, "S")
-	p.tag(-135.5, -724.5, "D")
+	p.tag(-134.5, -721.5, "D")
 	p.tag(-136.5, -690, "DG", C.job) p.tag(-186, -699, "DG", C.job)
 	p.tag(-98, -699, "B")
 	p.tag(-60, -728, "I")
@@ -990,7 +1046,7 @@ do
 		{ "W", { "Windows", "the bank's lower panes, to 11.6 under a bronze bar", "(the arches above are their own pieces and stay", "clean); the daycare's long windows, washed from", "the paved front" } },
 		{ "S", { "Sweeping", "the bank's forecourt and corner; the front strip;", "leaves in the yard" } },
 		{ "I", { "Inside", "sweeping the banking hall (its queue posts", "walk-through)" } },
-		{ "D", { "Deliveries", "one bay of 11 × 22 beside the drive: the daycare's", "food and bedding to its staff door, 8 away; the", "bank's courier to its side door, across the end" } },
+		{ "D", { "Deliveries", "one bay of 11 × 22 at the car park's end, backed into", "from Commerce Way: the daycare's food and bedding to", "its staff door, about 10 away; the bank's courier to", "its side door, across the end" } },
 		{ "DG", { "Dogs", "walk two dogs to the Commons and back; they wait", "on a clear 6 × 6 (A: by the walk-out gate; B: beside", "the front door); fill the bowls (3 clear before each);", "hose the paved pad round the splash pool" } },
 		{ "B", { "Bins", "a bin store at the car park's end (no job yet)" } },
 	}, 11.5)
@@ -998,8 +1054,8 @@ do
 	sh.text(lx, y, "The dogs' way in and out", 14, 'font-weight="700"')
 	y = sh.lines(lx, y + 20, {
 		"Dogs come and go through the reception:",
-		"owners park in the two drop-off stalls by",
-		"the door. Inside, two gates in a row lead",
+		"owners park in the drop-off space by the",
+		"door. Inside, two gates in a row lead",
 		"to the yard, so no dog slips out (collected",
 		"in the yard, no job uses them).",
 		"~ Julie's choice: the walk to the Commons",
@@ -1020,9 +1076,9 @@ do
 		"behind them, as agreed on 2026-12-24 (the",
 		"bank's one 2 west, before a pier, not a",
 		"window).",
-		"The car park's drive crosses the south",
-		"sidewalk (a dropped kerb). The greybox",
-		"block is set aside, not deleted.",
+		"The south sidewalk runs straight across",
+		"the car park's drive, its kerb sloped. The",
+		"greybox block is set aside, not deleted.",
 	}, 11.5, 16)
 
 	-- the front on Commerce Way (looking south: the bank on the left)
@@ -1073,10 +1129,16 @@ do
 	-- the car park's entrance, its cars, the moved lamps
 	e.box(PARK18.x0, PARK18.aisle[1], 0, 1.6, "#5d7f45", 'rx="3"')
 	e.box(PARK18.aisle[2], PARK18.x1, 0, 1.6, "#5d7f45", 'rx="3"')
-	e.car(-128, "#8a2f2f", 14) e.car(-102, "#2f3f5a", 14)
-	e.box(-123.6, -123.2, 0, 7.2, "#2b2b2e")
-	e.box(-125.2, -121.6, 6.2, 8.4, C.accessible)
-	e.text(-123.4, 7.3, "P", 11, 'fill="#ffffff" font-weight="700"')
+	-- the drop-off car stands along the drive (seen end on); the east row's cars nose in (seen side on)
+	e.box(DROP18.x0 + 0.3, DROP18.x1 - 0.3, 0.7, 3.6, "#8a2f2f", 'rx="2"')
+	e.poly({ { DROP18.x0 + 1.0, 3.6 }, { DROP18.x1 - 1.0, 3.6 }, { DROP18.x1 - 1.8, 5.4 }, { DROP18.x0 + 1.8, 5.4 } }, "#8a2f2f")
+	e.poly({ { DROP18.x0 + 1.3, 3.7 }, { DROP18.x1 - 1.3, 3.7 }, { DROP18.x1 - 2.0, 5.15 }, { DROP18.x0 + 2.0, 5.15 } }, "#b9cbd6")
+	e.box(DROP18.x0 + 0.5, DROP18.x0 + 1.7, 0, 0.9, "#222") e.box(DROP18.x1 - 1.7, DROP18.x1 - 0.5, 0, 0.9, "#222")
+	e.car(-102, "#2f3f5a", 14)
+	-- the car park's sign, in the bed on the bank's side, 2.8 from the drive
+	e.box(-104.6, -104.2, 0, 7.2, "#2b2b2e")
+	e.box(-106.2, -102.6, 6.2, 8.4, C.accessible)
+	e.text(-104.4, 7.3, "P", 11, 'fill="#ffffff" font-weight="700"')
 	-- the daycare: white brick, low steel windows, a sage awning, a timber sign, a gabled porch
 	do
 		local x0, x1 = CARE.x0, CARE.x1
@@ -1109,7 +1171,7 @@ do
 	e.ticks(e.X(-20) - 6, { { 0, "0" }, { 10, "10" }, { 16, "16" }, { 22, "22" }, { 30, "30" } })
 	local ly = e.gy + 22
 	e.label(BANK.x0, BANK.x1, { "Bank branch · 49 × 40, 30 high", "limestone, granite base, bronze doors" }, ly)
-	e.label(PARK18.x0, PARK18.x1, { "Car park · 6 stalls", "and a delivery bay" }, ly)
+	e.label(PARK18.x0, PARK18.x1, { "Car park · 5 spaces", "and a delivery bay" }, ly)
 	e.label(CARE.x0, CARE.x1, { "Pet daycare · 46 × 24, 16 high", "white brick, the yard behind" }, ly)
 	sh.text(e.X(-20) + 2, py + 58, "The boulevard and its trees on the left; the Commons' trees behind the daycare. The names on the fronts wait for Julie.", 10.5, 'fill="#666"')
 
@@ -1147,11 +1209,11 @@ do
 	}, 11.5, 17.5)
 	sh.lines(1100, cy + 28, {
 		"# The car park, shared",
-		"6 stalls (2 drop-off by the daycare, 1 accessible by",
-		"the bank) and a delivery bay of 11 × 22 for a van or a",
-		"pickup; turning space at the end (T&L to check the van's",
-		"turn); one two-way drive from Commerce Way.",
-		"~ For Julie",
+		"5 spaces (1 drop-off by the daycare, 1 accessible by",
+		"the bank) and a delivery bay of 11 × 22 at the end, which",
+		"a van or a pickup backs into from Commerce Way; one",
+		"two-way drive of 16 (Julie: \"Yes, five spaces\").",
+		"~ Asked of Julie, all answered (APPROVALS_2026-12-31)",
 		"1. The bank on the corner, the daycare to the west",
 		"   with its yard toward the Commons.",
 		"2. The dogs' walk: A, the gate and path to the Loop",
@@ -1159,8 +1221,8 @@ do
 		"3. A name each for the bank and the daycare.",
 		"4. The two lamps stepping back, as agreed.",
 	}, 11.5, 17.5)
-	sh.finish("docs/world/westbridge/49-bank-and-pet-daycare.svg", cy + 290 + 24, "49 · The bank branch and the pet daycare (site 18): the plan and the front (for Julie's choice)",
-		"On Commerce Way between the boulevard and Commerce Park, the Commons behind. The daycare takes the pet shop's place. Designs only: nothing is built.")
+	sh.finish("docs/world/westbridge/49-bank-and-pet-daycare.svg", cy + 290 + 24, "49 · The bank branch and the pet daycare (site 18): the plan and the front (approved)",
+		"On Commerce Way between the boulevard and Commerce Park, the Commons behind. The daycare takes the pet shop's place. Approved as drawn (Julie, 2026-12-31), with five spaces and a drive of 16.")
 end
 
 ----------------------------------------------------------------------------------------------------

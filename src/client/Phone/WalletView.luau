@@ -45,7 +45,9 @@ local DAY = 86400
 -- "Job: Lawn Mowing" -> "Job", "Lawn Mowing"; a reason with no colon is all name.
 function WalletView.split(reason: string): (string?, string)
 	local kind, name = string.match(reason, "^([^:]+):%s*(.+)$")
-	if kind then
+	if kind == "Company" then -- (Level 17, off) "Company: the unit" shows as "The unit"
+		return kind, string.upper(string.sub(name :: string, 1, 1)) .. string.sub(name :: string, 2)
+	elseif kind then
 		return kind, name :: string
 	end
 	return nil, reason
@@ -59,19 +61,25 @@ end
 
 -- A payment's small picture: a job's own (`jobIcons`, by the job's name), or its kind's.
 function WalletView.iconOf(kind: string?, name: string, into: boolean, jobIcons: { [string]: string }): string
-	if kind == "Job" then
+	if kind == "Job" or (kind and string.sub(kind, 1, 5) == "Job, ") then
 		-- (a delivery cut short reads "Package Delivery (2 of 3)")
 		return jobIcons[name] or jobIcons[(string.gsub(name, "%s*%(%d+ of %d+%)$", ""))] or "💼"
 	elseif kind == "Wallpaper Purchase" then
 		return "🖼️"
+	elseif kind == "Company" then
+		return "📈" -- (Level 17, off) registering it, and its unit
 	elseif into then
 		return "💵"
 	end
 	return "🛒"
 end
 
--- "Equipment Purchase" reads "Equipment purchase" under the payment's name.
+-- "Equipment Purchase" reads "Equipment purchase" under the payment's name. (Level 17, off) A job done for the
+-- player's own company says so, "Job, Long Lawn Company", with the company's name as they wrote it.
 function WalletView.kindText(kind: string): string
+	if string.sub(kind, 1, 5) == "Job, " then
+		return kind
+	end
 	return string.sub(kind, 1, 1) .. string.lower(string.sub(kind, 2))
 end
 

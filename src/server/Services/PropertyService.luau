@@ -74,9 +74,23 @@ local function standingOf(player: Player, data: any): PropertyRules.Standing
 end
 
 -- Is one of a property's stops being worked, headed to, or about to follow the one just done?
+-- (A stop done for the player's own company is its visit's: CompanyService.)
 local function atStop(player: Player): boolean
 	local active = CallService.getActive(player)
-	return CallService.follows(player) or (active ~= nil and Properties.ofStop(active.jobId) ~= nil)
+	return CallService.follows(player)
+		or (active ~= nil and active.visit == nil and Properties.ofStop(active.jobId) ~= nil)
+end
+
+-- (Level 17) Is one of its stops in a contract the player has signed? Then it's done on a visit, and the property
+-- neither calls nor waits at the desk.
+local function signed(player: Player, property: Property): boolean
+	local jobs = CallService.signedJobs(player)
+	for _, jobId in property.stops do
+		if jobs[jobId] then
+			return true
+		end
+	end
+	return false
 end
 
 -- How things stand, for the phone (docs/gameplay/WHOLE_PROPERTIES_SERVER.md).
@@ -131,6 +145,7 @@ local function offerOf(player: Player, data: any, from: string?): (Calls.Offer?,
 			and (if from then PropertyRules.atDesk(data, property) else PropertyRules.mayRing(data, property))
 			and npc
 			and stars >= npc.starsRequired
+			and not signed(player, property)
 		then
 			local offer = nearestFree(player, property, property.stops)
 			if offer then
@@ -168,6 +183,7 @@ local hooks: CallService.PropertyHooks = {
 			or not property
 			or PropertyRules.current(data)
 			or ProgressionService.getLevel(player) < property.level
+			or signed(player, property)
 		then
 			return nil, nil
 		end
@@ -434,7 +450,9 @@ function STEPS.GiveUp(player: Player): Result
 	if not id then
 		return refuse("Nothing")
 	end
-	CallService.stopHere(player)
+	if atStop(player) then
+		CallService.stopHere(player)
+	end
 	MetricsService.event(player, "PropertyGivenUp", 1, id :: any)
 	send(player)
 	return { ok = true }
@@ -479,7 +497,7 @@ function STEPS.Take(player: Player): Result
 		return refuse("Away")
 	elseif PropertyRules.current(data) or CallService.goesOn(player) then
 		return refuse("OnJob")
-	elseif not PropertyRules.atDesk(data, property) then
+	elseif not PropertyRules.atDesk(data, property) or signed(player, property) then
 		atDesk[player] = nil -- (a card left open: they've had it since, by phone)
 		return refuse("Nothing", NOTHING_DUE)
 	elseif CallService.isPaused(player) then

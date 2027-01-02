@@ -30,6 +30,7 @@ export type Area = { x0: number, x1: number, z0: number, z1: number }
 -- (2026-12-25, Julie's play of the truck stop) `rooms`: each area is a room of its own. While someone
 -- works there every door in them stands open, and the guide leads from one room to the next; `lead`:
 -- where it leads first { x, z }, just inside the first room's door.
+-- (Level 18) `outdoors`: a walk or a terrace, not a room, so the guide goes straight there and not in by a door.
 export type Fixtures = {
 	under: { string },
 	rooms: { [string]: boolean },
@@ -45,6 +46,7 @@ export type Place = {
 	sign: { number }?,
 	rooms: boolean?,
 	lead: { number }?,
+	outdoors: boolean?,
 }
 
 -- How a floor's work area is named (what gets reserved).
@@ -581,6 +583,106 @@ Floors.BY_JOB.CenterClassroom = {
 	},
 }
 Floors.BY_JOB.CenterOpenHouse = Floors.BY_JOB.CenterLobbyWindows
+
+-- (Levels 18 and 19) Restaurant Row (World's tools/westbridge-build/RestaurantRow.luau; the insides from Interior Design's
+-- docs/world/RESTAURANT_ROW_INTERIORS.md, and docs/gameplay/RESTAURANT_ROW_NAMES.md for the names they're found by). On
+-- a terrace each Table1, Table2 … holds its Table and four chairs, and nothing there is swept. Inside, everything that's
+-- wiped stands in the place's Inside.Guests, by what it is: what isn't there, or has another name, is never wiped (the
+-- trattoria's laid tables). Only the guests' floor is swept.
+do
+	local TOP = { facing = 0, from = 0, flat = true }
+	local function terrace(place: string, name: string, tables: number, areas: { Area })
+		local sets = {}
+		for n = 1, tables do
+			sets[`Table{n}`] = true
+		end
+		return {
+			ground = `{name} terrace`,
+			y = 0.8,
+			outdoors = true,
+			areas = areas,
+			keepOut = {},
+			fixtures = {
+				under = { "Westbridge", "RestaurantRow", place, "Terrace" },
+				rooms = sets,
+				pin = "Dusty table",
+				names = { Table = TOP, Chair1 = SEAT, Chair2 = SEAT, Chair3 = SEAT, Chair4 = SEAT },
+			},
+		} :: Place
+	end
+	Floors.BY_JOB.CoffeeTerrace =
+		terrace("FountainCoffee", "Fountain Coffee", 6, { { x0 = 47, x1 = 69, z0 = -926, z1 = -911.5 } })
+	Floors.BY_JOB.BakeryTerrace = terrace("ButtercupBakery", "Buttercup Bakery", 8, {
+		{ x0 = 71, x1 = 87, z0 = -926, z1 = -911.5 },
+		{ x0 = 93, x1 = 109, z0 = -926, z1 = -911.5 },
+	})
+	Floors.BY_JOB.PiazzaTerrace = terrace("PiazzaKitchen", "Piazza Kitchen", 8, {
+		{ x0 = 111, x1 = 127, z0 = -926, z1 = -911.5 },
+		{ x0 = 133, x1 = 149, z0 = -926, z1 = -911.5 },
+	})
+	Floors.BY_JOB.GrillTerrace =
+		terrace("WBGrill", "WB Grill", 8, { { x0 = 151, x1 = 181, z0 = -926, z1 = -911.5 } })
+	Floors.BY_JOB.RowFrontWalk = {
+		ground = "Restaurant Row front walk", -- (the windows' too, Config/Windows)
+		y = 0.8,
+		outdoors = true,
+		areas = {
+			{ x0 = 30.4, x1 = 189.6, z0 = -910, z1 = -905.4 }, -- along all four
+			{ x0 = 40.4, x1 = 46.6, z0 = -926, z1 = -910 }, -- the way in from the square to each front door
+			{ x0 = 87.4, x1 = 92.6, z0 = -926, z1 = -910 },
+			{ x0 = 127.4, x1 = 132.6, z0 = -926, z1 = -910 },
+			{ x0 = 181.6, x1 = 189.6, z0 = -926, z1 = -910 },
+			{ x0 = 30.4, x1 = 39.2, z0 = -905.4, z1 = -862.5 }, -- and round the corner, beside the coffee shop
+		},
+		keepOut = {},
+	}
+	-- (`clear`: the till, the trays and the plates on a counter stay where they are, and it's wiped round them)
+	local COUNTER = { facing = 0, from = 0, clear = true, flat = true }
+	local BAR = { facing = 270, from = 0, clear = true, flat = true } -- (the grill's, along its east wall)
+	local DISPLAY = { facing = 180, from = 0, clear = true, flat = true } -- (the bakery's, in its front windows)
+	local function inside(place: string, name: string, pin: string, areas: { Area })
+		return {
+			ground = `{name} floor`,
+			y = 0.8,
+			areas = areas,
+			keepOut = {},
+			fixtures = {
+				under = { "Westbridge", "RestaurantRow", place, "Inside" },
+				rooms = { Guests = true },
+				pin = pin,
+				names = {
+					Table = TOP, -- (nothing stands on one; the chairs' backs beside it would read as if something did)
+					Counter = COUNTER,
+					Bar = BAR,
+					Display = DISPLAY,
+					Chair = SEAT,
+					Stool = SEAT,
+				},
+			},
+		} :: Place
+	end
+	Floors.BY_JOB.CoffeeInside = inside("FountainCoffee", "Fountain Coffee", "Dusty table", {
+		{ x0 = 41.4, x1 = 69.1, z0 = -903.6, z1 = -892 },
+		{ x0 = 41.4, x1 = 50.4, z0 = -892, z1 = -885.4 }, -- before the two soft chairs
+		{ x0 = 62.6, x1 = 69.1, z0 = -892, z1 = -881.5 }, -- round the counter, to the washroom
+	})
+	Floors.BY_JOB.BakeryInside = inside("ButtercupBakery", "Buttercup Bakery", "Dusty counter", {
+		{ x0 = 86.4, x1 = 93.6, z0 = -903.6, z1 = -902.3 }, -- in at the door
+		{ x0 = 70.9, x1 = 109.1, z0 = -902.3, z1 = -896.7 }, -- between the window displays and the counters
+	})
+	Floors.BY_JOB.PiazzaInside = inside("PiazzaKitchen", "Piazza Kitchen", "Dusty seat", {
+		{ x0 = 126.6, x1 = 133.4, z0 = -903.6, z1 = -899.4 }, -- in at the door, between the banquettes
+		{ x0 = 111.6, x1 = 149.1, z0 = -899.4, z1 = -886.3 }, -- from the tables to the pizza bar
+		{ x0 = 140.6, x1 = 149.1, z0 = -886.3, z1 = -882.5 }, -- to the washrooms
+	})
+	Floors.BY_JOB.GrillInside = inside("WBGrill", "WB Grill", "Dusty table", {
+		{ x0 = 173, x1 = 188.6, z0 = -903.6, z1 = -898.2 }, -- in at the door
+		{ x0 = 155.2, x1 = 161.8, z0 = -903.6, z1 = -899.4 }, -- between the booths and the window's tables
+		{ x0 = 155.2, x1 = 181, z0 = -898.2, z1 = -886.3 }, -- the middle, to the bar and the grill counter
+		{ x0 = 150.9, x1 = 155.2, z0 = -890.8, z1 = -886.3 }, -- behind the booths
+		{ x0 = 150.9, x1 = 160.7, z0 = -886.3, z1 = -882.5 }, -- to the washrooms
+	})
+end
 
 -- (Level 12) Truck Stop Cleaning's last step sweeps the same floor as today's store and lounge
 -- sweep. Its "Wet floor" sign stands between the men's door and the restroom shelf (Executive

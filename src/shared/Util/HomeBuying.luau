@@ -612,6 +612,8 @@ function HomeBuying.places(home: any, plan: any, group: string, sold: (kind: str
 	for _, room in plan.rooms do
 		rooms[room.id] = room
 	end
+	-- (a plan is drawn from its middle; the studio's own list is measured from the building's middle wall)
+	local middle = plan.middle or { x = 0, z = 0 }
 	local out: { Place } = {}
 	local many: { [string]: { [string]: number } } = {} -- of each kind, in each room
 	for _, p in home[group] do
@@ -628,8 +630,8 @@ function HomeBuying.places(home: any, plan: any, group: string, sold: (kind: str
 					else HomeBuying.kindName(kind),
 				room = room.id,
 				storey = room.storey or 0,
-				x = p.x,
-				z = p.z,
+				x = p.x - middle.x,
+				z = p.z - middle.z,
 				w = math.max(p.w or 0, 1.6), -- (a picture has no size on the plan)
 				d = math.max(p.d or 0, 1.6),
 			})

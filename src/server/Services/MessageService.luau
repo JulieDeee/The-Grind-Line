@@ -350,10 +350,12 @@ end
 -- After a finished job: maybe a thank-you, a little later.
 local function onCompleted(
 	player: Player,
-	info: { npcId: string, jobId: string, quality: number, stop: any? }
+	info: { npcId: string, jobId: string, quality: number, stop: any?, company: any? }
 )
 	if info.stop then
 		return -- (Level 15) a whole property has its own line after the last stop (PropertyService)
+	elseif info.company and info.company.visit and not info.company.last then
+		return -- (Level 17) and a company's visit is thanked for once, at its last stop
 	end
 	if ProgressionService.getLevel(player) < unlockLevel() then
 		return -- no backlog of thank-yous below level 5

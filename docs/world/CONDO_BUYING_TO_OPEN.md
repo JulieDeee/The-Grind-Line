@@ -1,6 +1,7 @@
 # Condo buying: from what's on main to open at Level 16 (Residential Development, 2026-12-31)
 
-**Status: agreed with Gameplay, Department 12 and Interior Design (2026-12-31). Paper only: nothing here was tried in Studio today.**
+**Status: agreed with Gameplay, Department 12 and Interior Design (2026-12-31). Turn 1 is in the live version, switched off. Julie approved A2's inside and twelve places to decorate
+on 2027-01-01 ([APPROVALS_2027-01-01.md](APPROVALS_2027-01-01.md), 23). Opening is still its own yes.**
 The rules are in [HOME_BUYING_PLAN.md](HOME_BUYING_PLAN.md) and the pages in [HOME_BUYING_PAGES.md](../gameplay/HOME_BUYING_PAGES.md);
 Julie approved both on 2026-12-27. This page says what's left, in which order, and who does it.
 
@@ -8,8 +9,8 @@ Julie approved both on 2026-12-27. This page says what's left, in which order, a
 - **Julie can walk the first condo now.** It's in the live version (170), for the owner and listed testers. Nothing has to be built for that visit.
 - **The server part, the pages and a bought home's inside can go into Studio switched off, before Julie's yes.** All 22 scripts where Studio has its own copy are
   explained: main's are Studio's plus home buying's own changes, so no live fix is lost.
-- **Four pieces are still to be built before a player can really use a condo** (section 3). The owner's doors are on main,
-  switched off and not tried in Studio. A bought home's inside is on main too.
+- **Four pieces are still to be built before a player can really use a condo** (section 3). Residential's part of Turn 3 is ready on main,
+  switched off and not tried in Studio: the owner's doors, the twelve places, and where a player stands. A bought home's inside is on main too.
 - **Condos can open with "keep both" only.** Trade-in can come later without changing the saves, with one small number worth saving from day one (section 6).
 
 **The gates, none of which this page moves**
@@ -41,7 +42,7 @@ The whole flat, live for testers: kitchen A, the bathroom with the towel rail an
 lights, blinds, door handles in the rooms' metal, and a balcony door that opens. It can be seen plain and in the three looks, each furnished.
 
 ### What's missing before it can be called finished
-Nothing to build. It needs Julie's word on:
+**Settled on 2027-01-01:** 1, 2 and 3 below. All twelve places are in the room list (Config/HomePlans, on main, not in Studio). What Julie was asked:
 
 | # | What | Where it stands |
 |---|---|---|
@@ -50,8 +51,8 @@ Nothing to build. It needs Julie's word on:
 | 3 | **The decorating places** | Six are proposed: five pictures and the top of the chest. Twelve more ideas with pieces the shop sells are in [FLAT_A_MORE_PLACES.md](FLAT_A_MORE_PLACES.md). **Today 31 of the shop's 46 home pieces have no place in A2** (Department 12): every rug, armchair, bookshelf, floor lamp and coffee table, and all decorations. With the six and our suggested 1, 2, 3, 4, 8 and 12, only the coffee tables are left out, and the small table pieces until the chest is on sale |
 | 4 | **Four new pieces:** wardrobe, chest of drawers, dressing table, table for four | One sample of each stands there. They aren't on sale and have no approved price |
 
-- **Until the places in 3 are approved, a bought condo has no place for a picture.** The phone says so. So 3 should be settled before opening.
-- **4 can wait.** A place shows on the phone only once a piece for it is on sale. Today a condo has five: sofa, TV, dining table, bed, side table.
+- **The chest's top is in the list, but takes nothing yet:** the chest isn't on sale, and Gameplay's layouts can't stand a piece on another one.
+- **4 can wait.** A place shows on the phone only once a piece for it is on sale. A condo has nine: sofa, TV, dining table, armchair, bookshelf, floor lamp, rug, bed, side table. And seven for pictures.
 - **For Julie to know on the visit:** the wardrobe, chest, dressing table and table look the same in all three looks, because only the first
   look's were made. The switch shows the silver metal only.
 
@@ -88,7 +89,7 @@ its figures in Studio and on main, the order, what to play, and the way back.
 **The rule: main's whole file goes in, never a patch.** That is safe because main already has every live fix. Department 12 and Residential checked it separately on 2026-12-31, without
 opening Studio, and came to the same figures:
 - every line that only Studio's copies have is one home buying replaces;
-- main has one other change since, in PhoneController: a $1,000 total fits on the smallest phone's call card. It goes in with this turn or Level 16's, whichever is first (section 5);
+- main has three other changes since. Level 16's code is in Levels and AchievementLogic, switched off. And in PhoneController, a $1,000 total fits on the smallest phone's call card. It goes in with this turn or Level 16's, whichever is first (section 5);
 - of the 18 copies without home buying, 15 match what the save notes recorded. The other three (HomeController, V5Start, PlayerDataService) aren't recorded, only named as version 145's;
 - the 19th, Phone.ShopView, joined on 2026-12-31 with Shopping's words (Department 12's figures). The three interior scripts joined the same day, when
   a bought home's inside went on main (Interior Design's figures).
@@ -163,14 +164,20 @@ From the builder's own numbers (`Residential.luau`, AP); the turn reads them in 
 - **The building's glass entrance,** for all four: the middle at x -344, z -985, floor 1.2; stand on the forecourt at x -344, z -981.
 - **Starting inside** is in the hall, where nothing may ever stand, 8 in from the front door and clear of its swing. The player faces +z: the living room. In the plan's own terms it's
   x 9.5, z -0.2 from the middle of the floor (x -9.5 in the mirrored two), so it can be worked out from the home's `HomeFloor` part.
+- **Both places to stand are in the room list** (Residential, 2027-01-02), so nobody has to work them out: `HomePlans.forHome(homeId).arrive`, with `inside` and `outside`, each `x`, `z`,
+  `floorY` and the way to face, from the middle and the top of the home's `Floor0` part, mirrored with the home. `inside` is for starting at home (E), `outside` for the way to a visit (C).
+- **The gold trail goes in by the shut doors.** The map's entrance and front doors stop the route finder. `HomeDoors` marks the ones that are the player's, on their own screen, as DoorService marks the
+  game's working doors. **Only Studio can show that this works on one player's screen.** If it doesn't, the trail needs the two doorways told, as the Community Center's are (Config/Porches, Gameplay's).
 - **The owner's doors, for Turn 3:**
-  - Add the new script `Client.Controllers.HomeDoors`, and its line in `Client` (init), after HomeController's. **The line isn't on main yet, on purpose:** a list that names a script Studio doesn't have
+  - Both copies of `HomePlans` go in with the same text: `Shared.Config` and `ServerStorage.WestbridgeKit`.
+  - Add the new script `Client.Controllers.HomeDoors`, and its line in `Client` (init), after HomeController's. **The line isn't on main yet, on purpose, and is written in the turn:** a list that names a script Studio doesn't have
     would stop every script after it.
   - `HomeTestEntry`, `HomeTestInside` and `HomeTestService` change with it: while homes are for sale they leave the apartments alone.
-  - Interior Design keeps a bought home's lights on while its owner is on the balcony. **Today they go off about a stud out.** On a branch for Turn 3, with a test. A terrace joins the same rule when its
+  - A bought home's lights stay on while its owner is on the balcony; on main they go off about a stud out. **Built and tested by Interior Design** on branch `interior/balcony-lights` (859de283), not in Studio.
+    It changes InteriorController, one of Turn 1's scripts, so it waited for Turn 1. **That's done, so Interior Design can join it to main now.** A terrace joins the same rule when its
     home's plan is written (block B, the townhomes): Residential lists it as a room for "Outdoor", as the balcony is.
-  - Gameplay's visit calls `HomeDoors.setVisit(homeId)`, and `setVisit(nil)` when it's over. The doors then stay theirs until they're out, so nobody is ever shut in.
-  - To play: in and out of A2 and A3, on foot; Leave from inside, from the balcony and in a doorway; the clear walls on the balcony; a phone's Open buttons in the hall and on the landing.
+  - Gameplay's visit calls `HomeDoors.setVisit(homeId)`, and `setVisit(nil)` when it's over, however it ends. The doors then stay theirs until they're out, so nobody is ever shut in.
+  - To play: the gold trail from the street to A2's door and A4's, with every door shut; the rooms still lit behind the glass from A2's balcony, and the front door's handles with the door open (Interior Design looks); in and out of A2 and A3, on foot; Leave from inside, from the balcony and in a doorway; the clear walls on the balcony; a phone's Open buttons in the hall and on the landing.
 - **The doors open on the player's own screen only,** as the testers' do, so the server has no door to move. It says whose doors open (`HomeService.homesOf`, and the home being visited).
 
 **Three smaller things Department 12 found** (its page, section 6):
@@ -197,7 +204,7 @@ later needs the live test version.**
 | 1 | **Money:** paid once, two quick taps, too little cash, a price that changed | Lune today (passing); Turn 5 in Play | Gameplay, QA |
 | 1b | **Closing the game at the moment of buying** | Live, with a test save | QA's list, Julie's phone |
 | 2 | **A real save:** level 16 or more, owned vehicles, furniture standing in the studio, a run of jobs behind it. Everything still there after buying; back after leaving and rejoining | A copy of such a save in Play, then live | Gameplay makes the copy, QA plays |
-| 2a | **The player's own record on the server still takes new values** on that save: Roblox allows 1,024 bytes of them a player, and a full one broke driving on 2026-12-19 | Measured in Turn 1's Play, and again after a purchase | Gameplay |
+| 2a | **The player's own record on the server still takes new values** on that save: Roblox allows 1,024 bytes of them a player, and a full one broke driving on 2026-12-19 | **Measured 2026-12-31 in Turn 1's Plays, passes:** 17 values, about 427 bytes, the same before and after buying a condo and at the wheel with a job running. Homes add nothing to it | Gameplay |
 | 2b | **A save from version 5 and one from before furniture** | Play | Gameplay |
 | 2c | **Buying while a vehicle is out,** and while a job is running | Turn 5 in Play | Gameplay, QA |
 | 3 | **Two players who own the same condo,** inside together: each sees only their own; both use the door; neither is stuck | Two-player Play first, then **two real people, live** | QA, then Julie and one other person |
@@ -244,14 +251,14 @@ It must pass before anyone else plays.
 - Each home already saves its price, the day it was bought and the player's level then. So a trade-in can give back the price, more for time or levels, or a part,
   whichever Julie picks, also for condos bought before Julie decided. Selling a home needs the same three.
 - **One thing isn't saved:** what a player spent on paint and floors over time. If a home should one day give that back too, it can't be worked out afterwards.
-  **Agreed:** Gameplay adds one running number (`spent`) to each owned home before Turn 1. It's a new optional part, needs no new save version, and nobody sees it. Not written yet.
+  **So each owned home now keeps one running number, `spent`** (Gameplay, on main 08933123): what was paid for its paint, floors, looks and metal finishes. It needs no new save version, and nobody sees it.
 
 ## 7. What needs Julie, in one list (through Executive Development)
 
 | # | What | Holds up |
 |---|---|---|
-| 1 | **Walk condo A2 on the phone, and say whether it's finished,** the silver kitchen included. Does the yes count for all four condos in block A? | The opening |
-| 2 | **Which places for decorations and furniture,** while standing there. Today 31 of the shop's 46 home pieces have no place in the condo, all the decorations among them. **We suggest the six already marked** (a picture by the TV, one on each side of the dining table, one in the hall, one over the bed, and the top of the chest) **and six more:** a rug, an armchair, a bookshelf and a floor lamp in the living room, a picture over the chest, and a picture in the bathroom. Then only the coffee tables have no place, and the small table pieces until the chest is on sale The chest's top takes nothing until the chest is on sale and Gameplay's layouts can stand a piece on another one | The opening, if a bought condo should take a player's own things from the first day |
+| 1 | **DONE, 2027-01-01: approved.** Walk condo A2 on the phone, and say whether it's finished,** the silver kitchen included. Does the yes count for all four condos in block A? | The opening |
+| 2 | **DONE, 2027-01-01: all twelve.** Which places for decorations and furniture, while standing there. Today 31 of the shop's 46 home pieces have no place in the condo, all the decorations among them. **We suggest the six already marked** (a picture by the TV, one on each side of the dining table, one in the hall, one over the bed, and the top of the chest) **and six more:** a rug, an armchair, a bookshelf and a floor lamp in the living room, a picture over the chest, and a picture in the bathroom. Then only the coffee tables have no place, and the small table pieces until the chest is on sale The chest's top takes nothing until the chest is on sale and Gameplay's layouts can stand a piece on another one | The opening, if a bought condo should take a player's own things from the first day |
 | 3 | **Mr. Lockwood's and Ms. Costa's 3D looks,** from pictures, then a yes to upload their color maps | Turn 4 |
 | 4 | **The four new pieces:** the look of each sample, then a price for each | Selling those pieces. Not the opening |
 | 5 | **A second person for an evening's test,** when we get there | Anyone but Julie playing |
@@ -267,6 +274,6 @@ anything is uploaded. Julie is being asked to walk A2 and pick the places. The t
 
 | Who | What | Answer |
 |---|---|---|
-| Gameplay | Turn 1's steps, sections 3 (C, D, E, F), 4 and 6 | **Yes, 2026-12-31.** It leads Turn 1, takes C, D, E and F's server part (none is on a branch yet), adds `spent`, and added tests 2a and 2c |
+| Gameplay | Turn 1's steps, sections 3 (C, D, E, F), 4 and 6 | **Yes, 2026-12-31.** It leads Turn 1, takes C, D, E and F's server part (none is on a branch yet), added `spent`, and added tests 2a and 2c |
 | Department 12 | Turn 1's phone scripts, Turn 5, section 3 (C, D) | **Yes, 2026-12-31,** with small changes, all in this page. The walk to a visit is built |
 | Interior Design | Section 3 (A, C, F), Turn 2 | **Yes, 2026-12-31.** Its inside is on main; it takes its parts of C and F, and has nothing left to build for Julie's walk through A2 |

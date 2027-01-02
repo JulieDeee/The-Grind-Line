@@ -1130,7 +1130,9 @@ end)
 test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is done", function()
 	local WorkSites = require("../src/shared/Config/WorkSites")
 	local fs = require("@lune/fs")
-	local AREAS = { CommercePark = true, MotorRow = true, Commons = true }
+	local AREAS = { CommercePark = true, MotorRow = true, Commons = true, RestaurantRow = true }
+	-- (Levels 18 and 19, off: tests/restaurantrow)
+	local ROW = { Sterling = "130487845825718", Nakamura = "113267745946902", Romano = "92908787407937", Marshall = "135083003886629" }
 	-- Julie's new portraits (2026-12-19), as docs/gameplay/CUSTOMER_PORTRAIT_REGISTER.md lists them
 	local PORTRAITS = {
 		Ortiz = "136379213647585", Becker = "111928550106367", Moretti = "71059082753638",
@@ -1147,8 +1149,12 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 	-- (Level 15, off) Fernway's property manager
 	PORTRAITS.Langford = "134571631716796"
 	eq(register:find("**Mr. Langford,**", 1, true) ~= nil and register:find("Asset 134571631716796", 1, true) ~= nil, true, "his too")
+	for name, assetId in ROW do
+		PORTRAITS[name] = assetId
+		eq(register:find(`| M[rs]s?%. {name} | [^\n]*| {assetId} %(uploaded`) ~= nil, true, `{name}'s id is the register's`)
+	end
 	for name, assetId in PORTRAITS do
-		if name == "Langford" then
+		if name == "Langford" or ROW[name] then
 			continue
 		end
 		eq(register:find(`%*%*M[rs]s?%. {name}%*%*[^\n]*| {assetId} |`) ~= nil, true, `{name}'s id is the register's`)
@@ -1190,7 +1196,10 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 			local ahead = jobId == "SawyerParkingPainting" and job.unlockLevel == 17
 			local untimed = EVENTS[jobId] or LAWNS[jobId] or CAR_CARE[jobId]
 			local garden = untimed == job.unlockLevel and job.pending == true -- (until they're timed)
-			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later or ahead or garden, true, `{jobId}: Level 11 to 16`)
+			-- (Julie, 2026-12-31) and three more bike lanes, at 16, 18 and 19 (tests/bikelanes: their switches)
+			local lane = PaintedGround.BY_JOB[jobId] ~= nil and job.unlockLevel >= 16
+			local row = (ROW[id] ~= nil or jobId == "RestaurantRowRound") and job.unlockLevel >= 18 and job.pending == true
+			eq(job.unlockLevel == 11 or job.unlockLevel == 12 or moved or later or ahead or garden or lane or row, true, `{jobId}: Level 11 to 19`)
 			eq(job.xp > 0 and job.pay > 0, true, `{jobId}: its own pay and XP`)
 			local base = job.like or jobId
 			if base == "WindowCleaning" then
@@ -1230,7 +1239,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 			end
 		end
 	end
-	eq(count, 19, "19 Westbridge customers (Level 13's two, and Level 15's Mr. Langford)")
+	eq(count, 23, "23 Westbridge customers (Level 13's two, Level 15's Mr. Langford and Restaurant Row's four)")
 	for _, site in WorkSites.LIST do
 		eq(
 			Jobs[site.jobId] ~= nil and (site.areas ~= nil or site.at ~= nil or site.layout ~= nil or site.fleet ~= nil or site.home ~= nil or site.vehicles ~= nil or site.yards ~= nil or site.rounds == true),
@@ -1432,6 +1441,12 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		LindenCourtyard = 15, LindenBeds = 15, LindenParking = 15, TownhomeLawn = 15, TownhomeGardens = 15,
 		-- (Level 16, off: docs/gameplay/LEVEL_16_PLAN.md; tests/level16) the field's
 		CenterFieldNorth = 16, CenterFieldMiddle = 16, CenterFieldSouth = 16,
+		-- and three more bike lanes (tests/bikelanes)
+		MarketBikeLanePainting = 16, NorthAvenueBikeLanePainting = 18, BoulevardBikeLanePainting = 19,
+		-- and Restaurant Row's (tests/restaurantrow)
+		RowWindows = 18, CoffeeTerrace = 18, BakeryTerrace = 18, PiazzaTerrace = 18, GrillTerrace = 18,
+		RestaurantRowRound = 18, MealsOut = 18,
+		RowFrontWalk = 19, RowBackYards = 19, CoffeeInside = 19, BakeryInside = 19, PiazzaInside = 19, GrillInside = 19,
 	}
 	for _, waiting in { EVENTS, LAWNS, CAR_CARE } do
 		for jobId, level in waiting do
@@ -1456,7 +1471,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 		70,
 		"70 Westbridge jobs: the inventory's 14, the yard, the lawn, checkpoint 1's 8, the six details, checkpoint 2's 11, Level 12's six, the ready ten's five, the last 14 and the three rounds"
 	)
-	eq(nPending, 113, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, the six gardens, Level 15's seven, the Center's three for 16 to 18, its properties' ten stops, the four events and their three deliveries, Level 16's two lawns, the field's three stops and the dogs at home, car care's eight; every other one is measured and priced")
+	eq(nPending, 129, "Level 12's eight new jobs, Level 13's 33, Mr. Sawyer's painting at 17, Level 14's 22, two dog walks, the six gardens, Level 15's seven, the Center's three for 16 to 18, its properties' ten stops, the four events and their three deliveries, Level 16's two lawns, the field's three stops and the dogs at home, car care's eight, three bike lanes, Restaurant Row's eleven and its two deliveries; every other one is measured and priced")
 	for jobId in LEVEL do
 		eq(Jobs[jobId].pending, nil, `{jobId} is approved, never pending`)
 	end
@@ -2725,6 +2740,89 @@ test("the T&L Academy's new rooms and the Copper Spoon's dry store: no dust unde
 	end
 	eq(between, 17, "the dry store: three rows of dust between its shelves")
 end)
+test("the Copper Spoon's dry store can't be climbed: smooth guards round its shelves and sacks (QA, 2026-12-31)", function()
+	-- (World) With gaps between the goods, a player walking into a wall shelving climbed it like a ladder,
+	-- onto the walk-in's ceiling and over the kitchen's walls. Each shelving, and the floor's stack of sacks,
+	-- now stands in an invisible ClimbGuard over its own footprint (tools/westbridge-build/CopperSpoon.luau).
+	local src = require("@lune/fs").readFile("tools/westbridge-build/CopperSpoon.luau")
+	local num = "(%-?[%d%.]+)"
+	local x0 = tonumber(src:match("local B = { x0 = " .. num))
+	local deck = tonumber(src:match("local PARAPET, DECK0, DECK1 = [%d%.]+, " .. num))
+	local cold = tonumber(src:match("local COLD = " .. num))
+	local floor = tonumber(src:match("local FLOOR, APRON_Y = " .. num))
+	eq(x0 == -532 and deck == 17.4 and cold == 10.6 and floor == 0.8, true, "the builder's plan and heights read")
+	-- smooth and solid, never seen: one look for every guard
+	eq(src:find("local CLIMB_GUARD = { transparency = 1, collide = true, shadow = false }", 1, true) ~= nil, true, "the guards: invisible and solid")
+	-- the two wall shelvings, each guarded over its own footprint from the floor to the roof deck, in the
+	-- build and in the place (CS.dryGuards)
+	local w = { src:match("local DRY = { { " .. num .. ", " .. num .. ", " .. num .. ", " .. num .. ", 1 }, { " .. num .. ", " .. num .. ", " .. num .. ", " .. num .. ", %-1 } }") }
+	eq(#w, 8, "the two wall shelvings read")
+	local _, guards = src:gsub('R%(sh, "ClimbGuard", s%[1%], s%[2%], s%[3%], s%[4%], FLOOR, DECK0, CLIMB_GUARD%)', "")
+	eq(guards, 2, "each shelving's guard, in the build and in the place")
+	-- the guards end at the roof deck's underside (the deck is laid from DECK0 up), above the walk-in's
+	-- ceiling (COLD + 0.4): no top is left to stand on
+	eq(src:find('WB.rect(rf, "Deck", kx0, kz0, kx1, mz0, DECK0, DECK1, MEMBRANE)', 1, true) ~= nil, true, "the roof deck is laid from DECK0")
+	eq(deck > cold + 0.4, true, "the guards rise past the walk-in's ceiling to the deck")
+	-- their fronts are the boards' fronts: the way between them is as wide as before (8.8), and the dust's
+	-- floor stays clear of both
+	local westFace, eastFace = x0 + tonumber(w[3]), x0 + tonumber(w[5])
+	eq(math.abs(westFace - -496.4) < 1e-6 and math.abs(eastFace - -487.6) < 1e-6, true, "the guards' fronts are the boards' fronts")
+	local floorArea = Floors.BY_JOB.CopperSpoonSweep.areas[3]
+	eq(floorArea.x0 >= westFace and floorArea.x1 <= eastFace, true, "the dry store's dust clear of the guards")
+	-- the goods on the boards don't collide (the tins and jars are "tiny" props, which never did)
+	eq(src:find('loose((kind == "p" and n % 2 == 0) and CARTON2 or CARTON))', 1, true) ~= nil, true, "the cartons on the boards don't collide")
+	eq(src:find("(i + j) % 3 + 1, faces, true)", 1, true) ~= nil, true, "the sacks on the boards don't collide")
+	-- the floor's sacks: their guard is the dunnage's footprint (as Gameplay's dust test has it), up to the
+	-- stack's top, so it can be jumped onto but not climbed
+	local s = { src:match("local SACK_STACK = { " .. num .. ", " .. num .. ", " .. num .. ", " .. num .. ", FLOOR %+ 0%.2 %+ 3 %* 0%.37 }") }
+	eq(#s, 4, "the stack of sacks read")
+	eq(math.abs(x0 + tonumber(s[1]) - -495.75) < 1e-6 and math.abs(x0 + tonumber(s[3]) - -493.25) < 1e-6, true, "the sacks' guard on the dunnage's footprint")
+	eq(src:find('R(m, "ClimbGuard", s[1], s[2], s[3], s[4], FLOOR, s[5], CLIMB_GUARD)', 1, true) ~= nil, true, "the sacks' guard in the build")
+	eq(src:find('R(fs, "ClimbGuard", s[1], s[2], s[3], s[4], FLOOR, s[5], CLIMB_GUARD)', 1, true) ~= nil, true, "the sacks' guard in the place")
+	eq(src:find("{ Enum.NormalId.Front }, true)", 1, true) ~= nil, true, "the floor's sacks don't collide")
+end)
+test("Restaurant Row: no sill across a door, nobody stands on an awning, and remove() finds each piece's own parent (World, 2027-01-01)", function()
+	-- (World, in Studio) The trattoria's base course and the grill's plinth ran across their doors, 0.8 and 0.6 high;
+	-- from a terrace table a player could jump onto an awning (from the bins, onto a back door's canopy; from a jamb
+	-- or the festoon frame, onto a balcony) and climb by the ledges above to a roof; and Bridge Square's six crossings are each a "Landing", so by its path alone the
+	-- boulevard's walk would have gone back into the wrong one (tools/westbridge-build/RestaurantRow.luau)
+	local src = require("@lune/fs").readFile("tools/westbridge-build/RestaurantRow.luau")
+	-- the base course: between the arched doors, each opening (its centre ± AR) clear of every piece
+	local arches = {}
+	for x in (src:match("local ARCHES = { ([%d%., ]+) }") or ""):gmatch("[%d%.]+") do table.insert(arches, tonumber(x)) end
+	local ar = tonumber(src:match("local AR, AYS = ([%d%.]+),"))
+	eq(#arches == 3 and ar == 3.3, true, "the arched doors read")
+	eq(src:find('onFace(m, F, "BaseCourse", x0, x1,', 1, true), nil, "no base course across the whole front")
+	eq(src:find('onFace(m, F, "BaseCourse", bc, xc - AR - 0.6, FLOOR, 1.6, 0, 0.12, L.travertine)', 1, true) ~= nil, true, "the base course stops at each door's jamb")
+	local bc, pieces = 110, {}
+	for _, xc in arches do
+		table.insert(pieces, { bc, xc - ar - 0.6 })
+		bc = xc + ar + 0.6
+	end
+	table.insert(pieces, { bc, 150 })
+	for _, xc in arches do
+		for _, p in pieces do eq(p[2] <= xc - ar or p[1] >= xc + ar, true, `a piece of the base course in the door at {xc}`) end
+	end
+	-- the grill's plinth: both sides of the door, not across it
+	eq(src:find('onFace(m, F, "Plinth", x0, x1,', 1, true), nil, "no plinth across the whole front")
+	eq(src:find('onFace(m, F, "Plinth", x0, p.door[1], FLOOR, 1.4, 0, 0.1, L.granite)', 1, true) ~= nil
+		and src:find('onFace(m, F, "Plinth", p.door[2], x1, FLOOR, 1.4, 0, 0.1, L.granite)', 1, true) ~= nil, true, "the plinth stops at the door")
+	-- awnings and canopies, front and back: walk-through
+	eq(src:find("local lk = with(if k % 2 == 0 then c1 else c2, { shadow = true, collide = false })", 1, true) ~= nil, true, "the awnings' covers")
+	eq(src:find('"Canopy", p.back[1] - 0.8, p.back[2] + 0.8, 9.0, 9.25, 0, 2.2, with(L.steel, { collide = false }))', 1, true) ~= nil, true, "the back doors' canopies")
+	eq(src:find("local open = with(L.steel, { collide = false })", 1, true) ~= nil
+		and src:find('onFace(canopy, F, "Canopy", x0 + 0.5, x1 - 0.5, 10.6, 11.0, 0, 4.0, open)', 1, true) ~= nil
+		and src:find('onFace(canopy, F, "Fascia", x0 + 0.5, x1 - 0.5, 10.6, 11.3, 3.8, 4.0, open)', 1, true) ~= nil, true, "the grill's canopy")
+	-- the trattoria's balconies (a step from a jamb or the festoon frame, then the bakery's cornice) and the blade signs
+	eq(src:find('"Balcony", a - 2.0, a + 2.0, 13.1, 13.4, 0, 1.0, with(L.travertine, { shadow = false, collide = false }))', 1, true) ~= nil, true, "the balconies")
+	local blade = src:match("local function blade%(.-\nend\n") or ""
+	eq(blade:find("p.CanCollide = false", 1, true) ~= nil, true, "the blade signs' boards")
+	-- each piece set aside keeps its parent itself, and remove() goes by it before the path
+	eq(src:find("link.Value = inst.Parent", 1, true) ~= nil, true, "the set-aside piece keeps its parent")
+	local _, uses = src:gsub("local parent = oldParent%(c%)", "")
+	eq(uses, 2, "remove() finds the parent by the link, for the cut pieces and for the piece itself")
+	eq(src:find("local parent = to and byPath(to)", 1, true), nil, "no parent by its path alone")
+end)
 test("Level 12's yard jobs: the customer's home, its own lawn, then its front beds", function()
 	local WorkSites = require("../src/shared/Config/WorkSites")
 	for jobId, want in
@@ -2754,8 +2852,9 @@ test("Level 12's yard jobs: the customer's home, its own lawn, then its front be
 		eq(entry.home, want.home, `{jobId}: their home`)
 		eq(entry.beds, want.beds, `{jobId}: its beds`)
 		-- (2026-12-24) the beds are worked by hand, plant by plant; Maplewood's own beds are as they were
+		-- (Julie, 2026-12-31) but the weeds, which are out as soon as the player gets to them
 		for s = 1, #job.steps do
-			eq(job.steps[s].pace ~= nil, s > 1, `{jobId} step {s}: by hand`)
+			eq(job.steps[s].pace ~= nil, s > 1 and job.steps[s].kind ~= "Weed", `{jobId} step {s}: by hand`)
 		end
 	end
 	for _, step in Jobs.GroundsGardening.steps do
@@ -4203,7 +4302,7 @@ test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named o
 	eq((string.gsub(Jobs.EventSetup.work, "^an? ", "")), "event setup", '"an" too')
 	-- the server: a floor is inside; arriving means standing on it; the update names the work and
 	-- the building's way in
-	eq(js:match("fixtures = place%.fixtures,.-\n\t\t}"):find("indoor = true,", 1, true) ~= nil, true, "floors are inside")
+	eq(js:match("fixtures = place%.fixtures,.-\n\t\t}"):find("indoor = not place.outdoors,", 1, true) ~= nil, true, "floors are inside, but for a walk or a terrace")
 	eq(
 		js:find(
 			"if d <= (if site.indoor then 0 elseif site.floorY then 1.5 else ARRIVE_DISTANCE) then",
@@ -4225,7 +4324,7 @@ test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named o
 	)
 	eq(js:find('entrance:GetAttribute("Site") == address', 1, true) ~= nil, true, "matched by its Site")
 	eq(
-		js:gsub("%s+", " "):find('elseif dirt then stepDef and (LEFT_NAMES[stepDef.kind] or LEFT_NAMES[stepDef.tool]) or "Dusty floor"', 1, true) ~= nil,
+		js:gsub("%s+", " "):find('elseif dirt then stepDef and (LEFT_NAMES[stepDef.kind] or LEFT_NAMES[stepDef.tool]) or (if site.indoor then "Dusty floor" else "Dusty walk")', 1, true) ~= nil,
 		true,
 		"then the nearest dust ((Level 13) or litter, leaves, grimy paving, uncut grass, a garden's weeds and dry soil)"
 	)
@@ -4255,8 +4354,7 @@ test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named o
 		waysIn[site or "?"] = true
 	end
 	for _, file in fs.readDir("tools/westbridge-build") do
-		-- (Restaurant Row's four places have no customers yet, nor jobs: Julie's list for it comes first)
-		if file:match("%.luau$") and file ~= "RestaurantRow.luau" then
+		if file:match("%.luau$") then
 			local src = fs.readFile(`tools/westbridge-build/{file}`)
 			local at = 1
 			while true do
@@ -4277,7 +4375,15 @@ test("Level 11 (L6, Julie 2026-12-19 late): leading inside, and the work named o
 			end
 			for line in src:gmatch("[^\n]+") do
 				local call = line:find("WB.workEntrance(", 1, true)
-				if call and not line:find("function WB.workEntrance(", 1, true) then
+				if call and line:find("p.name, \"front door\")", 1, true) and file == "RestaurantRow.luau" then
+					-- (Level 18) Restaurant Row: each of its four places by its own name
+					local names = 0
+					for name in (src:match("\nlocal PLACES = (%b{})") or ""):gmatch('name = "([^"]+)"') do
+						names += 1
+						wayIn(file, name)
+					end
+					eq(names, 4, "Restaurant Row's four ways in")
+				elseif call and not line:find("function WB.workEntrance(", 1, true) then
 					wayIn(file, line:match('"([^"]+)", "[^"]+"%)%s*$'))
 				end
 			end
@@ -5586,7 +5692,7 @@ test("the 17 customers", function()
 		eq(npc.address ~= "Maplewood Apts 1A", true, `{id} isn't in the player's studio`)
 	end
 	eq(count, 17, "17 customers in Maplewood")
-	eq(westbridge, 19, "(Level 11) and 19 in Westbridge (Level 13's two, and Level 15's Mr. Langford)")
+	eq(westbridge, 23, "(Level 11) and 23 in Westbridge (Level 13's two, Level 15's Mr. Langford and Restaurant Row's four)")
 	eq(kinds.Homeowner, 8, "8 homeowners")
 	eq(kinds.Apartment, 3, "3 apartment residents")
 	eq(kinds.Business, 4, "4 business owners")
@@ -11149,6 +11255,7 @@ test("level-up card: it steps aside for a call, and a newer card is never marked
 			end,
 		},
 		task = { wait = coroutine.yield },
+		FIRST_TAP = 0.8, -- (tests/cardtaps.luau's)
 		render = function(card)
 			table.insert(drawn, card.to)
 		end,
@@ -13017,6 +13124,10 @@ test("home buying: paint, floors and looks cost what the page shows, with no wel
 		data.Cash = 50
 		eq((HomeSave.look(data, w, { home = A2, look = "UrbanLiving", price = 50 })), true, "the look again costs that one room")
 		eq(next(data.Homes.Interiors[A2].Changes), nil, "and takes the place of the changed rooms")
+		-- (what they've spent on the home is kept for a later rule: $450, $50 and $50; refusals add nothing)
+		eq(data.Homes.Owned[A2].spent, 550, "spent on this home")
+		eq(HomeSave.view(data, w, { level = 16 })[A2].spent, nil, "nobody is shown it")
+		eq(HomeSave.tradeInValue(data.Homes.Owned[A2], { level = 16 }), 20000, "and it counts for nothing yet")
 		-- the visit keeps its place
 		eq((HomeSave.visit(data, w, A2, nil)), true, "met her")
 		eq((HomeSave.visit(data, w, A2, "Living")), true, "one room done")
@@ -13155,6 +13266,7 @@ test("home buying: a metal finish is paid for once, stays the home's, and no pai
 		local sent = HomeSave.view(data, w, { level = 16 }).homes or HomeSave.view(data, w, { level = 16 })
 		eq(`{sent[A2].changes["Living.Metal"]} {sent[A2].bought["Living.Metal.Gold"]} {sent[A2].bought["Bathroom.Metal.Chrome"]}`, "Gold true true", "the phone is told")
 		eq(next(sent[A3].bought), nil, "nothing bought in the other")
+		eq(`{data.Homes.Owned[A2].spent} {data.Homes.Owned[A3].spent}`, `{350 + cost} nil`, "spent on each home: paid finishes only")
 		data.Cash = 49
 		eq(metal("Chrome", 50, "Bathroom", A3), "false Funds 49", "not enough")
 		data.Cash = 0 / 0
@@ -13163,7 +13275,9 @@ test("home buying: a metal finish is paid for once, stays the home's, and no pai
 		for _, was in { { Look = "", Changes = {} }, { Look = "", Changes = {}, Bought = "x" }, { Look = "", Changes = { ["Living.Metal"] = "Copper" }, Bought = { ["Living.Metal.Gold"] = 1 } } } :: { any } do
 			data.Cash, data.Homes.Interiors[A3] = 250, was
 			eq(shows(A3), "Living Silver, Bathroom Silver", "silver")
+			data.Homes.Owned[A3].spent = 0 / 0 -- (a damaged number starts again)
 			eq(metal("Gold", 250, nil, A3), "true 250 0", "and gold is bought as usual")
+			eq(data.Homes.Owned[A3].spent, 250, "counted")
 			eq(data.Homes.Interiors[A3].Bought["Living.Metal.Gold"], true, "kept")
 		end
 	end)
@@ -13219,7 +13333,7 @@ test("home buying: the server's answers, the Wallet's lines and the medal", func
 		eq(`{m.homes[1].id} {m.homes[4].id}`, `{A3} {A2}`, "the quiet addresses first")
 		eq(`{m.homes[4].quiet} {m.homes[1].quiet}`, "false true", "somebody lives in A2")
 		eq(`{m.homes[4].name}, {m.homes[4].place}, {m.homes[4].floor}, {m.homes[4].price}`, "Condo A2, Linden Court Apartments, 2nd floor, 20000", "its card")
-		eq(`{m.homes[4].fits} of {m.homes[4].pieces}`, "2 of 3", "the sofa and the TV; no wall place is approved yet")
+		eq(`{m.homes[4].fits} of {m.homes[4].pieces}`, "3 of 3", "the sofa, the TV and the print: its wall places are approved (Julie, 2027-01-01)")
 		eq(`{m.later[1].group} {m.later[1].level} {m.later[2].group} {m.later[2].level}`, "Townhome 18 House 20", "later")
 		eq(m.lockwood.canCall, false, "he hasn't called")
 		eq(`{m.missing[1].kind} {m.missing[1].price} {#m.missing}`, "Bed 250 1", "no bed yet, and what one costs")
@@ -13240,7 +13354,7 @@ test("home buying: the server's answers, the Wallet's lines and the medal", func
 		server.metrics = {}
 		local r = deal("Buy", { home = A2, price = 20000 })
 		eq(r.ok, true, r.message)
-		eq(`{r.paid} {r.value} {r.from} {r.fits} {r.pieces} {r.medal}`, `20000 0 {STUDIO} 2 3 true`, "for Welcome home and Moving in")
+		eq(`{r.paid} {r.value} {r.from} {r.fits} {r.pieces} {r.medal}`, `20000 0 {STUDIO} 3 3 true`, "for Welcome home and Moving in")
 		eq(server.data.Cash, 4300, "paid")
 		eq(server.data.Stats.LifetimeEarnings, 123, "earnings untouched")
 		local line = server.data.Bank.Transactions[1]
@@ -13253,7 +13367,8 @@ test("home buying: the server's answers, the Wallet's lines and the medal", func
 		eq(deal("Live", { home = A2 }).ok, true, "live here")
 		eq(`{server.sent.current} {server.sent.homes[STUDIO].spots.Sofa}`, `{A2} UrbanLivingSofa`, "the sofa is still in the studio")
 		local b = deal("Bring", { home = A2, from = STUDIO })
-		eq(`{b.ok} {b.moved} {b.pieces}`, "true 2 3", "brought")
+		eq(`{b.ok} {b.moved} {b.pieces}`, "true 3 3", "brought")
+		eq(server.sent.decor["Living.Picture1"], "UrbanLivingSkylinePrint", "the print on its first wall")
 		eq(server.sent.spots["Living.Sofa"], "UrbanLivingSofa", "it's in the new living room")
 		eq(deal("Live", { home = A4 }).reason, "NotYours", "not theirs")
 		-- painting
@@ -13649,6 +13764,7 @@ test("home buying: no order of steps makes money, doubles a piece or loses a hom
 		for _ = 1, 40 do
 			server.data = homeSave(16, 30000 + pick(60000), pieces)
 			server.loaded(me)
+			local paid: { [string]: number? } = {} -- on each home's paint, looks and finishes
 			local function worth(): number
 				local n = server.data.Cash
 				for _, owned in server.data.Homes.Owned do
@@ -13664,6 +13780,9 @@ test("home buying: no order of steps makes money, doubles a piece or loses a hom
 				if d == 1 then
 					r = server.buying.act(me, "Buy", { home = home, price = 20000, trade = if pick(2) == 1 then other else nil, value = 20000 })
 					bought += if r.ok then 1 else 0
+					if r.ok and r.value > 0 then
+						paid[other] = nil -- (traded in: gone with the home)
+					end
 				elseif d == 2 then
 					r = server.buying.act(me, "Live", { home = home })
 				elseif d == 3 then
@@ -13681,6 +13800,12 @@ test("home buying: no order of steps makes money, doubles a piece or loses a hom
 					r = server.home.act(me, "Place", spots[pick(#spots)].id, pieces[pick(#pieces)], home)
 				end
 				eq(type(r.ok), "boolean", "always an answer")
+				if r.ok and (r.paid or 0) > 0 and d ~= 1 then
+					paid[home] = (paid[home] or 0) + r.paid
+				end
+				for id, owned in server.data.Homes.Owned do
+					eq(owned.spent, paid[id], `{id}: spent on it, to the dollar`)
+				end
 				eq(worth() <= before, true, "never richer")
 				eq(server.data.Cash >= 0, true, "never in debt")
 				eq(HomeSave.owns(server.data, w, server.data.Homes.Current), true, "they live in a home of theirs")
@@ -17645,7 +17770,6 @@ test("economic framework 10.5: hours-of-play prices, no compounding, deferred co
 			"Training",
 			"Certification",
 			"Business",
-			"BusinessAccount",
 			"Equipment",
 			"Employee",
 			"Contract",
@@ -17662,7 +17786,7 @@ test("economic framework 10.5: hours-of-play prices, no compounding, deferred co
 			"PrivateApartment",
 			"Townhouse",
 			"House",
-			"BidContract",
+			"FixedContract",
 			"ServiceAgreement",
 		}
 	do
@@ -17706,17 +17830,32 @@ test("economic framework 10.5: hours-of-play prices, no compounding, deferred co
 		eq(wage + owner, pay, "the split adds up")
 		eq(owner >= 0 and wage >= 0, true, "never negative")
 	end
+	-- (Julie, 2027-01-01) 25% to the employee and 75% to the company, on a stop of $315 at the most
+	local wage, owner = Economy.splitPay(280)
+	eq(wage == 70 and owner, 210, "of $280")
+	for pay = 5, Economy.EMPLOYEE_MAX_STOP, 5 do
+		local theirs, company = Economy.splitPay(pay)
+		eq(math.abs(theirs - pay * 0.25) <= 0.5 and theirs % 1 == 0, true, `of ${pay}, to the nearest dollar`)
+		eq(theirs + company, pay, `of ${pay}: all of it`)
+		eq(Economy.employeeMay(pay), true, `${pay}: an employee may`)
+	end
+	for _, pay in { 0, 320, 375, 530 } do
+		eq(Economy.employeeMay(pay), false, `${pay}: they may not`)
+	end
+	local register, hire = Economy.byId.BusinessRegistration, Economy.byId.EmployeeHire
+	eq(register.opens == 17 and Economy.priceRange(register), require("../src/shared/Config/Companies").PRICES.register, "registering")
+	eq(hire.opens == 18 and Economy.priceRange(hire), 2500, "an employee")
+	for _, id in { "SecondBusiness", "BusinessAccount", "BidContract" } do
+		eq(Economy.byId[id], nil, `{id}: not in Westbridge`)
+	end
 	eq(Economy.ownerHourly(0, 30, 100), 0, "no employees, no employee income")
 	eq(
 		Economy.ownerHourly(1000, 30, 100),
 		Economy.ownerHourly(5, 30, 100),
 		"capped by the work available: no compounding"
 	)
-	-- contracts: no deposits, fair bids
+	-- contracts: no deposits
 	eq(Economy.CONTRACT.deposit, 0, "no deposits")
-	eq(Economy.bidValid(100, 100), true, "standard bid")
-	eq(Economy.bidValid(50, 100), false, "no undercutting below 80%")
-	eq(Economy.bidValid(150, 100), false, "no gouging above 120%")
 	-- deferred: operating costs and offline income off; balances private; no cash cap
 	eq(Economy.OPERATING_COSTS.enabled, false, "operating costs off")
 	for k, v in Economy.OPERATING_COSTS :: any do
@@ -17725,7 +17864,6 @@ test("economic framework 10.5: hours-of-play prices, no compounding, deferred co
 		end
 	end
 	eq(Economy.OFFLINE_INCOME.enabled, false, "offline income off")
-	eq(Economy.BUSINESS_ACCOUNT.public, false, "business balances private")
 	eq((Economy :: any).CASH_CAP, nil, "no cash cap")
 	-- banked XP: to the next district's first level, never past it
 	eq(Economy.bankedLevelXp(50000, 400), 400, "capped at one level")
@@ -18111,7 +18249,7 @@ local function packLookup(id: string)
 	return IconPacks.get(id)
 end
 
-test("icon packs: Standard and Julie's 23 packs, their prices, and the 253 uploaded icons", function()
+test("icon packs: Standard and Julie's 23 packs, their prices, and the 276 uploaded icons", function()
 	eq(#IconPacks.LIST, 24, "Standard and 23 packs")
 	local standard = IconPacks.LIST[1]
 	eq(standard.id == IconPacks.DEFAULT and standard.kind == "Free" and standard.price == 0, true, "Standard first, free")
@@ -18149,10 +18287,11 @@ test("icon packs: Standard and Julie's 23 packs, their prices, and the 253 uploa
 		local count = 0
 		for app, image in p.icons do
 			count += 1
-			eq(table.find(IconPacks.APPS, app) ~= nil, true, `{p.id}: {app} is one of the 11`)
+			-- (Business, 2026-12-31: uploaded, and not one of the shop's until the app is in the game)
+			eq(table.find(IconPacks.APPS, app) ~= nil, app ~= "Business", `{p.id}: {app} is one of the 11`)
 			eq(image:match("^rbxassetid://%d+$") ~= nil, true, `{p.id}: {app}'s picture`)
 		end
-		eq(count, 11, `{p.id}: 11 icons`)
+		eq(count, 12, `{p.id}: 11 icons, and Business`)
 		eq(p.name:find("Champagne", 1, true), nil, `{p.id}: Julie's rename`)
 	end
 	for id in PRICES do
@@ -18191,6 +18330,7 @@ test("icon packs: Standard and Julie's 23 packs, their prices, and the 253 uploa
 		Messages = "Messages",
 		Garage = "Garage",
 		Skills = "Skills",
+		Business = "Business",
 	}
 	local all, checked = {}, 0
 	for id, rest in doc:gmatch("\n%- %*%*[^*]+%*%* %(`(%w+)`[^)]*%): ([^\n]+)") do
@@ -18204,7 +18344,9 @@ test("icon packs: Standard and Julie's 23 packs, their prices, and the 253 uploa
 			checked += 1
 		end
 	end
-	eq(checked, 253, "all 253 checked against the doc")
+	eq(checked, 276, "all 276 checked against the doc")
+	eq(#IconPacks.APPS, 11, "the shop shows the 11 apps in the game")
+	eq(standard.icons.Business, nil, "Standard's Business icon waits for Julie's yes")
 	-- the one lookup the phone uses: the pack's own, else Standard's, else nil (built-in)
 	eq(IconPacks.icon("NeonNights", "Garage"), IconPacks.get("NeonNights").icons.Garage, "the pack's own")
 	eq(IconPacks.icon("NeonNights", "Wallpapers"), standard.icons.Wallpapers, "an app the pack lacks: Standard's")
@@ -18751,7 +18893,7 @@ test("far flowers: finished beds only, once they've grown; working at one and we
 	eq(select(2, work:gsub("farFlowers%(w, camera", "")), 1, "asked in one place")
 	assert(work:find("for _, w in kept do\n\t\t\t\t\tfarFlowers(w, camera.CFrame.Position, seconds)", 1, true), "finished beds")
 	-- and a new job there takes the old flowers away as before
-	assert(work:find("kept[siteId :: string] = nil\n\t\tcleanup(old, 0)", 1, true), "the old makes way")
+	assert(work:find("kept[siteId :: string] = nil\n\t\tcleanup(old, 0, OLD_GONE)", 1, true), "the old makes way")
 end)
 
 test("far plants: the townhomes' fade much nearer, and the garden beds' distances don't change", function()
@@ -21652,6 +21794,66 @@ do
 		eq(#CallHistory.missed(later), 0, "none waiting")
 	end)
 
+	-- (2026-12-31) The list gave a later job's pay to the one that was given up, and the later one lost its tip.
+	test("call history: a job given up never takes a later one's pay", function()
+		local function job(id: string): string?
+			return ({ sweep = "Floor sweep", route = "Parcel route" } :: { [string]: string })[id]
+		end
+		local function who(id: string): string?
+			return ({ collins = "Mr. Collins", foster = "Mrs. Foster" } :: { [string]: string })[id]
+		end
+		local calls = {
+			call("again", "foster", "sweep", "Finished", 300),
+			call("missed", "foster", "sweep", "Missed", 200),
+			call("gaveUp", "collins", "sweep", "NotFinished", 100),
+		}
+		local payments = {
+			{ amount = 20, reason = "Tip: Mrs. Foster", time = 351 },
+			{ amount = 250, reason = "Job: Floor sweep", time = 350 },
+		}
+		local paid = CallHistory.paid(calls, payments, job, who)
+		eq(paid.gaveUp, nil, "nothing was paid for it")
+		eq(paid.again, 270, "hers: its own pay and tip")
+		-- a route cut short did pay, before the next call
+		calls[3] = call("route", "collins", "route", "NotFinished", 100)
+		calls[1] = call("again", "foster", "route", "Finished", 300)
+		payments = {
+			{ amount = 400, reason = "Job: Parcel route", time = 350 },
+			{ amount = 120, reason = "Job: Parcel route (3 of 5)", time = 150 },
+		}
+		paid = CallHistory.paid(calls, payments, job, who)
+		eq(paid.route, 120, "what it paid")
+		eq(paid.again, 400, "and the next one's own")
+	end)
+
+	-- (Gameplay, 2026-12-31; Level 17, off)
+	test("call history: a job in the company's books shows its pay too", function()
+		local function job(id: string): string?
+			return ({ lawn = "Lawn mowing", route = "Parcel route" } :: { [string]: string })[id]
+		end
+		local function who(): string
+			return "Mr. Russo"
+		end
+		local function one(reason: string, jobId: string?): number?
+			local calls = { call("a", "russo", jobId or "lawn", "Finished", 100) }
+			local payments = {
+				{ amount = 30, reason = "Tip: Mr. Russo", time = 151 },
+				{ amount = 300, reason = reason, time = 150 },
+			}
+			return CallHistory.paid(calls, payments, job, who).a
+		end
+		eq(one("Job: Lawn mowing"), 330, "as ever")
+		eq(one("Job, Long Lawn Company: Lawn mowing"), 330, "with the company's name")
+		eq(one("Job, Juniper & Son: Lawn mowing"), 330, "")
+		eq(one("Job, O'Neil's - No. 1: Lawn mowing"), 330, "every sign a name may have")
+		eq(one("Job, Company: Lawn mowing"), 330, "as it's saved")
+		eq(one("Job, Long Lawn Company: Parcel route (2 of 5)", "route"), 330, "")
+		eq(one("Job, Lawn mowing: Parcel route"), nil, "a company called after a job")
+		eq(one("Job, Long Lawn Company: Lawn mowing at the park"), nil, "another job")
+		eq(one("Company: Lawn mowing"), nil, "not a job")
+		eq(one("Jobs: Lawn mowing"), nil, "")
+	end)
+
 	test("call history: a finished job shows what was actually paid, tip included", function()
 		local payments = {
 			{ amount = 45, reason = "Tip: Mr. Collins", time = 652 },
@@ -21846,6 +22048,38 @@ do
 		-- a customer whose calls all dropped out of the last 20 falls back to the list
 		local gone = build({ selected = "nobody" })
 		eq(#rows(gone, "Customer"), 4, "the list")
+	end)
+
+	-- (2026-12-31) It showed the job's standard pay in grey, as if it had been paid.
+	test("call history screen: a job given up says Part done and no amount, on the customer's page too", function()
+		local function words(inst: any): string
+			local out = {}
+			for _, d in inst:GetDescendants() do
+				if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" then
+					table.insert(out, d.Text)
+				end
+			end
+			return table.concat(out, " | ")
+		end
+		local calls = {
+			call("done", "nguyen", "sweep", "Finished", 400),
+			call("gaveUp", "nguyen", "sweep", "NotFinished", 300),
+			call("missed", "nguyen", "sweep", "Missed", 200, true),
+			call("route", "nguyen", "route", "NotFinished", 100),
+		}
+		local body = build({ selected = "nguyen", recent = calls, paid = { done = 270, route = 120 } })
+		local list = rows(body, "Call")
+		eq(#list, 4, "")
+		eq(words(list[1]):find("$270", 1, true) ~= nil, true, "the one that was done")
+		eq(words(list[1]):find("Part done", 1, true), nil, "")
+		eq(words(list[2]):find("Part done", 1, true) ~= nil, true, "the one given up")
+		eq(words(list[2]):find("$", 1, true), nil, "and no amount")
+		eq(words(list[3]):find("Missed", 1, true) ~= nil, true, "a missed one as before")
+		eq(words(list[4]):find("$120", 1, true) ~= nil, true, "a route cut short did pay: what it paid")
+		-- and the main list, as it was
+		local main = build({ recent = { calls[2] }, paid = {} })
+		local row = words(rows(main, "Customer")[1])
+		eq(row:find("Part done", 1, true) ~= nil and row:find("$", 1, true) == nil, true, row)
 	end)
 
 	test("phone: the Grind Line app names no district and PhoneController asks the shell", function()
@@ -23309,29 +23543,42 @@ test("Level 15's guide (Util/WorkRoute): round the windows from the closest, and
 	-- on foot: from inside, the closest in a straight line may be the farthest through the door
 	eq(said(WorkRoute.round(row, at(20, 2), { 10, 14, 19, 24, 29 })), "1 2 3 4 5", "by the way there, not through the wall")
 	eq(said(WorkRoute.round({ at(0, 0), at(8, 0) }, at(9, 0), { 5, 12 })), "1 2", "two, on foot")
-	-- litter: nothing while a piece is near; then the lone one before the pile a little closer
-	local spots = { at(14, 0), at(14, 1), at(15, 0), at(15, 1), at(14, 2), at(-15, 0) }
+	-- litter: nothing while a piece is near; then to the lone one before the pile a little closer
+	local spots = { at(28, 0), at(28, 1), at(29, 0), at(29, 1), at(28, 2), at(-29, 0) }
 	for i = 1, 8 do
-		table.insert(spots, at(16, i / 4)) -- (a pile: 13 pieces, and the lone one)
+		table.insert(spots, at(30, i / 4)) -- (a pile: 13 pieces, and the lone one)
 	end
 	local function from(x: number, z: number): (number) -> number
 		return function(i)
 			return math.sqrt((spots[i].X - x) ^ 2 + (spots[i].Z - z) ^ 2)
 		end
 	end
-	local function lead(cleared: { [number]: boolean }, on: number?, x: number): number?
+	-- (Julie, 2026-12-31: "it should only help when your almost complete and there are maybe 2 spots left")
+	local function lead(cleared: { [number]: boolean }, on: number?, x: number): (number?, boolean)
 		return WorkRoute.nextPiece(spots, 1, #spots, cleared, on, from(x, 0))
 	end
-	eq(lead({}, nil, 8), nil, "a piece six studs away: no pin")
-	eq(lead({}, nil, 0), 6, "the lone piece first, so nobody walks back for it")
-	eq(lead({}, 6, 1), 6, "and the pin stays on it")
-	eq(lead({}, 6, 9), nil, "until there's work right by the player")
+	eq(WorkRoute.LAST, 2, "two spots left")
+	eq(lead({}, nil, 6), nil, "a piece 22 studs away: nothing")
+	eq(lead({}, nil, 0), 6, "none within 24: to the lone piece first, so nobody walks back for it")
+	eq(select(2, lead({}, nil, 0)), false, "but only a trail there: it isn't pointed out")
+	eq(lead({}, 6, 1), 6, "and it stays the one")
+	eq(lead({}, 6, -12), 6, "till the player is close")
+	eq(lead({}, 6, -14), nil, "and then it goes")
 	eq(lead({ [6] = true }, 6, 0) ~= nil, true, "then the pile")
-	-- the last ten: the pin is on the nearest, however near, and stays there till another is clearly nearer
 	local few = { [7] = true, [8] = true, [9] = true, [10] = true }
-	eq(lead(few, nil, 13), 1, "ten left: the nearest, a stud away")
-	eq(lead(few, 1, 14.6), 1, "still that one, with another a little nearer")
-	eq(lead(few, 1, -10), 6, "over at the lone one: that one")
+	eq(lead(few, nil, 27), nil, "ten left: not a word, a stud away")
+	-- the last two: the pin is on the nearest, however near, and stays there till the other is clearly nearer
+	local two = {}
+	for i = 1, #spots do
+		two[i] = true
+	end
+	two[4], two[6] = nil, nil
+	eq(lead(two, nil, 28), 4, "two left: the nearest, a stud away")
+	eq(select(2, lead(two, nil, 28)), true, "pointed out")
+	eq(lead(two, 4, -1.5), 4, "still that one, with the other a little nearer")
+	eq(lead(two, 4, -10), 6, "over at the lone one: that one")
+	two[4] = true
+	eq(lead(two, nil, 28), 6, "the very last, wherever it is")
 	local none = {}
 	for i = 1, #spots do
 		none[i] = true
@@ -23442,6 +23689,60 @@ test("The window repair (Julie, 2026-12-28): at every building the shortest way 
 		end
 	end
 end)
+
+-- The count on the player's card: with the last progress of this step, or as the step began.
+local function countOf(world: any, job: any): any
+	local step = world.last("JobProgress")
+	return if step == job.step then select(6, world.last("JobProgress")) else world.last("JobUpdate").count
+end
+
+-- (Julie, 2026-12-31: "the yellow spot showed up for each window") Where a player goes for the glass that's left: on
+-- at the window they're at, else to the pin or along the trail, else to the nearest one in sight. And the guide's
+-- rule on the way: a pin on one of the last two windows only; before that a trail, with no pin, while none is near.
+-- Returns where they stand for it, its patches from there, and the window.
+local function glassFrom(info: any, job: any, range: any, root: any, at: any): (any, { number }, any)
+	local left, count, best, near = {}, 0, nil :: any, math.huge
+	for i = range.first, range.last do
+		if not job.cleared[i] then
+			local window, stand = job.windowOf[i], job.standAt[i]
+			if not left[window] then
+				left[window] = true
+				count += 1
+			end
+			local away = math.sqrt((stand.X - root.X) ^ 2 + (stand.Z - root.Z) ^ 2)
+			away += if (root - job.spots[i]):Dot(job.normals[i]) < 0 then 24 else 0
+			if away < near then
+				best, near = i, away
+			end
+		end
+	end
+	if count <= 2 then
+		eq(info.leading == true and info.piece == true and info.area == nil, true, `{count} windows left: a pin`)
+	elseif info.leading then
+		eq(info.area == true and info.piece == nil, true, `{count} windows left: a trail, with no pin`)
+		eq(near > 16, true, `and only with none near ({math.floor(near)} studs)`)
+	else
+		eq(near <= 24, true, `{count} windows left, the nearest {math.floor(near)} studs off: a trail`)
+	end
+	eq(info.stopName, if info.leading then "Next window" else nil, "its name")
+	local stand = if at and left[at] then nil elseif info.leading then info.target else job.standAt[best]
+	if not stand then
+		for i = range.first, range.last do
+			if not job.cleared[i] and job.windowOf[i] == at then
+				stand = job.standAt[i]
+				break
+			end
+		end
+	end
+	local list, window = {}, nil :: any
+	for i = range.first, range.last do
+		if not job.cleared[i] and (job.standAt[i] - stand).Magnitude < 0.1 and (window == nil or job.windowOf[i] == window) then
+			window = job.windowOf[i]
+			table.insert(list, i)
+		end
+	end
+	return stand, list, window
+end
 
 test("The window repair: Lakeside played, the window under the marquee and all, from the sweep's end round the building", function()
 	local V = require("@lune/roblox").Vector3
@@ -23590,10 +23891,16 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 		end
 		if left <= 10 then
 			counted += 1
-			eq(info.leading == true and info.stopName, "Dusty floor", `{left} left: the pin is on one of them`)
-			eq(select(6, world.last("JobProgress")).left, left, "and the card counts them")
-		elseif near > 11 then
-			eq(info.leading, true, `the nearest dust {math.floor(near)} studs off: a pin`)
+			eq(select(6, world.last("JobProgress")).left, left, `{left} left: the card counts them`)
+		end
+		if left <= 2 then
+			eq(info.leading == true and info.piece == true and info.stopName, "Dusty floor", `{left} left: the pin is on one of them`)
+		else
+			eq(info.piece, nil, `{left} left: no pin on any`)
+			eq(info.leading == true, info.area == true, "a trail at the most")
+			if near > 25 then
+				eq(info.leading, true, `the nearest dust {math.floor(near)} studs off: a trail there`)
+			end
 		end
 		local to = if info.leading then info.target else nearest
 		world.moveTo(p, to.X, 3.8, to.Z)
@@ -23609,7 +23916,7 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 	end
 	eq(job.step, 2, "swept")
 	eq(counted > 0, true, "the last few were counted")
-	-- the windows: a pin on the next from the start, out of the doors and once round
+	-- the windows: a trail out of the doors to the closest, and then once round
 	local spilled = 0
 	local function round(range: any): ({ any }, number)
 		local order, walked, steps = {}, 0, 0
@@ -23617,19 +23924,16 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 		while job.steps[job.step] == range and steps < 400 do
 			steps += 1
 			local info = world.last("JobUpdate")
-			eq(info.leading == true and info.stopName, "Next window", "the pin is on the next window")
-			eq(info.count.windows, 10, "of 10 windows")
-			local at: any, list, window = info.target, {}, nil
+			local count = countOf(world, job)
+			eq(count.windows, 10, "of 10 windows")
+			if steps == 1 and indoors(root()) then
+				eq(info.leading == true and info.area, true, "from inside: a trail out to the first")
+			end
+			local at: any, list, window = glassFrom(info, job, range, root(), order[#order])
 			walked += if indoors(root()) then 0 else outside(root(), at)
 			world.moveTo(p, at.X, 3.8, at.Z)
-			for i = range.first, range.last do
-				if not job.cleared[i] and (job.standAt[i] - at).Magnitude < 0.1 then
-					table.insert(list, i)
-					window = job.windowOf[i]
-				end
-			end
 			eq(#list > 0, true, "there's glass to do there")
-			-- (the first walk in Studio) the washer's edge wets the next window too, last of all: the guide stays
+			-- (the first walk in Studio) the washer's edge wets the next window too, last of all
 			local spare: { [any]: number }, wet = {}, 0
 			for i = range.first, range.last do
 				if not job.cleared[i] then
@@ -23649,7 +23953,7 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 			spilled += wet
 			if order[#order] ~= window then
 				eq(table.find(order, window), nil, "never back to one that's done")
-				eq(info.count.done, #order, `{#order} of 10 done`)
+				eq(count.done, #order, `{#order} of 10 done`)
 				table.insert(order, window)
 			end
 			world.advance(4)
@@ -23678,15 +23982,13 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 	eq(far <= 190, true, `once round: {math.floor(far)} studs`)
 	eq(job.step, 3, "then the squeegee")
 	local dried = round(dry)
-	for i, window in dried do
-		eq(window, washed[11 - i], `dried {i}: the same way back`)
-	end
+	eq(#dried, 10, "10 dried, each once")
 	world.advance(def.estimatedSeconds)
 	eq(JobService.getJob(p), nil, "done")
 	eq(world.data[p].Bank >= def.pay, true, "paid")
 
-	-- again, by a player who'd rather start at another window: after a few seconds' work there, the guide goes
-	-- on from it, and back to the ones left
+	-- again, up to the last two windows: no pin till then, and then on the nearer; it turns to the other only once
+	-- that's clearly nearer
 	world.advance(20)
 	eq(JobService.reserve(p, site), true, "the same place again")
 	JobService.begin(p, { id = "2", npcId = "Parker", jobId = "LakesideSweep", siteId = site })
@@ -23704,47 +24006,14 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 		end
 	end
 	wash = job.steps[2]
-	world.advance(0.5)
-	local function led(): (any, any)
-		local to = world.last("JobUpdate").target
+	local function stand(window: any): any
 		for i = wash.first, wash.last do
-			if (job.standAt[i] - to).Magnitude < 0.1 then
-				return job.windowOf[i], to
+			if job.windowOf[i] == window and not job.cleared[i] then
+				return job.standAt[i]
 			end
 		end
-		return nil, nil
+		return nil
 	end
-	eq(led(), washed[1], "the closest first, as before")
-	-- (the biggest one farther on, though not the last)
-	local glass, place = {}, 0
-	for k = 3, 9 do
-		local list = {}
-		for i = wash.first, wash.last do
-			if job.windowOf[i] == washed[k] then
-				table.insert(list, i)
-			end
-		end
-		if #list > #glass then
-			glass, place = list, k
-		end
-	end
-	local mine = washed[place]
-	eq(#glass >= 10, true, `a window with some work in it: {#glass}`)
-	world.moveTo(p, job.standAt[glass[1]].X, 3.8, job.standAt[glass[1]].Z)
-	world.advance(1)
-	for k, i in glass do
-		world.moveTo(p, job.standAt[i].X, 3.8, job.standAt[i].Z)
-		world.send(p, "JobAction", { i })
-		world.advance(0.5)
-		if k == 4 then
-			eq(led(), washed[1], "two seconds at another window: not yet a choice")
-		elseif k == 9 then
-			eq(led(), mine, "it's theirs now")
-		end
-	end
-	eq(led(), washed[place + 1], "and on from there")
-	-- the rest with the pin, but the second window last: the wipe doesn't start there and go off one way, to come
-	-- all the way back for the first; the short end comes first
 	local function clean(window: any)
 		for i = wash.first, wash.last do
 			if job.windowOf[i] == window and not job.cleared[i] then
@@ -23754,38 +24023,25 @@ test("The window repair: Lakeside played, the window under the marquee and all, 
 			end
 		end
 	end
-	for k = 10, 1, -1 do
-		if k ~= 2 then
-			clean(washed[k])
-		end
-	end
-	clean(washed[2])
-	world.advance(0.5)
-	eq(job.step, 3, "washed")
-	wash = job.steps[3]
-	local wiped = {}
-	for _ = 1, 400 do
-		if job.step ~= 3 or JobService.getJob(p) ~= job then
-			break
-		end
-		local window, to = led()
-		if wiped[#wiped] ~= window then
-			table.insert(wiped, window)
-		end
-		local list = {}
-		for i = wash.first, wash.last do
-			if not job.cleared[i] and (job.standAt[i] - to).Magnitude < 0.1 then
-				table.insert(list, i)
-			end
-		end
-		world.moveTo(p, to.X, 3.8, to.Z)
-		world.advance(4)
-		world.send(p, "JobAction", list)
+	for k = 2, 9 do
 		world.advance(0.5)
+		eq(world.last("JobUpdate").piece, nil, `{12 - k} windows left: no pin`)
+		clean(washed[k])
 	end
-	eq(#wiped, 10, "10 dried, each once")
-	eq(wiped[1] == washed[2] and wiped[2] == washed[1] and wiped[3] == washed[3], true, "from where the player is, the short end first")
-	eq(wiped[10], washed[10], "and the far end last")
+	eq(job.step, 2, "the first and the last are left")
+	local one, ten = stand(washed[1]), stand(washed[10])
+	eq((one - ten).Magnitude > 10, true, "a walk apart")
+	for _, at in { one, ten, one } do
+		world.moveTo(p, at.X, 3.8, at.Z)
+		world.advance(1)
+		local info = world.last("JobUpdate")
+		eq(info.leading == true and info.piece == true and info.area == nil, true, "two left: a pin")
+		eq((info.target - at).Magnitude < 6, true, "on the nearer")
+	end
+	clean(washed[1])
+	world.advance(0.5)
+	local info = world.last("JobUpdate")
+	eq(info.piece == true and (info.target - ten).Magnitude < 8, true, "then on the last one, however far")
 end)
 
 test("The window repair: the front done whole, The Copper Spoon's six, and four jobs' nearer work first", function()
@@ -23982,28 +24238,21 @@ test("Level 15's Town Hall: all 20 windows, washed and dried from the ground, on
 	eq(job.step, 2, "then the leaves")
 	clear(job.steps[2])
 	eq(job.step, 3, "then the windows")
-	-- follow the pin, wash what's in reach there, and on: every window once, in one trip round the building
+	-- wash what's in reach, and on to the nearest left, or along the trail: every window once
 	local function round(range: any): ({ number }, number)
 		local order, walked, turns = {}, 0, 0
 		world.advance(0.5)
 		while job.steps[job.step] == range and turns < 80 do
 			turns += 1
 			local info = world.last("JobUpdate")
-			eq(info.leading == true and info.stopName == "Next window", true, `window {#order + 1}: the pin leads there`)
-			eq(info.count.windows == 20 and info.count.done == #order, true, `{#order} of 20 done`)
+			local count = countOf(world, job)
+			eq(count.windows == 20 and count.done == #order, true, `{#order} of 20 done`)
 			local root = p.Character:FindFirstChild("HumanoidRootPart").Position
-			walked += math.abs(root.X - info.target.X) + math.abs(root.Z - info.target.Z)
-			world.moveTo(p, info.target.X, info.target.Y + 3, info.target.Z)
-			local list, seen = {}, {}
-			for i = range.first, range.last do
-				if not job.cleared[i] and (job.standAt[i] - info.target).Magnitude < 0.1 then
-					table.insert(list, i)
-					seen[job.windowOf[i]] = true
-				end
-			end
-			local which = next(seen)
-			eq(which ~= nil and next(seen, which) == nil, true, "one window at a time")
-			table.insert(order, which :: any)
+			local at, list, which = glassFrom(info, job, range, root, nil)
+			walked += math.abs(root.X - at.X) + math.abs(root.Z - at.Z)
+			world.moveTo(p, at.X, at.Y + 3, at.Z)
+			eq(table.find(order, which), nil, "each window once")
+			table.insert(order, which)
 			world.advance(4)
 			world.send(p, "JobAction", list)
 			world.advance(0.5)
@@ -24013,14 +24262,11 @@ test("Level 15's Town Hall: all 20 windows, washed and dried from the ground, on
 	local washed, far = round(wash)
 	eq(#washed, 20, "20 windows washed, each once")
 	-- (round the building where a player stands is about 255 studs)
-	eq(far <= 330, true, `one trip round the building: {math.floor(far)} studs`)
+	eq(far <= 400, true, `one trip round the building: {math.floor(far)} studs`)
 	eq(job.step, 4, "then the squeegee")
 	local dried, back = round(dry)
 	eq(#dried, 20, "20 dried")
-	for i, window in dried do
-		eq(window, washed[21 - i], `dried {i}: the same way back`)
-	end
-	eq(back <= 300, true, `and back: {math.floor(back)} studs`)
+	eq(back <= 400, true, `and back: {math.floor(back)} studs`)
 	world.advance(def.estimatedSeconds)
 	eq(JobService.getJob(p), nil, "done")
 	eq(world.data[p].Bank >= def.pay, true, "paid")
@@ -24212,6 +24458,23 @@ test("Level 15's big lawns on the real server: the bandstand, and the Center's b
 	-- the Center: the older job's flowers stay up until the bigger one starts, and then make way
 	local small = begin("Collins", "GroundsGardening")
 	local smallSite = small.siteId
+	-- (Julie, 2026-12-31) a Maplewood garden: nothing in it is pointed out until the last two, of every kind
+	for s, range in table.clone(small.steps) do
+		for left = range.last - range.first + 1, 1, -1 do
+			world.advance(0.6)
+			local info = world.last("JobUpdate")
+			eq(small.step, s, `step {s}, {left} left`)
+			eq(info.leading == true and info.piece == true, left <= 2, `step {s}, {left} left: a pin on the last two only`)
+			eq(info.area, nil, "and no trail")
+			for i = range.first, range.last do
+				if not small.cleared[i] then
+					world.moveTo(p, small.spots[i].X, small.spots[i].Y + 3, small.spots[i].Z)
+					world.send(p, "JobAction", { i })
+					break
+				end
+			end
+		end
+	end
 	finish(small)
 	local _, finished = world.ask(p, "GetWork")
 	eq(finished[smallSite] ~= nil, true, "its flowers stay up")
@@ -24857,8 +25120,8 @@ end)
 test("Level 16's big lawns: the approved figures, World's edges, the leaves on the lawn, and both played to the end", function()
 	local WorkSites = require("../src/shared/Config/WorkSites")
 	local WANT = {
-		TrailGrounds = { npc = "Tran", s = 195, pay = 405, xp = 280, marks = 1084, trunks = 12, leaves = "TrailTreeLeaves", litter = "TrailWestLitter" },
-		TheGreen = { npc = "Foster", s = 255, pay = 530, xp = 290, marks = 1671, trunks = 6, leaves = "GreenTreeLeaves", litter = "GreenPathLitter" },
+		TrailGrounds = { npc = "Tran", s = 180, pay = 375, xp = 265, marks = 1084, trunks = 12, leaves = "TrailTreeLeaves", litter = "TrailWestLitter" },
+		TheGreen = { npc = "Foster", s = 195, pay = 405, xp = 230, marks = 1671, trunks = 6, leaves = "GreenTreeLeaves", litter = "GreenPathLitter" },
 	}
 	local function apart(list: { any }, what: string)
 		for i, a in list do
@@ -24985,7 +25248,7 @@ test("The Community Center's mixes, Levels 15 to 18: the approved figures and st
 			level = 15, s = 180, pay = 375, xp = 215,
 			steps = "Wipe:CenterTestRoom Wipe:CenterLobbyDesk Dust: Grime:WindowCleaning Squeegee:WindowCleaning",
 		},
-		CenterClassroom = { level = 16, s = 150, pay = 315, xp = 180, steps = "Wipe: Dust: Stain:PressureWashing" },
+		CenterClassroom = { level = 16, s = 120, pay = 250, xp = 150, steps = "Wipe: Dust: Stain:PressureWashing" },
 		CenterTestRoom = { level = 17, s = 135, pay = 280, xp = 165, steps = "Wipe: Dust: Blow:LeafBlowing Trash:GroundsCleanup" },
 		CenterOpenHouse = {
 			level = 18, s = 255, pay = 530, xp = 290,
@@ -25095,7 +25358,7 @@ test("The Community Center's mixes on the real server: each room's furniture, th
 			end,
 			Jobs = function(source: string): string -- (17 and 18 have no switch yet)
 				local out, n = source:gsub("pending = waitsAt%(def%.level%),", "")
-				eq(n, 2, "the four's one line, and the events'")
+				eq(n, 3, "the four's one line, the events' and Restaurant Row's")
 				return out
 			end,
 		},
@@ -25359,7 +25622,12 @@ test("The six gardens, Levels 13 and 14: the approved figures and steps, the bed
 			if like == "GroundsGardening" then
 				local place = Beds.BY_JOB[step.from or jobId]
 				eq(place ~= nil, true, `{jobId} step {s}: its beds`)
-				eq(step.pace ~= nil and step.pace <= 1.2, true, `{jobId} step {s}: by hand`)
+				-- by hand, plant by plant; (Julie, 2026-12-31) the weeds are out as the player gets to them
+				if step.kind == "Weed" then
+					eq(step.pace, nil, `{jobId} step {s}: every weed in reach at once`)
+				else
+					eq(step.pace ~= nil and step.pace <= 1.2, true, `{jobId} step {s}: by hand`)
+				end
 				-- new plants go in the gaps only; what's planted already is only weeded and watered
 				if step.kind == "Plant" then
 					for i, bed in place.beds do
@@ -25544,6 +25812,14 @@ test("The six gardens on the real server: weeds, new plants, dry soil, leaves an
 				world.advance(8)
 				world.send(p, "JobAction", list)
 				local info = world.last("JobUpdate")
+				if job.step == s then
+					-- (Julie, 2026-12-31) a pin on the last two only, a trail before that
+					world.advance(0.6)
+					info = world.last("JobUpdate")
+					local left = range.last - range.first + 1 - job.counts[s]
+					eq(info.piece == true, left <= 2, `{jobId} step {s}, {left} left: a pin on the last two only`)
+					eq(info.leading == true, info.piece == true or info.area == true, `{jobId} step {s}: else a trail at the most`)
+				end
 				if job.step == s and info.leading and info.stopName then
 					pins[info.stopName] = true
 					eq(info.stopName, PIN[def.steps[s].kind], `{jobId} step {s}: what the pin calls it`)
@@ -25574,7 +25850,7 @@ test("The events, Levels 15 to 18: the approved figures, every piece in its plac
 	-- (docs/world/APPROVALS_2026-12-28.md, number 2: the list's figures)
 	local WANT = {
 		GardenParty = { npc = "Bennett", s = 90, pay = 190, xp = 150, family = "Party" },
-		WeddingSetup = { npc = "Parker", s = 150, pay = 315, xp = 225, family = "Party" },
+		WeddingSetup = { npc = "Parker", s = 120, pay = 250, xp = 185, family = "Party" },
 		PartyLinens = { npc = "Vasquez", s = 105, pay = 220, xp = 165, family = "Party" },
 		NewCarNight = { npc = "Quinn", s = 90, pay = 190, xp = 150, family = "Party" },
 		TheCake = { npc = "Moretti", s = 90, pay = 190, xp = 150, family = "Delivery" },
@@ -25819,7 +26095,7 @@ test("The events on the real server: every piece set down, the tent to walk unde
 		patch = {
 			Jobs = function(source: string): string -- (they have no switch yet)
 				local out, n = source:gsub("\t\tpending = waitsAt%(def%.level%),\n\t\tpay = def%.pay,", "\t\tpay = def.pay,")
-				eq(n, 2, "the events' one line, and the Center's")
+				eq(n, 3, "the events' one line, the Center's and Restaurant Row's")
 				return out
 			end,
 		},
@@ -26274,8 +26550,9 @@ test("whole properties: when one calls, turns, any order, later, and the lines a
 	eq(#data.Properties.Told, 1, "counted afresh")
 end)
 
--- The town for a whole property: the crescent's nine front lawns, and Maplewood's eight mowing areas.
-local function propertyWorld(services: any?, on: boolean?): any
+-- The town for a whole property: the crescent's nine front lawns, and Maplewood's eight mowing areas. `make`: in
+-- place of Sandbox.new, for a test with more services of its own; the world is then just as it made it.
+local function propertyWorld(services: any?, on: boolean?, make: ((options: any) -> any)?): any
 	local Sandbox = require("./server-sandbox")
 	local rbx = require("@lune/roblox")
 	local V = rbx.Vector3
@@ -26291,7 +26568,7 @@ local function propertyWorld(services: any?, on: boolean?): any
 			return 0 -- (no bike, so no routes)
 		end,
 	}
-	local world = Sandbox.new({
+	local world = (make or Sandbox.new)({
 		real = { "JobService", "CallService", "PropertyService", "ContactService", "MessageService" },
 		services = services,
 		patch = {
@@ -26373,6 +26650,9 @@ local function propertyWorld(services: any?, on: boolean?): any
 			end)
 		end,
 	})
+	if make then
+		return world
+	end
 	for _, name in { "ContactService", "MessageService", "CallService", "PropertyService" } do
 		local service = world.service(name)
 		if service.Init then
@@ -26676,46 +26956,33 @@ test("Level 15: the stops' leaves off the walks, and the front windows along the
 			end
 		end
 		eq(job.step, 3, `{wanted}: then the windows`)
-		-- from the end of the street the player's at, to the other, each once
+		-- the nearest left, or along the trail to the next home's
 		local glass = job.steps[3]
 		world.advance(2.5) -- (the nearer end is found)
-		local first = p.Character:FindFirstChild("HumanoidRootPart").Position
 		local order, last, turns = {}, nil :: any, 0
 		while JobService.getJob(p) == job and job.counts[3] < glass.needed and turns < 400 do
 			turns += 1
 			local info = world.last("JobUpdate")
 			eq(info.count.windows, windows, `{wanted}: {windows} windows to count`)
-			-- to the pin, and that window's patches, up to four at a time, the ones within the pole's reach
-			world.moveTo(p, info.target.X, info.target.Y + 3, info.target.Z)
+			-- that window's patches, up to four at a time, the ones within the pole's reach
+			local stand, _, window = glassFrom(info, job, glass, p.Character:FindFirstChild("HumanoidRootPart").Position, last)
+			world.moveTo(p, stand.X, stand.Y + 3, stand.Z)
 			world.advance(0.5)
-			local list, window, near = {}, nil :: any, 7
-			for i = glass.first, glass.last do
-				local s = job.spots[i]
-				local d = math.sqrt((s.X - info.target.X) ^ 2 + (s.Z - info.target.Z) ^ 2)
-				if not job.cleared[i] and d < near then
-					window, near = job.windowOf[i], d
-				end
-			end
+			local list = {}
 			for i = glass.first, glass.last do
 				if not job.cleared[i] and job.windowOf[i] == window and #list < 4 then
 					table.insert(list, i)
 				end
 			end
-			eq(#list > 0, true, `{wanted}: the pin stands before a window left to do`)
+			eq(#list > 0, true, `{wanted}: a window left to do`)
 			if window ~= last then
-				table.insert(order, info.target.X)
+				table.insert(order, window)
 				last = window
 			end
 			world.send(p, "JobAction", list)
 			world.advance(0.6)
 		end
 		eq(#order, windows, `{wanted}: one window after another, each once`)
-		local way = if order[#order] > order[1] then 1 else -1
-		for k = 2, #order do
-			eq((order[k] - order[k - 1]) * way > 0, true, `{wanted}: along the street, never back`)
-		end
-		-- (a pin stands at one of a window's patches, up to 4 from its middle)
-		eq(math.abs(order[1] - first.X) < math.abs(order[#order] - first.X) + 4, true, `{wanted}: from the nearer end`)
 		-- never in a flower bed, and in front of the glass
 		for i = glass.first, glass.last do
 			local stand = job.standAt[i]
@@ -27493,7 +27760,7 @@ test("Level 14 open: 73 jobs to choose from, 14 of them deliveries, and work for
 		elseif WANT[npcId] then
 			eq(who[npcId], WANT[npcId], `{npcId}: {WANT[npcId]} jobs`)
 		elseif npc.district == "Westbridge" then
-			eq((who[npcId] or 0) > 0, npcId ~= "Langford", `{npcId}: still has work`)
+			eq((who[npcId] or 0) > 0, npc.levelRequired <= 14, `{npcId}: still has work`)
 			dealers += who[npcId] or 0
 		else
 			maplewood += who[npcId] or 0
@@ -28134,7 +28401,7 @@ test("Level 13 open: 72 jobs to choose from, 16 of them deliveries, and work for
 		elseif WANT[npcId] then
 			eq(who[npcId], WANT[npcId], `{npcId}: {WANT[npcId]} jobs`)
 		elseif npc.district == "Westbridge" then
-			eq((who[npcId] or 0) > 0, npcId ~= "Langford", `{npcId}: still has work`)
+			eq((who[npcId] or 0) > 0, npc.levelRequired <= 13, `{npcId}: still has work`)
 			dealers += who[npcId] or 0
 		else
 			maplewood += who[npcId] or 0
@@ -28455,6 +28722,9 @@ test("Closed work areas: the last 14, their work inside the tape, one at a time 
 		end
 		if jobId == "JunctionOfficeWindows" then
 			continue -- (2026-12-25) glass, not ground: its own test
+		end
+		if job.unlockLevel == 19 then
+			continue -- Restaurant Row's back yards: tests/restaurantrow
 		end
 		n += 1
 		eq(job.unlockLevel == 11 and job.pending == nil, true, `{jobId}: Level 11, measured and offered`)
@@ -33067,6 +33337,71 @@ do
 		return math.sqrt((a.x - b.x) ^ 2 + (a.z - b.z) ^ 2)
 	end
 
+	-- (2027-01-01, in Studio with Level 16 on) The route finder takes the classroom's open doorway for a wall, and now
+	-- and then the shut front door, so the dots pointed at the wall. The trail is told both (Config/Porches ROOMS).
+	test("guide: the trail goes through the Community Center classroom's doorway, both ways", function()
+		local Porches = require("../src/shared/Config/Porches")
+		local Floors = require("../src/shared/Config/Floors")
+		local room, lobby = Porches.ROOMS[1], Porches.ROOMS[2]
+		-- both read as shut off: the classroom behind its wall at z -136, and the lobby behind the one at x 46.5
+		local function inLobby(x, z)
+			return x > 46.5 and x < 86 and z > -136 and z < -101
+		end
+		local w = flatWorld(function(x, z)
+			if z < -136 and z > -158.5 and x > 60.5 and x < 91.5 then
+				return "room"
+			end
+			return if inLobby(x, z) then "lobby" else "open"
+		end)
+		w.doorway = Porches.doorway
+		local function crosses(from, to, doors, label)
+			local plan = GuideRoute.plan(w, from, to, nil)
+			eq(plan.whole, true, label)
+			eq(plan.straight, false, label)
+			eq(ends(plan, to), true, `{label}: to the end`)
+			eq(w.slow, 0, `{label}: no search that fails`)
+			local last, through = from, 0
+			for _, p in plan.points do
+				eq(close(last, p) <= GuideRoute.SPACING * 1.5 + 0.01, true, `{label}: no hole`)
+				if last.x > 60 and p.x > 60 and (last.z + 136) * (p.z + 136) < 0 then
+					through += 1
+					eq(math.abs(p.x - 70) < 1.6 and math.abs(last.x - 70) < 1.6, true, `{label}: in the doorway`)
+				elseif inLobby(last.x, last.z) ~= inLobby(p.x, p.z) then
+					through += 1
+					eq(math.abs(p.z + 118) < 1.6 and math.abs(last.z + 118) < 1.6, true, `{label}: by the front door`)
+				end
+				last = p
+			end
+			eq(through, doors, `{label}: through each door once`)
+			return plan
+		end
+		crosses(at(66, -144), at(32, -127), 2, "out to the bricks")
+		crosses(at(88, -152), at(32, -127), 2, "from behind the desks")
+		crosses(at(8, -118), at(66, -144), 2, "in from the street")
+		crosses(at(60, -116), at(84, -150), 1, "from the lobby to the classroom, not out by the front door")
+		crosses(at(84, -150), at(60, -116), 1, "and back")
+		crosses(at(8, -118), at(60, -116), 1, "from the street to the lobby")
+		crosses(at(60, -116), at(32, -127), 1, "from the lobby to the street")
+		-- in the doorway already: on, never back to this side of it first
+		local plan = crosses(at(70, -136.5), at(32, -127), 2, "in the doorway")
+		eq(plan.points[1].z > -136.5, true, "not back into the room")
+		-- within the room, or nowhere near it: nothing changes
+		eq(Porches.doorway(at(66, -144), at(88, -152)), nil)
+		eq(Porches.doorway(at(60, -116), at(75, -108)), nil)
+		eq(Porches.doorway(at(8, -118), at(32, -127)), nil)
+		eq(Porches.doorway({ x = 66, y = 20, z = -144 }, at(8, -118)), nil, "not from over its roof")
+		-- the room is the one that's swept, and either end of the doorway is clear of its walls
+		for _, area in Floors.BY_JOB.CenterClassroom.areas do
+			eq(area.x0 > room.x0 and area.x1 < room.x1 and area.z0 > room.z0 and area.z1 < room.z1, true)
+		end
+		eq(room.y, Floors.BY_JOB.CenterClassroom.y)
+		eq(Porches.doorway(at(70, -139), at(70, -131)) ~= nil, true, "one end inside, one out")
+		eq(Porches.doorway(at(52, -118), at(41, -118)) ~= nil, true, "and the front door's")
+		for _, area in Floors.BY_JOB.CenterLobbyWindows.areas do
+			eq(area.x0 > lobby.x0 and area.x1 < lobby.x1 and area.z0 > lobby.z0, true, "the lobby that's swept")
+		end
+	end)
+
 	test("guide: a route to the job is one search, and nothing changes", function()
 		local w = flatWorld(function()
 			return "open"
@@ -33529,6 +33864,33 @@ test("camera zones: closer on a marked stair, and back to the player's own dista
 	local fs = require("@lune/fs")
 	eq(fs.readFile("src/client/init.client.luau"):find('"CameraZoneController"', 1, true) ~= nil, true, "started")
 end)
+-- (Julie, 2026-12-31: "when watering the plants they did not enlarge like in other gardening jobs so you dont know which
+-- one you watered. also the flowers/ weeds seem to take a min to go away")
+test("Watered plants stand up and end exactly as the map has them, and a pulled weed is gone in a quarter of a second", function()
+	local fs = require("@lune/fs")
+	local wc = fs.readFile("src/client/Controllers/WorkController.luau"):gsub("%s+", " ")
+	local function has(text: string, why: string)
+		eq(wc:find(text, 1, true) ~= nil, true, why)
+	end
+	eq(tonumber(wc:match("local WEED_GONE = ([%d%.]+)")) <= 0.25, true, "a weed")
+	eq(tonumber(wc:match("local OLD_GONE = ([%d%.]+)")) <= 0.25, true, "an earlier job's flowers")
+	has("fadeAway(visual, 1.2, WEED_GONE, Enum.EasingDirection.Out)", "quick from the first moment")
+	-- by hand means a plant at a time; the weeds don't wait their turn
+	local Jobs = require("../src/shared/Config/Jobs")
+	for jobId, def in Jobs do
+		for s, step in def.steps do
+			if step.kind == "Weed" then
+				eq(step.pace, nil, `{jobId} step {s}: every weed in reach at once`)
+			end
+		end
+	end
+	-- on the worker's own screen only, and each plant's own size and place are kept until it's back at them
+	has("if w.owner == player.UserId and step and step.kind == \"Water\" and not step.sameSpotsAs then droop(w, range)", "the worker's")
+	has("local dry = drooped[p] or { plant = p, size = p.Size, at = p.CFrame, go = 0 }", "its own size, though it droops already")
+	has("dry.plant.Size, dry.plant.CFrame = size, at", "exactly that at the end, not where a tween stopped")
+	has("works[w.owner] = nil end standAll(w)", "done or cancelled: they all stand")
+end)
+
 test("Litter never comes back: the screen picks it up only as fast as the server takes it", function()
 	-- (2026-12-25) Truck Court Cleanup: 146 pieces were refused in one job and shown on the ground again.
 	-- The limit stays (Level 13's times were measured with it); the player's screen keeps to it.
@@ -33566,7 +33928,14 @@ test("Litter never comes back: the screen picks it up only as fast as the server
 		end
 	end
 	local wc = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
-	eq(wc:find('if (step.kind == "Trash" or step.surface == "Car") and w.tools[w.step]', 1, true) ~= nil, true, "litter, and (2026-12-27) the marks on a car")
+	eq(
+		wc:gsub("%s+", " "):find('if (AS_TAKEN[step.kind] or step.surface == "Car") and w.tools[w.step] then canPick(w)', 1, true) ~= nil,
+		true,
+		"litter, (2026-12-27) the marks on a car, and (2026-12-31) a garden's work"
+	)
+	for _, kind in { "Trash", "Weed", "Leaves", "Plant", "Water" } do
+		eq(wc:match("local AS_TAKEN = (%b{})"):find(kind .. " = true", 1, true) ~= nil, true, `{kind}: only as fast as it's taken`)
+	end
 end)
 test("Heads stay under low ceilings: a jump is as high as the room, at a slow phone's speed too", function()
 	-- (Julie, 2026-12-25, of Maplewood's house cleaning: "your head gets stuck in the ceiling when you
@@ -35105,6 +35474,20 @@ test("Level 14 on the real server: a level-up card, a message or an invitation w
 	end
 end)
 
+test("the finished card: the jobs whose names tell what to do are marked, so nobody's name goes in front", function()
+	local Jobs = require("../src/shared/Config/Jobs")
+	local orders = { Put = true, Bring = true, Receive = true, Take = true, Load = true, Unload = true, Pick = true }
+	local marked = {}
+	for id, job in Jobs :: any do
+		eq(job.nameAlone == true, orders[string.match(job.displayName, "^%a+")] == true, `{id}: {job.displayName}`)
+		if job.nameAlone then
+			table.insert(marked, id)
+		end
+	end
+	table.sort(marked)
+	eq(table.concat(marked, " "), "JunctionCrossDock ProduceBringOut ProducePutAway")
+end)
+
 test("Level 14 on the real server: calls offer forklift work to certified players only, and nothing shows switched off", function()
 	local LIST = { "JunctionCrossDock", "ProduceBringOut", "ProducePutAway" }
 	local others = {
@@ -36611,6 +36994,8 @@ require("./jobcounts")({ test = test, eq = eq, measure = _G.builderSans })
 require("./rowing")({ test = test, eq = eq })
 -- and the certificate for passing a course (Department 12, 2026-12-28)
 require("./certificate")({ test = test, eq = eq })
+-- and the tap meant for a call that has just gone (Department 12, 2026-12-31)
+require("./cardtaps")({ test = test, eq = eq })
 -- and the helper (Gameplay, 2026-12-29)
 require("./helper")({ test = test, eq = eq })
 -- and what a row gives: turns, the hour's two rewards, points, medals (Gameplay, 2026-12-28)
@@ -36640,6 +37025,15 @@ end)
 require("./unlockcards")({ test = test, eq = eq })
 -- and the condos' doors, for their owner and a visitor (Residential, 2026-12-31)
 require("./homedoors")({ test = test, eq = eq })
+-- and the player's own company on their screen (Department 12, 2026-12-31)
+require("./companypages")({ test = test, eq = eq, measure = _G.builderSans })
+-- and its server's part: the rules, the save and the service (Gameplay, 2026-12-31)
+require("./company")({ test = test, eq = eq, bench = _G.propertyBench })
+-- and the three bike lanes at Levels 16, 18 and 19 (Gameplay, 2026-12-31)
+require("./bikelanes")({ test = test, eq = eq })
+require("./restaurantrow")({ test = test, eq = eq })
+-- Restaurant Row's insides, World's builder against Interior Design's plan and Gameplay's names (World, 2027-01-01)
+require("./restaurantrow-inside")({ test = test, eq = eq })
 
 print(`\n{passed} passed, {failed} failed`)
 if failed > 0 then

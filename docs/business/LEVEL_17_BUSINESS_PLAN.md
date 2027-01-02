@@ -1,10 +1,10 @@
 # Owning a business at Level 17: the plan (Department 05, 2026-12-31)
 
-**Status: approved by Julie on 2026-12-31 ("yes to all 8 right now"; `docs/world/APPROVALS_2026-12-31.md`, item 13), with one change: an employee costs $2,500, not $5,000.** Nothing is
+**Status: approved by Julie on 2026-12-31 ("yes to all 8 right now"; `docs/world/APPROVALS_2026-12-31.md`, item 13), with one change: an employee costs $2,500, not $5,000. Changed by Julie on 2027-01-01 (`APPROVALS_2027-01-01.md`, item 6): an employee keeps 25% of what their stop pays and the company 75%.** It was 40% and 60% from 2026-12-31. Nothing is
 built, priced in the game or switched on. Section 13 has the eight decisions and what still needs a yes of its own.
 
 **With it:** `COMPANY_STEP_1.md` (what's saved, the server's steps, the later contracts), `COMPANY_PAGES.md` (the pages' content and words), `CONTRACT_SUMS.md` (the full tables),
-`JOB_IDEAS_LEVELS_19_20.md`.
+`JOB_IDEAS_LEVELS_19_20.md`. **For Level 18:** `COMPANY_HIRING.md` (what hiring does, step by step), `CAR_CARE_CONTRACTS.md`, `WORDS_FOR_JULIE_LEVEL_18.md`.
 
 ## 1. The summary, for Julie
 
@@ -17,11 +17,11 @@ built, priced in the game or switched on. Section 13 has the eight decisions and
 | **What a company does** | It gets **contracts.** One customer signs for three visits, and each visit is two or three jobs in a row at their place |
 | **Who signs first** | Mr. Langford for Grounds Care, Mr. Collins for Cleaning, Mrs. Bennett for Property Care |
 | **What it pays** | The same $125 a minute as every job. An owner earns a little more an hour, because there's less waiting between jobs: **1% to 9% more** than players make now |
-| **Hiring** | The first employee comes at Level 18, for $2,500. The company keeps 40% of what they earn, about $340 an hour, and they work only while the player works |
+| **Hiring** | The first employee comes at Level 18, for $2,500. The company keeps 75% of what they earn, about $510 to $620 an hour, and they work only while the player works |
 | **Growing** | Regular customers at 19. A second employee and the truck with your name on it at 20. A second company and a manager wait for Cedarbrook |
 | **What can go wrong for the player** | Very little. A company can't lose money, go broke, close by itself or be taken away |
 
-**Why so cheap?** A player reaches Level 17 with about $21,000 to $31,000 if they bought the first condo, and the helper costs $15,000. The old idea of
+**Why so cheap?** A player reaches Level 17 with about $21,000 to $31,000 if they bought the first condo. The old idea of
 $39,000 to $52,000 would shut out everybody who bought a condo.
 
 **Why it's still worth having:** it's their name on the sign, their customers, and choosing when to work. The money is a small extra, on purpose.
@@ -71,8 +71,8 @@ rows marked **New**. They use ordinary calls and pay nothing extra.
 - Business ownership is required for the Level 30 launch. Nothing starts at 15. Level 17 is the working target.
 - The small business premises have six units, shared by several players. Each player sees their own business inside and their own name on the sign. Only
   the owner and their guests go in.
-- The helper is a person who does a third of the work on whole properties; pay doesn't change. 199 Robux at 15 and 16, $15,000 from 17. The helper isn't an
-  employee.
+- The helper is a person who does a third of the work on whole properties; pay doesn't change. 199 Robux from Level 15 on, never game cash (Julie, 2027-01-01,
+  `APPROVALS_2027-01-01.md` item 7). The helper isn't an employee.
 - Fernway Property Care (Mr. Langford) is the go-to for property work.
 - The phone's Business app is for the company the player owns, and it changes as they progress.
 - Jobs pay $125 a measured minute. XP and cash are set apart from each other.
@@ -112,7 +112,7 @@ by itself, and "Carry on later" is free.
 | Kind | A visit | Pay a visit | The whole contract |
 |---|---|---|---|
 | Grounds Care | Willow Crescent; then the apartments; then the townhomes | $845, $785, $405 | **$2,035** |
-| Cleaning | The Community Center: lobby and front windows, classroom and forecourt, test room and leaves | $970 | **$2,910** |
+| Cleaning | The Community Center: lobby and front windows, classroom and forecourt, test room and leaves | $905 | **$2,715** |
 | Property Care | Town Hall's forecourt and portico, then the bike lanes on Commerce Way and Gateway Drive | $630 | **$1,890** |
 
 **The rules**
@@ -129,18 +129,19 @@ How much an owner gains depends on how long a player takes between two ordinary 
 
 | Level 17, an hour before tips | 95 seconds between jobs | 60 seconds | Never stands still (24) |
 |---|---|---|---|
-| Ordinary calls only | $4,600 | $5,440 | $6,680 |
-| **Players today,** with whole properties 1 call in 10 | **$4,830** | **$5,580** | **$6,680** |
-| Owner, Property Care | $4,990 (+3%) | $5,640 (+1%) | $6,610 (-1%) |
-| Owner, Grounds Care | $5,120 (+6%) | $5,760 (+3%) | $6,680 (0%) |
-| Owner, Cleaning | $5,280 (+9%) | $5,880 (+5%) | $6,710 (0%) |
+| Ordinary calls only | $4,430 | $5,220 | $6,400 |
+| **Players today,** with whole properties 1 call in 10 | **$4,680** | **$5,400** | **$6,460** |
+| Owner, Property Care | $4,890 (+5%) | $5,530 (+2%) | $6,480 (0%) |
+| Owner, Grounds Care | $5,010 (+7%) | $5,630 (+4%) | $6,530 (+1%) |
+| Owner, Cleaning | $5,120 (+9%) | $5,710 (+6%) | $6,540 (+1%) |
 
 (The percentages are over players today.)
 
-- **The 12% I gave before was the slower player's, over ordinary calls only.** The picker gives 8% to 15% there. At 60 seconds, the figure in the game's own economy model, it's 4% to 8%.
-- **Levels 18, 19 and 20 come out much the same:** an owner makes 1% to 8% more than players do today, whichever kind they have.
+- **The 12% I gave before was the slower player's, over ordinary calls only.** The picker gives 10% to 16% there. At 60 seconds, the figure in the game's own economy model, it's 6% to 9%.
+- **Levels 18, 19 and 20 come out much the same:** an owner makes 1% to 10% more than players do today. Only Car Care's bigger contract at 19 and 20 goes further, up to 12%
+  for a player with long gaps between jobs (`CAR_CARE_CONTRACTS.md` section 3).
 - **Cleaning gains the most at 17** because its visits are the longest. From 18 its visit is shorter, and the three kinds come closer together.
-- **XP:** 2% to 7% more an hour than today for Grounds Care and Property Care. For Cleaning it's between 4% less and the same, because the Community Center is in Maplewood, where XP is
+- **XP:** 3% to 8% more an hour than today for Grounds Care and Property Care. For Cleaning it's between 3% less and 1% more, because the Community Center is in Maplewood, where XP is
   lower on purpose. Gameplay should count that when the XP from 17 to 18 is set.
 - **Turning down the longer calls to reach the next visit sooner doesn't pay.** An owner who does it earns less than one who takes every call.
 
@@ -150,8 +151,8 @@ How much an owner gains depends on how long a player takes between two ordinary 
 |---|---|---|---|---|
 | **Grounds Care** | Fernway's properties (the first) | Mr. Langford | $845, $785, $405 | 17 to 20 |
 | | The new park | Mr. Langford | $660 | 17 to 22 |
-| | The city's parks | Ms. Tran | $780 | 17 to 20 |
-| **Cleaning** | The Community Center (the first) | Mr. Collins | $970 at 17; $810 from 18 | 17 to 22 |
+| | The city's parks | Ms. Tran | $750 | 17 to 20 |
+| **Cleaning** | The Community Center (the first) | Mr. Collins | $905 at 17; $810 from 18 | 17 to 22 |
 | | The Travel Center | Mr. Dawson | $785 | 17 and 18 |
 | **Property Care** | Town Hall and the bike lanes (the first) | Mrs. Bennett | $630 | 17 and 18 |
 | | The creek trail and the square | Ms. Tran | $500 | 17 to 19 |
@@ -179,11 +180,9 @@ spent more. The same plan's table works out to about $13,000 earned in each leve
 | | Every tool, careful | Spent more |
 |---|---|---|
 | Smaller condo, and the company | $26,500 | $16,500 |
-| Smaller condo, the company **and** the helper | $11,500 | $1,500 |
 | Bigger condo, and the company | $18,500 | $8,500 |
-| Bigger condo, the company and the helper | $3,500 | $6,500 short: about an hour and a half of play |
 
-- **Everybody in the table can start a company the day they reach 17.** Almost everybody can hire the helper too.
+- **Everybody in the table can start a company the day they reach 17.** The helper takes nothing from this: it costs Robux only.
 - **At the old price nobody with a condo could.** $39,000 to $52,000 is 8 to 13 hours of play.
 - **The next home comes about an hour later,** not a level later.
 - **If a level earns only $10,000,** every condo owner here can still start the company.
@@ -194,14 +193,13 @@ spent more. The same plan's table works out to about $13,000 earned in each leve
 |---|---|---|
 | Cash | $39,500 | $29,500 |
 | After hiring the first employee | **$37,000** | **$27,000** |
-| The same, with the helper too | **$22,000** | **$12,000** |
 
-- **It doesn't upset the table.** Everybody can hire at 18, also with the bigger condo (from $29,000 down to $4,000 left).
-- **The townhome at 18** ($45,000, less $20,000 if the condo is traded in at its price, which Julie hasn't decided): without a company, a careful player with the helper has $4,500 to spare. The company
-  leaves them $500 short, and the employee $3,000 short: about 40 minutes of play.
-- **By Level 20 the first employee has brought in about $1,800** of the $2,500, and the rest early in Level 20. A second one costs $2,500 there. Together the company and both employees put the $80,000
-  house about an hour and a half further away for that same player.
-- **At $5,000 each,** it would have been $5,500 short at 18, and about two and a half hours at 20. So $2,500 is the better price for this table too.
+- **It doesn't upset the table.** Everybody can hire at 18, also with the bigger condo ($29,000 or $19,000 left).
+- **The townhome at 18** ($45,000, less $20,000 if the condo is traded in at its price, which Julie hasn't decided): with the company and the first employee, a careful player still has
+  $12,000 to spare, and someone who spent more has $2,000.
+- **By Level 20 the first employee has paid for themselves:** about $3,100 brought in, for $2,500. A second one costs $2,500 there. Together the company and both employees cost about $7,000
+  more than they've brought in by then. The $80,000 house still fits: a careful player has about $9,500 to spare, and someone who spent more is about $500 short.
+- **At $5,000 each,** someone who spent more would be $500 short of the townhome at 18 and $5,500 short of the house at 20. So $2,500 is the better price for this table too.
 - **Not counted:** what contracts bring on top, and the moped and the truck at 20, which have no price yet.
 
 | Cost | Price | Hours of play |
@@ -269,50 +267,59 @@ went to wages, what the company kept.
 |---|---|---|
 | What they do | A third of the player's own work, so it goes faster | **One extra stop** on each contract visit, while the player does theirs |
 | Where | Whole properties only | The company's contracts only |
-| Cost | 199 Robux at 15 and 16; $15,000 from 17 | **$2,500** once, at the recruitment desk |
-| Pay | None | 60% of the stop they finish |
-| What the player gains | Time | 40% of that stop |
+| Cost | 199 Robux, from Level 15 on. Never game cash | **$2,500** once, at the recruitment desk |
+| Pay | None | 25% of the stop they finish |
+| What the player gains | Time | **75% of that stop** |
 
-**An example.** A Grounds Care visit has the player's three stops. The employee does a fourth, the new park's paths, which pays $220. The employee gets $132 and the company
-keeps $88.
+**An example.** A Grounds Care visit has the player's three stops. The employee does a fourth for another customer, the Commons flower beds, which pays $280. The employee gets $70 and the company
+keeps $210.
 
 - **They work only while the player works.** The employee's stop moves along with the player's and ends when the visit ends. If the player stands still, so do they.
 - **Hiring can never lose money.** The wage comes out of the job they finished, never out of the Wallet. There's no wage while idle.
-- **The player gets no XP, skill, star, tip or weekly-goal credit** for an employee's stop. Levels can't be bought by hiring.
-- **An employee's stop is an ordinary-size job, $315 at the most.** Without that limit, two employees on the $530 jobs would bring a quick owner over $1,600 an hour.
+- **The player gets all of the XP of an employee's stop** (Julie, 2027-01-01, `APPROVALS_2027-01-01.md` item 11; before, it gave none). Skill, stars, tips, weekly goals and job counts come only from the player's own work.
+  Each employee adds about 500 to 600 XP an hour (`COMPANY_HIRING.md` section 4).
+- **An employee's stop pays $220 to $315:** the smaller jobs the player has grown past (`COMPANY_HIRING.md` section 3). Without that limit, two employees on the $530 jobs would bring the quickest owner about $3,600 an hour, instead of $2,130.
 - **Two at the most in Westbridge.** Their work is tied to the visits, so it can't grow by itself.
-- **How they look:** one of the townspeople, in the unit and beside the player when a visit starts. The first version doesn't show them working at their own stop, because every extra
-  person costs a phone something. Julie sees the looks and names first.
+- **How they look:** one of the townspeople, beside the player when a visit starts. The first version doesn't show them working at their own stop, because every extra
+  person costs a phone something. They're Ben, Nora and Ruth (approved 2027-01-01, `APPROVALS_2027-01-01.md` item 15).
 - **Players hiring other players:** later, after tests with several real players.
 
 ### What employees are worth
 
-**The wage follows active work:** nobody is paid unless a stop is finished, and nothing is finished unless the player is working. **The company's 40% comes on top of $125 a minute.** It's money for a
-stop the player didn't work. Julie approved it knowing that.
+**The wage follows active work:** nobody is paid unless a stop is finished, and nothing is finished unless the player is working. **The company's 75% comes on top of $125 a minute.** It's money for a
+stop the player didn't work. Julie: "ok so if they do 1/4 of the work then they only get 25% of the job pay".
 
-An hour before tips at Level 20, a Grounds Care owner. The first two lines use average stops, the last two the most the rules allow ($315 a stop):
+**Corrected on 2026-12-31,** when it was settled which jobs an employee gets. Before, an employee's stop was counted at the size of the player's average job, which was too much.
+
+An hour before tips at Level 20, a Grounds Care owner, with the jobs an employee really gets there ($241 on average). The other kinds bring in a little more.
 
 | | Players today, no company | Owner, no employees | Owner, two employees | What the two add |
 |---|---|---|---|---|
-| 95 seconds between jobs | $4,810 | $5,090 | $5,760 | $670 |
-| 60 seconds between jobs | $5,510 | $5,700 | $6,450 | $750 |
-| **A quick player with the best tools** | $7,010 | $7,240 | $8,200 | $960 |
-| **The same, with the helper too: the most there is** | $7,340 | **$8,090** | **$9,160** | **$1,080** |
+| 95 seconds between jobs | $4,640 | $4,980 | $6,000 | $1,020 |
+| 60 seconds between jobs | $5,370 | $5,610 | $6,760 | $1,140 |
+| **A quick player with the best tools** | $6,840 | $7,130 | $8,580 | $1,450 |
+| **The same, with the helper too** | $7,170 | **$7,980** | **$9,610** | **$1,630** |
+| **And if every stop paid the most, $315** | $7,170 | $7,980 | $10,110 | $2,130 |
 
-**So the most two employees can add is about $1,080 an hour,** 13% over the same owner without them. With the contracts, an ordinary owner with two employees makes 17% to 20% more than players do today.
+**So the most two employees can add is about $2,130 an hour,** and with the jobs they really get about $1,630. With the contracts, an owner with two employees makes 26% to 34% more than players do today,
+34% with the helper too.
 
 | | Approved |
 |---|---|
 | Price | **$2,500 each** |
-| The company keeps | 40% of a stop; the employee keeps 60% |
+| The company keeps | **75% of a stop;** the employee keeps 25% |
 | How many before Cedarbrook | Two: the first at 18, the second at 20 |
-| Each adds an hour | **about $330 to $390;** up to $500 for a quick player |
-| Both, at the most | $1,080 |
-| Paid back after | **6½ to 7½ hours of play;** about 5 for a quick player |
+| Each adds an hour | **about $510 to $620;** $730 to $780 for a quick player |
+| Both, at the most | $2,130 |
+| Paid back after | **4 to 5 hours of play;** 3 to 3½ for a quick player |
 
 - **Why $2,500 and not $5,000:** at $5,000, earning it back took about 15 hours, most of the way to Cedarbrook. Executive Development recommended the lower price, and that's what Julie approved.
+- **Does 75% go too far? In Westbridge, no.** There are two at the most, they can't grow by themselves, and they cost $2,500 each. The $315 limit now matters more than before and has to
+  stay. The most an owner can get from two is $1,000 an hour more than in the plan Julie first approved.
+- **If the first test says it's too much,** the one number to turn is that limit: $250 instead of $315 brings the most down to $1,700. That has to be settled before Level 18 opens.
+- **Cedarbrook's prices have to count it.** An owner with two employees arrives there earning about $1,350 to $1,600 an hour more than somebody without a company.
 - **It can't be made less generous later** without taking something from people who paid for it. So the first test looks at what employees really bring in.
-- **Beside the helper, an employee is the better buy:** the helper costs $15,000 and takes about 70 hours to pay back. The helper saves time; an employee brings money. Players will compare the two.
+- **The helper and an employee don't compete:** the helper costs Robux and saves time; an employee costs game cash and brings money. Nobody has to choose between them, and a company never needs the helper.
 
 ## 10. Growing, 17 to 20
 
@@ -339,7 +346,7 @@ contracts at 19.
 |---|---|
 | **Registration desk** | The three kinds, the name, the price, **Register** |
 | **Contracts desk,** and the board in the unit | One or two contracts to choose from, with the customer, the visits and the pay. **Sign** or **Not now** |
-| **Recruitment desk** (18) | Two or three people to choose from, the price, and "earns 60% of each stop they finish" |
+| **Recruitment desk** (18) | Two or three people to choose from, the price, and "Keeps 25% of what that stop pays. The company keeps 75%." |
 | **Business app: Company** | The name, the kind, the unit, the next step. Before registering: "Start your company" |
 | **Business app: Contracts** | The open contract, "Visit 2 of 3", and **Start the visit** or "Ready after 2 more jobs" |
 | **Business app: Team** (18) | Who works there and what they've earned for the company |
@@ -394,13 +401,15 @@ server; two real players sharing a unit; ten contracts in a row for the count; a
 | 1 | **Which kinds open first?** | **Grounds Care, Cleaning and Property Care.** Car Care follows at 18 |
 | 2 | **What does starting cost?** | **$2,000 to register and $3,000 for the unit,** once. No rent |
 | 3 | **How do contracts pay, and how often?** | **The normal pay for each job, one visit after every three other jobs** |
-| 4 | **How do employees work?** | **From Level 18, two at the most,** working only while the player works, and no XP from them. **$2,500 each** (this plan had $5,000). The company keeps 40%, about $340 an hour each |
+| 4 | **How do employees work?** | **From Level 18, two at the most,** working only while the player works. Their jobs' full XP goes to the player (since 2027-01-01; this plan had none). **$2,500 each** (this plan had $5,000). The company keeps **75%** (since 2027-01-01; 40% when Julie first approved it, then 60%), about $510 to $620 an hour each (section 9) |
 | 5 | **What comes when?** | **17 start, 18 first employee, 19 regular customers, 20 second employee and the truck.** A second company and a manager wait for Cedarbrook |
 | 6 | **Can players type the company's name?** | **Yes, through Roblox's filter, with ready names to tap** |
 | 7 | **One Wallet, or a separate company account?** | **One Wallet, with the company's books beside it** |
 | 8 | **The building's drawing (picture 50)?** | **Yes, as drawn** |
 
-**Later, each with its own yes:** what the callers say, the phone's new pages, the employees' looks and names, what's inside the unit, any new 3D piece, the medal's upload (its picture, Open for Business, is made), the truck's price, and opening it.
+**Approved since (item 16):** the company pages as drawn, what the callers say, and the ready names. Julie looks again when it's built.
+
+**Later, each with its own yes:** what's inside the unit, any new 3D piece, the medal's upload (its picture, Open for Business, is made), the truck's price, and opening it.
 
 ## 14. Who builds what, in order
 
@@ -411,7 +420,7 @@ Julie's answers are in. Everything is built behind one switch, off, as Levels 15
 | **1** | Department 05, then Gameplay | What's saved, the server's steps and the later contracts are written: `COMPANY_STEP_1.md`. Gameplay reviews it | The live fixes and Level 16 first |
 | **2** | Gameplay | The company in the save, registration, the name and its filter, with tests | Step 1 |
 | **3** | Gameplay | Contracts, made from the whole-property system; the wait of three jobs; the books; ordinary calls counted for the company | Step 2, and Level 17's approved jobs |
-| **4** | Department 05, then Department 12 | The pages' content and words are written: `COMPANY_PAGES.md`. Department 12 draws them. Julie sees the drawings, the callers' lines and the ready names in one set before anything is built | Nothing for the drawings; step 1's review for the building |
+| **4** | Department 05, then Department 12 | The pages' content and words are written: `COMPANY_PAGES.md`. Department 12 draws them. **Drawn, and approved by Julie "so far"** (item 16). Julie looks again when it's built, before it opens | Step 1's review |
 | **5** | World | The small business premises | Restaurant Row and site 18 first. It can be built beside steps 2 to 4 |
 | **6** | Interior Design | The unit's plain inside with the customer wall, then things to buy for it | Step 5's shell |
 | **7** | Gameplay, with Residential | The unit's door, sign and own inside, reusing what homes do | Steps 2, 5 and 6, and condo buying working |
@@ -431,15 +440,16 @@ Julie's answers are in. Everything is built behind one switch, off, as Levels 15
 - **About $13,000 a level:** worked out from that section's own table (from $40,000 at 16 to $29,500 at 18, after $36,530 spent, is $26,030 in two levels). `LEVEL_16_PLAN.md` gives $11,400
   for Level 15, before tips.
 - **What owners and employees earn:** `tools/economy/contracts/run.luau`, Department 05's own copy of QA's call simulator, with the game's own CallService choosing every call. The full tables:
-  `CONTRACT_SUMS.md`. It uses Level 16's branch, the approved list for 17 and 18, and measured times for 73% of Level 17's calls, 66% of 18's, 52% of 19's and 16% of 20's; the rest are the list's estimates.
+  `CONTRACT_SUMS.md`. It uses main's job list of 2027-01-01 (with Level 16's new pay, the bike lanes and Restaurant Row), the approved jobs for 17 and 18 that aren't written yet, and measured times for 74% of Level 17's calls, 62% of 18's,
+  48% of 19's and 23% of 20's; the rest are the list's estimates.
   As a check, at Level 15 it comes within 3% of Gameplay's own figures ($4,380 and $4,620 against $4,530 and $4,720).
 - **Seconds between jobs:** 95 is Gameplay's count for Level 15 (`LEVEL_15_IDEAS.md`), 60 the ordinary player in `MILESTONE_10_PLAN.md`, 24 the cash monitor's (`tools/economy/monitor.luau`). A quick
   player has 45 and works a fifth faster. **20 seconds between two stops is my estimate,** 15 for the quick one. The helper makes a stop 25% shorter in these sums; `HELPER_SERVER.md` has 11 to 38%.
 - **Vehicles:** `VEHICLE_GAMEPLAY_PLAN.md`, `VEHICLE_TESTING_GUIDE.md`, `NEXT_RIDES_PROPOSAL.md`, `VEHICLE_LIBRARY.md`, `Config/Vehicles`, `Config/Items` and `DrivingService`.
 - **Jobs by kind:** `docs/gameplay/LANDSCAPING_AND_CAR_CARE_JOBS.md` section 1. **Pay of each stop:** `WHOLE_PROPERTIES_SERVER.md` and `Config/Jobs`.
 - **The units:** `docs/world/DOWNTOWN_SITES_17_18_22.md` section 3.
-- **Cash at 18 and 20:** the tables above carried on, $13,000 a level, and $335 an hour for the first employee over the 5½ hours two levels take at that rate. The townhome and house lines are the
-  home-buying plan's own (`HOME_BUYING_PLAN.md` section 2) with the company's costs taken off.
+- **Cash at 18 and 20:** the tables above carried on, $13,000 a level, and about $570 an hour for the first employee over the 5½ hours two levels take at that rate. The townhome and house lines are the
+  home-buying plan's own (`HOME_BUYING_PLAN.md` section 2), with its $15,000 for the helper put back and the company's costs taken off.
 - **How many jobs at 20:** Gameplay counts about 35 with everything on the approved list built (`LEVEL_18_AND_19_PLAN.md` section 5). My 32 was the jobs that rang in the simulator, without the Creek Trail Walk.
 - **Not checked yet:** no real player has been timed, and nobody has walked the first ten minutes. Several of Level 17's jobs aren't built, so their times may change. The seconds between jobs matter
   most: a few players' real times would settle which column in section 5 is right.

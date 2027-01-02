@@ -1,25 +1,28 @@
 # Level 16: the plan
 
-*(Gameplay Development, 2026-12-31. The seven jobs are approved: Julie, 2026-12-28, `JOB_LIST_BY_LEVEL.md`, all nine questions. They're built on disk behind their own switch,
-`Levels.LEVEL_16`, off, like Level 15's. Nothing here goes into Studio before Executive Development names a turn, and nothing opens without Julie's word.)*
+*(Gameplay Development, 2026-12-31. The eight jobs are approved: seven by Julie on 2026-12-28, `JOB_LIST_BY_LEVEL.md`, all nine questions, and the bike lane on 2026-12-31, APPROVALS_2026-12-31 item 20. They're built on disk behind their own switch,
+`Levels.LEVEL_16`, off, like Level 15's. Their first Studio turn was on 2027-01-01, by Executive Development's order; nothing opens without Julie's word.)*
 
 **In short**
-- **All seven are written, switched off,** and tested on disk (2026-12-31). None has been played or timed in Studio yet.
+- **All eight are played and timed in Studio** (2027-01-01, on a phone view, switched on for the plays only). They're in Edit, switched off and not saved. Times, and what each job would pay by them: section 8.
+- **Six of the eight were quicker than their approved pay stood for,** and Julie settled it on 2027-01-01: "level 16 pay by the time" (APPROVALS_2027-01-01, item 9). Their pay, XP, skill points and times are changed on main.
+- **8,000 XP from Level 15 to 16** (Julie, 2027-01-01, item 8).
 - **Nothing is missing on the map for Level 16.** The field and the dogs' five spots were looked at in Studio on 2026-12-31, and both are as planned.
 - **One thing had to move, on paper only:** the wedding stood round a tree (section 2).
 - **Julie's list is in section 4.** None of it stops the building.
 
-## 1. The seven jobs
+## 1. The eight jobs
 
 | Job | Who calls | Where | Pay | XP | On disk |
 |---|---|---|---|---|---|
-| **Classroom and Forecourt** | Mr. Collins | the Community Center's classroom, and the bricks before its front doors | $315 | 180 | written 2026-12-28 |
-| **Wedding Setup** | Ms. Parker | the field beside the Community Center, its middle | $315 | 225 | written 2026-12-28, moved 2026-12-31 |
+| **Classroom and Forecourt** | Mr. Collins | the Community Center's classroom, and the bricks before its front doors | $250 | 150 | written 2026-12-28 |
+| **Wedding Setup** | Ms. Parker | the field beside the Community Center, its middle | $250 | 185 | written 2026-12-28, moved 2026-12-31 |
 | **Party Linens** | Ms. Vasquez | from Brightwater Linen's counter to the event lawn on the Commons | $220 | 165 | written 2026-12-28 |
-| **Trail Grounds** | Ms. Tran | Maple Creek Trail, west of the bridge | $405 | 280 | written 2026-12-28 |
-| **The Green** | Mrs. Foster | the green at the end of Main Street | $530 | 290 | written 2026-12-28 |
-| **The field beside the Community Center** | Mr. Collins | x 94 to 230, z −226 to −66, in three stops | by the time: about $440 a stop | about 245 a stop | written 2026-12-31 |
-| **Dog Visits** | Mr. Ellis, Ms. Young, Mr. Langford | five homes on Willow Crescent and Linden Court | $315 | 225 | written 2026-12-31 |
+| **Trail Grounds** | Ms. Tran | Maple Creek Trail, west of the bridge | $375 | 265 | written 2026-12-28 |
+| **The Green** | Mrs. Foster | the green at the end of Main Street | $405 | 230 | written 2026-12-28 |
+| **The field beside the Community Center** | Mr. Collins | x 94 to 230, z −226 to −66, in three stops | $375 a stop, $1,125 in all | 215 a stop, 645 in all | written 2026-12-31 |
+| **Dog Visits** | Mr. Ellis, Ms. Young, Mr. Langford | five homes on Willow Crescent and Linden Court | $220 | 165 | written 2026-12-31 |
+| **Bike lane, Market Street** | Mrs. Bennett | the south bike lane, 140 studs east of the crossing at Bridge Square | $220 | 165 | written 2026-12-31 |
 
 **What each needs from another department**
 
@@ -27,14 +30,14 @@
 |---|---|---|---|---|---|
 | The five written ones | nothing | nothing | nothing | nothing | nothing |
 | The field | nothing: its four trees stay | nothing | nothing | a look at the whole-property page with a fifth property on it | nothing |
+| The bike lane | nothing | nothing | its yes to the closed lane (2026-12-31, on paper) | nothing | nothing |
 | Dog Visits | nothing | nothing | nothing | a look at the bar with "2 of 5 dogs" and the four buttons on a phone | a yes to the five porches and front lawns (section 3) |
 
 ## 2. The field beside the Community Center
 
 - **A whole property of its own** (Julie: "level 16 works"): one call from Mr. Collins, three stops in any order, with "Carry on later" between them. It takes turns with Level 15's four.
 - **The stops are strips across the field:** north (z −226 to −172.7), middle (−172.7 to −119.3), south (−119.3 to −66). About 1,800 marks each.
-- **The pay follows the time.** At the speed the yards were timed at (8 to 9 marks a second) a stop takes about 210 seconds: **$440 and 245 XP**, the same as Oak Lane. The XP is held back, as all of
-  Maplewood's. In all about $1,320 and 735 XP. Timed in Studio first; until then these are placeholders.
+- **The pay follows the time.** A stop took 180 seconds in Studio: **$375 and 215 XP**, $1,125 and 645 XP in all (Julie, 2027-01-01). The XP is held back, as all of Maplewood's.
 - **Four trees stand on it,** at (140, −120), (140, −180), (170, −160) and (185, −90). They stay, and the mower goes round their trunks.
 - **The wedding moves.** It was drawn at x 113 to 147, z −154 to −115, and the tree at (140, −120) stood among its tables: a chair 1.4 from the trunk. It now stands in the clearing between three of the trees,
   x 123 to 157, z −167 to −133, at least 12 from every trunk. The same pieces in the same order. It's all inside the middle stop, so while a wedding is set up only that stop waits.
@@ -61,6 +64,8 @@ The dog then settles by its bowl, the marker goes, and the bar says "2 of 5 dogs
 - **The townhomes' front gardens are railed off,** so Duke waits outside the gate and plays on the long lawn across the walk. Skip waits beside block A's entrance and plays on the courtyard's lawn.
 - **The two bowls** are the pair made on 2026-12-27, hidden in the place since. Julie sees them in pictures first. On a yes, copies go into `ReplicatedStorage.DogBowls` as `FoodBowl` and `WaterBowl`
   at the Studio turn; until then the job draws two plain bowls. **The ball** is a plain round part, nothing to upload.
+- **Residential's yes to the five places (2026-12-31),** with two changes, both in: Duke runs straight along the long lawn (z -969.5, from x -433 to -447), and Skip waits at x -337.6,
+  off the ramp's line.
 - **Seen in Studio, 2026-12-31:** all five spots are free. Three small things were moved on paper: the bowls clear of the front doors' trim, the ball clear of the maple at 3 Willow Crescent, and Duke's lawn
   between the street lamp and the bench.
 - **A medal stays right:** a job that two of the "Known Around Westbridge" customers call about counts for neither, so one visit never counts as helping both Mr. Ellis and Ms. Young. In Studio that
@@ -68,14 +73,21 @@ The dog then settles by its bowl, the marker goes, and the bar says "2 of 5 dogs
 - **Two players at once** is fine: each sees their own dogs. A dog out on a walk with somebody else is no problem either.
 - **To see on a phone:** the three dogs in view together on Willow Crescent.
 
+## 3b. The bike lane on Market Street
+
+- **Two steps:** the grime off with the pressure washer, then the green with the roller. No white line: that street has none.
+- **The grime** lies over the worn grey paint, so washing leaves the lane pale, and the roller brings the green back. The paint is the map's own, as on Level 14's two lanes.
+- **Its time is an estimate,** 105 seconds, from Level 14's rate. If it comes out differently, the pay goes back to Julie.
+- **To see in Studio:** the wash and the grime's look on a phone, the cones inside the lane (it's 4 wide, and the road beside it has one lane each way), and a rider going round.
+
 ## 4. What Julie decides
 
 | # | Question | My recommendation |
 |---|---|---|
-| 1 | **The callers' lines for Level 16,** nine in all (`CALLERS_LINES_LEVELS_15_TO_19.md`, "Level 16"). Four of them are new, and so are Dog Visits' four thank-you messages and its buttons | **Yes, as written** |
-| 2 | **The XP from Level 15 to 16** | **8,000** (below) |
-| 3 | **The two dog bowls,** which Julie wants to see in pictures first. World took them on 2026-12-31; Executive Development has them | **Yes** |
-| 4 | **Any job whose measured time doesn't fit its approved pay,** with the old and new figures. The field's pay is one of these from the start | after the timings |
+| 1 | **The callers' lines for Level 16,** ten in all, on one page with the later bike lanes' and Restaurant Row's (`CALLERS_LINES_FOR_JULIE_2026-12-31.md`). Also Dog Visits' four thank-you messages and its buttons | **Approved 2027-01-01** ("callers lines and dog bowls approved") |
+| 2 | **The XP from Level 15 to 16** | **Approved 2027-01-01: 8,000** ("yes to 8,000 xp") |
+| 3 | **The two dog bowls** | **Approved 2027-01-01,** in Studio the same day |
+| 4 | **Any job whose measured time doesn't fit its approved pay,** with the old and new figures. The field's pay is one of these from the start | **Approved 2027-01-01: by the time** (section 8) |
 
 **The four new lines** (the other five are on that page since 2026-12-28):
 
@@ -86,7 +98,7 @@ The dog then settles by its bowl, the marker goes, and the bar says "2 of 5 dogs
 | Ms. Young | Dog Visits | "Skip's at home all day, and so are four friends of his! Let each one out, fill the bowls, and throw the ball a bit." |
 | Mr. Langford | Dog Visits | "Five of our residents are at work all day, and their dogs are at home. Let them out, fill their bowls, and play a little." |
 
-**No new customer and no new look.** All seven jobs use people the player knows. The dogs and their owners were approved on 2026-12-27 ("9 that works").
+**No new customer and no new look.** All eight jobs use people the player knows. The dogs and their owners were approved on 2026-12-27 ("9 that works").
 
 **The XP, worked out like the earlier levels.** The game's own calls at Level 15, 120 runs of 50 calls each, with the whole properties ringing one call in ten:
 
@@ -99,7 +111,7 @@ The dog then settles by its bowl, the marker goes, and the bar says "2 of 5 dogs
 
 - **The levels before it:** 4,000 (12 to 13), 5,000 (13 to 14), 6,500 (14 to 15, 33 jobs and 2 h 06). So 8,000 is the same step up of 1,500, and about 20 minutes longer than the last level, as each one has been.
 - A slower player takes about 2 h 43.
-- **Until Julie answers,** the 8,000 stands in the code behind the switch, marked as a proposal.
+- **Julie's yes, 2027-01-01:** it stands in the code behind the switch.
 
 **Carried on without asking, as Level 15 has it:** about 9 of 10 calls from Westbridge.
 
@@ -125,7 +137,40 @@ The dog then settles by its bowl, the marker goes, and the bar says "2 of 5 dogs
 ## 7. The order
 
 1. **Level 16 on disk, switched off,** with tests that prove nothing changes while it's off. Done 2026-12-31.
-2. **First Studio turn, still switched off:** the seven jobs' code, the bowls on Julie's yes, and each job played through once on a phone.
-3. **The timings,** each job at least twice with the free tools.
+2. **First Studio turn, still switched off** (done 2027-01-01)**:** the eight jobs' code, the bowls on Julie's yes, and each job played through once on a phone.
+   - **Nothing from the phone's own scripts is needed:** the call card's change is in Studio since version 174.
+   - **Main is ahead of Studio on purpose** (Department 12, 2026-12-31): PhoneController, HudController, PropertyApp, CallPage, WalletView, Config/Apps and Config/IconPacks have the Level 17
+     business pages there. They stay out. If one of the seven is ever needed, take it from commit 547127a8 or ask Department 12.
+   - **Take every script of this turn from commit 5412b2ec, not from main** (Gameplay, 2026-12-31). The company's server part is on main since then, switched off (`Levels.COMPANIES`), and it changed
+     CallService, EconomyService, JobService, MessageService, PropertyService, `Server` (init), Config/Achievements, Config/Calls, Config/Economy, Config/Levels, Net, AchievementLogic, Dialogue and Metrics.
+     It goes into Studio in a turn of its own.
+3. **The timings,** each job at least twice with the free tools. Done 2027-01-01 (section 8).
 4. **Julie's answers in, then QA with the switch on,** then a save of its own to open it.
 5. **Then Levels 17, 18 and 19,** in that order: `LEVEL_17_PLAN.md` and `LEVEL_18_AND_19_PLAN.md`, both written 2026-12-31.
+
+
+## 8. Timed in Studio, 2027-01-01
+
+Level 16 on in the plays only, an iPhone held sideways, the free tools, along the guide's own path, at 57 to 60 frames a second. Time the test walker lost against furniture is taken out. Every job finished at 100% quality and
+paid what was approved then. **Julie, the same day: the pay by the time, the last column.**
+
+| Job | Timed (s) | Counts as | Approved before | **By the time (approved)** |
+|---|---|---|---|---|
+| Party Linens | 105.8, 106.2 | 105 | $220, 165 XP | the same |
+| Bike lane, Market Street | 98.1, 104.7 | 105 | $220, 165 XP | the same |
+| **Classroom and Forecourt** | 112, 114, 138, 124 | 120 | $315, 180 XP (150 s) | $250, 150 XP |
+| **Wedding Setup** | 120.1, 117.8 | 120 | $315, 225 XP (150 s) | $250, 185 XP |
+| **Trail Grounds** | 178.4, 179.7 | 180 | $405, 280 XP (195 s) | $375, 265 XP |
+| **The Green** | 195.0, 198.2 | 195 | $530, 290 XP (255 s) | $405, 230 XP |
+| **Dog Visits** | 104.6, 105.6 | 105 | $315, 225 XP (150 s) | $220, 165 XP |
+| **The field,** each of three stops | 178.5, 175.2; 182.8, 178.0; 182.1, 173.3 | 180 | none yet: $440, 245 XP stand in (210 s) | $375, 215 XP; in all $1,125, 645 XP |
+
+- **The skill points and the shortest times follow** by the framework's own sums: the classroom and the wedding 100 points, Trail Grounds 150, The Green 165, Dog Visits 90, the field 150 a stop, and 10 for Customer Service each.
+- **The classroom's four runs differ** because the test walker catches on the desks, so its time is the least certain of the eight.
+- **The 8,000 XP from 15 to 16 doesn't depend on these times:** it's earned at Level 15, before any of the eight rings.
+
+**Mended in this turn: the gold trail at the Community Center.** Roblox's route finder takes the open doorway between the classroom and the lobby for a wall, and now and then the shut front door too, so the dots
+pointed at the wall. The trail is told both now (`Config/Porches` ROOMS, `Util/GuideRoute`). Checked in Studio with the job on, in and out, and the live Level 15 lobby job is led by the side door as before. The lobby's
+other doorway, to the test room, has the same fault and is left alone: the lobby job's time was taken with the way round. It wants the same entry when Level 17's Test Room job goes in.
+
+**Not checked in Studio:** a rider going round the closed lane's cones, Dog Visits by bike, two players at once, a real phone.

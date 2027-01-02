@@ -42,7 +42,7 @@ export type NPCDef = {
 	district: string?, -- (11.7) Config/Districts; nil: the first district, Maplewood
 	place: string, -- how the phone describes where they are
 	-- (Level 11) The part of their district their business is in ("CommercePark", "Commons",
-	-- "MotorRow"). Nil for Maplewood's customers.
+	-- "MotorRow", "RestaurantRow"). Nil for Maplewood's customers.
 	area: string?,
 	personality: string, -- for writing their lines; not shown in the game
 	jobs: { string }, -- job ids they want, in the order they'd ask for them
@@ -909,6 +909,7 @@ local NPCs: { [string]: NPCDef } = {
 			"ProduceGrounds",
 			"ProducePutAway", -- (Level 14, by forklift)
 			"ProduceBringOut",
+			"RestaurantRowRound", -- (Level 18)
 		},
 		levelRequired = 11,
 		starsRequired = 0,
@@ -974,6 +975,10 @@ local NPCs: { [string]: NPCDef } = {
 			ProduceBringOut = {
 				"Four orders have to come down from the racks to docks 2 and 3 before the trucks get here.",
 				"The trucks are due, and the orders are still in the racks. Can you bring them to the docks?",
+			},
+			-- (Level 18; PROPOSED, 2027-01-01: not among the lines Julie has read yet)
+			RestaurantRowRound = {
+				"Restaurant Row's order is ready: produce for the coffee shop and the bakery, and clean linens for the Piazza Kitchen and the grill.",
 			},
 		},
 	},
@@ -1526,6 +1531,8 @@ local NPCs: { [string]: NPCDef } = {
 			"TownHallGrounds",
 			"CommerceBikeLanePainting", -- (Level 14)
 			"GatewayBikeLanePainting",
+			"MarketBikeLanePainting", -- (Level 16)
+			"NorthAvenueBikeLanePainting", -- (Level 18)
 			"LakeDogWalk", -- (dog walks, Level 11)
 			"TownHallCare", -- (Level 15)
 			"WelcomeSignGarden", -- (Level 14)
@@ -1590,6 +1597,13 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			GatewayBikeLanePainting = {
 				"The bike lane on Gateway Drive, right in front of Town Hall, has worn quite grey. It needs fresh green and a new white line.",
+			},
+			-- (Levels 16 and 18; for Julie to read, docs/gameplay/CALLERS_LINES_FOR_JULIE_2026-12-31.md)
+			MarketBikeLanePainting = {
+				"Market Street's bike lane has gone dark with grime. Would you wash it first, and then give it a fresh coat of green?",
+			},
+			NorthAvenueBikeLanePainting = {
+				"North Avenue's bike lane has worn grey, and it's our longest yet. The council would like it green from end to end.",
 			},
 		},
 	},
@@ -2030,6 +2044,7 @@ local NPCs: { [string]: NPCDef } = {
 			"TrailGrounds", -- (Level 16)
 			"CommonsFlowerBeds", -- (Levels 13 and 14, the gardens)
 			"CreekTrailLeaves",
+			"BoulevardBikeLanePainting", -- (Level 19)
 		},
 		-- (comes to work on the Commons)
 		dog = { name = "Scout", breed = "BlackLabrador", coat = "Black", nature = "Eager" },
@@ -2084,6 +2099,10 @@ local NPCs: { [string]: NPCDef } = {
 			},
 			TrailGrounds = {
 				"The creek trail has had a windy week! West of the bridge: clear the leaves, mow the south side, pick up the litter.",
+			},
+			-- (Level 19; for Julie to read, as Mrs. Bennett's two)
+			BoulevardBikeLanePainting = {
+				"The boulevard's bike lane has seen a lot of wheels! Wash it, paint it green, then finish it with a white line at its edge.",
 			},
 			ClubPlazaCare = {
 				"The running club meets on the plaza tonight! It's deep in leaves, with litter round the pavilion and bike racks.",
@@ -2206,6 +2225,166 @@ local NPCs: { [string]: NPCDef } = {
 			-- (Level 17)
 			EmployeesCars = {
 				"My instructors teach drivers to look after a truck, and you should see their own cars. All five need a wash, rinse and polish.",
+			},
+		},
+	},
+	-- (Levels 18 and 19, off) Restaurant Row's four owners (Julie, 2026-12-31: "approve the bike lanes and the jobs";
+	-- their lines, 2027-01-01: "callers lines and dog bowls approved"; docs/gameplay/CALLERS_LINES_FOR_JULIE_2026-12-31.md
+	-- sections 3 and 4, word for word). Each address is its place's Business in World's RestaurantRow builder.
+	Sterling = {
+		id = "Sterling",
+		displayName = "Ms. Sterling",
+		portrait = "rbxassetid://130487845825718",
+		kind = "Business",
+		address = "Fountain Coffee",
+		district = "Westbridge",
+		area = "RestaurantRow",
+		place = "Fountain Coffee, Restaurant Row",
+		personality = "Owner of Fountain Coffee; warm and quick, on first-name terms with the regulars.",
+		jobs = { "CoffeeTerrace", "RowFrontWalk", "CoffeeInside" },
+		levelRequired = 18,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Hi there! It's Ms. Sterling, from Fountain Coffee on Restaurant Row. {need}",
+				"Hello! Ms. Sterling, at Fountain Coffee. I'm told you're very good with {work}. {need}",
+			},
+			returning = {
+				"It's Ms. Sterling again. My regulars all noticed {last}. {need}",
+				"Ms. Sterling, at Fountain Coffee! Everyone's been talking about {last}. {need}",
+			},
+			regular = {
+				"Ms. Sterling here, at Fountain Coffee! {need}",
+				"It's Ms. Sterling. I knew I could count on you. {need}",
+			},
+		},
+		needs = {
+			CoffeeTerrace = {
+				"The morning rush has left crumbs all over our terrace! Six tables and their chairs need a wipe, and there's litter to pick up.",
+			},
+			RowFrontWalk = {
+				"The walk along our four shops is dusty from one end to the other! Would you sweep all of it, and pick up the litter?",
+			},
+			CoffeeInside = {
+				"We've had customers in here all day, and it could use some care. Sweep the floor, then wipe the counter, the tables and the chairs.",
+			},
+		},
+	},
+	Nakamura = {
+		id = "Nakamura",
+		displayName = "Ms. Nakamura",
+		portrait = "rbxassetid://113267745946902",
+		kind = "Business",
+		address = "Buttercup Bakery",
+		district = "Westbridge",
+		area = "RestaurantRow",
+		place = "Buttercup Bakery, Restaurant Row",
+		personality = "Owner of Buttercup Bakery; gentle and exact.",
+		jobs = { "RowWindows", "BakeryTerrace", "BakeryInside" },
+		levelRequired = 18,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Hello, this is Ms. Nakamura, from Buttercup Bakery. {need}",
+				"Ms. Nakamura here, at Buttercup Bakery. I'm looking for careful help with {work}. {need}",
+			},
+			returning = {
+				"This is Ms. Nakamura again. You took such care with {last}. {need}",
+				"Hello again, it's Ms. Nakamura. My customers keep mentioning {last}. {need}",
+			},
+			regular = {
+				"It's Ms. Nakamura, at the bakery! {need}",
+				"This is Ms. Nakamura. I was hoping you'd answer. {need}",
+			},
+		},
+		needs = {
+			RowWindows = {
+				"People choose their lunch through our windows, and they can hardly see in! Would you wash all four shopfronts, please?",
+			},
+			BakeryTerrace = {
+				"There's powdered sugar on every table outside. Would you wipe all eight and their chairs, and then pick up the litter?",
+			},
+			BakeryInside = {
+				"Flour gets into everything here! Please sweep the floor first, then wipe the counters and the window displays.",
+			},
+		},
+	},
+	Romano = {
+		id = "Romano",
+		displayName = "Mr. Romano",
+		portrait = "rbxassetid://92908787407937",
+		kind = "Business",
+		address = "Piazza Kitchen",
+		district = "Westbridge",
+		area = "RestaurantRow",
+		place = "Piazza Kitchen, Restaurant Row",
+		personality = "Owner of the Piazza Kitchen; big-hearted, proud of the kitchen.",
+		jobs = { "PiazzaTerrace", "MealsOut", "PiazzaInside" },
+		levelRequired = 18,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Hello, hello! It's Mr. Romano, from the Piazza Kitchen. {need}",
+				"This is Mr. Romano, at the Piazza Kitchen! I need somebody good with {work}. {need}",
+			},
+			returning = {
+				"It's Mr. Romano! Everybody admired {last}. {need}",
+				"Mr. Romano again, from the Piazza Kitchen. You did beautiful work on {last}! {need}",
+			},
+			regular = {
+				"My friend! It's Mr. Romano. {need}",
+				"Mr. Romano here, at the Piazza Kitchen! {need}",
+			},
+		},
+		needs = {
+			PiazzaTerrace = {
+				"Tonight, everybody wants to eat outside! Eight tables and their chairs need a wipe, and there's litter to pick up.",
+			},
+			PiazzaInside = {
+				"My tables are already set, so leave those to me! Sweep the floor, then wipe the pizza bar, its stools and the chairs.",
+			},
+			-- (PROPOSED, 2027-01-01: not among the lines Julie has read yet)
+			MealsOut = {
+				"Four dinners are ready, and everybody's hungry! Town Hall, Lakeside and two homes on Willow Crescent are waiting for them.",
+			},
+		},
+	},
+	Marshall = {
+		id = "Marshall",
+		displayName = "Mr. Marshall",
+		portrait = "rbxassetid://135083003886629",
+		kind = "Business",
+		address = "WB Grill",
+		district = "Westbridge",
+		area = "RestaurantRow",
+		place = "WB Grill, Restaurant Row",
+		personality = "Owner of WB Grill; calm and straightforward.",
+		jobs = { "GrillTerrace", "RowBackYards", "GrillInside" },
+		levelRequired = 18,
+		starsRequired = 0,
+		lines = {
+			first = {
+				"Good to meet you. I'm Mr. Marshall, and I own WB Grill. {need}",
+				"Mr. Marshall, at WB Grill on Restaurant Row. I could use a hand with {work}. {need}",
+			},
+			returning = {
+				"Mr. Marshall again. You did a fine job on {last}. {need}",
+				"It's Mr. Marshall, at the grill. Folks were pleased with {last}. {need}",
+			},
+			regular = {
+				"Mr. Marshall here. You're the first one I call. {need}",
+				"It's Mr. Marshall, at the grill. {need}",
+			},
+		},
+		needs = {
+			GrillTerrace = {
+				"We had a full terrace last night. All eight tables and their chairs need a good wipe, and there's litter to pick up.",
+			},
+			RowBackYards = {
+				"The delivery vans have left our back yards a mess. Pick up the litter first, then give the ground a good pressure wash.",
+			},
+			GrillInside = {
+				"It was a busy night at the grill. Sweep the floor, then wipe the bar, the counter, the tables and the stools.",
 			},
 		},
 	},

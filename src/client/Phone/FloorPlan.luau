@@ -140,6 +140,7 @@ function FloorPlan.ofStudio(home: any): any
 		storeys = 1,
 		door = door,
 		plain = true, -- its place ids have no room in front
+		middle = { x = cx, z = cz }, -- where its middle is in Config/Lifestyle's own measure
 		rooms = {
 			{
 				id = home.id,
@@ -226,6 +227,25 @@ export type Options = {
 	filled: ((placeId: string) -> boolean)?,
 	onTap: ((placeId: string) -> ())?,
 }
+
+-- Where a piece's name is written: in the middle of its free part (`at`), if that's as tall as the words. A narrow
+-- piece's name is longer than the piece is wide: it stays inside the plan (`wide`), and goes when it would lie over
+-- a place or a number.
+local function nameLine(at: any, long: number, wide: number, covers: { any }): any
+	if at.h < LABEL then
+		return nil
+	elseif long <= at.w then
+		return at
+	end
+	local x = math.clamp(at.x + (at.w - long) / 2, 0, math.max(wide - long, 0))
+	local y = at.y + (at.h - LABEL) / 2
+	for _, c in covers do
+		if x < c.x + c.w and c.x < x + long and y < c.y + c.h and c.y < y + LABEL then
+			return nil
+		end
+	end
+	return { x = x, y = y, w = long, h = LABEL }
+end
 
 -- Draws it, and returns the frame with its size in design px.
 function FloorPlan.draw(kit: any, parent: any, o: Options): (any, number, number)
@@ -323,7 +343,14 @@ function FloorPlan.draw(kit: any, parent: any, o: Options): (any, number, number
 	local places = o.places :: { any }
 	local boxes: { Box } = {}
 	for i, p in places do
-		boxes[i] = box(f, p.x - p.w / 2, p.x + p.w / 2, p.z - p.d / 2, p.z + p.d / 2)
+		-- (a picture on a wall: as far as the wall)
+		boxes[i] = box(
+			f,
+			math.max(p.x - p.w / 2, f.x0),
+			math.min(p.x + p.w / 2, f.x1),
+			math.max(p.z - p.d / 2, f.z0),
+			math.min(p.z + p.d / 2, f.z1)
+		)
 	end
 	local order = {}
 	for i in places do
@@ -350,11 +377,12 @@ function FloorPlan.draw(kit: any, parent: any, o: Options): (any, number, number
 					#set.name,
 					covers
 				)
-				if at then
+				local line = if at then nameLine(at, #set.name * LETTER, wide, covers) else nil
+				if line then
 					kit.text("Min", {
 						Name = "Own",
-						Position = E.UDim2.fromOffset(at.x, at.y),
-						Size = E.UDim2.fromOffset(at.w, at.h),
+						Position = E.UDim2.fromOffset(line.x, line.y),
+						Size = E.UDim2.fromOffset(line.w, line.h),
 						AutomaticSize = E.Enum.AutomaticSize.None,
 						TextXAlignment = E.Enum.TextXAlignment.Center,
 						TextWrapped = false,

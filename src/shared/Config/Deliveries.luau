@@ -64,6 +64,7 @@ Deliveries.WEIGHT = {
 	-- (Level 11, combined jobs) Mrs. Bennett's round
 	Documents = 45,
 	Papers = 45,
+	Dinners = 45, -- (Level 18) the Piazza Kitchen's
 	-- (Level 14) the Auto Spa's used towels, on Mrs. Chen's collection
 	SpaTowels = 45,
 } :: { [string]: number }
@@ -455,6 +456,62 @@ Deliveries.LIST = {
 				xp = 180,
 				skills = { Logistics = 90, CustomerService = 10 },
 				estimatedSeconds = 105,
+			},
+		},
+	},
+	-- (Level 18, off: docs/gameplay/LEVEL_18_AND_19_PLAN.md) Restaurant Row's two, four packages each. Priced by the
+	-- framework from estimates, by what the measured rounds take for their length (Motor Row's 1,259 studs, 87 s); each
+	-- is ridden in Studio once the Row stands there.
+	{
+		-- Mr. Ortiz's produce, and Brightwater Linen's clean linens collected on the way, to the four back doors: each
+		-- is handed over just inside, where World keeps 6 by 3 clear (docs/world/DOWNTOWN_SITES_17_18_22.md section 1)
+		id = "RestaurantRowRound",
+		caller = "Ortiz",
+		pickups = { "RestaurantRowRound", "LinenDelivery" },
+		categories = { "Produce", "Produce", "Linen", "Linen" },
+		pickupFor = { Produce = "RestaurantRowRound", Linen = "LinenDelivery" },
+		size = "Standard",
+		transport = SHOP_ONLY,
+		drops = {
+			{ name = "Fountain Coffee's back door", at = { 53, 0.8, -874.5 } },
+			{ name = "Buttercup Bakery's back door", at = { 83, 0.8, -874.5 } },
+			{ name = "the Piazza Kitchen's back door", at = { 135, 0.8, -874.5 } },
+			{ name = "WB Grill's back door", at = { 175, 0.8, -874.5 } },
+		},
+		sizes = {
+			{
+				level = 18,
+				packages = 4,
+				pay = 155,
+				xp = 140,
+				skills = { Logistics = 65, CustomerService = 10 },
+				estimatedSeconds = 75,
+			},
+		},
+	},
+	{
+		-- Mr. Romano's dinners, from the end of his pizza bar to two desks and two front doors
+		id = "MealsOut",
+		caller = "Romano",
+		pickups = { "MealsOut" },
+		categories = { "Dinners" },
+		pickupFor = { Dinners = "MealsOut" },
+		size = "Standard",
+		transport = SHOP_ONLY,
+		drops = {
+			{ name = "Town Hall's reception", at = { -142.5, 2.6, -478.15 } },
+			{ name = "Lakeside Event Rentals' reception", at = { -271, 0.8, -697.7 } },
+			{ name = "1 Willow Crescent's front door", at = { -532, 2, -1092.35 } },
+			{ name = "2 Willow Crescent's front door", at = { -532, 2, -1150.35 } },
+		},
+		sizes = {
+			{
+				level = 18,
+				packages = 4,
+				pay = 190,
+				xp = 160,
+				skills = { Logistics = 75, CustomerService = 10 },
+				estimatedSeconds = 90,
 			},
 		},
 	},
