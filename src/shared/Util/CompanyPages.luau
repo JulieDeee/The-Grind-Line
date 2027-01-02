@@ -4,6 +4,9 @@
 -- put together with what the server gives (GetCompany; docs/business/COMPANY_PAGES_PHONE.md has the list).
 -- Every price, level, amount, name and count is the server's: none is written here.
 --
+-- (Level 18, off; APPROVALS_2027-01-01.md, items 11, 15 and 18) Somebody to work for the company: the words of
+-- docs/business/WORDS_FOR_JULIE_LEVEL_18.md, sections A to C. None of it shows until the server sends `team`.
+--
 -- Each function gives one page's model for Phone/BusinessView (or Phone/PropertyView's card), with what its
 -- buttons do from `on`.
 --
@@ -12,7 +15,7 @@
 local CompanyPages = {}
 
 type Fn = () -> ()
-export type Face = { id: string, name: string, portrait: string? }
+export type Face = { id: string, name: string, portrait: string?, look: string? }
 export type Tools = {
 	cash: (amount: number) -> string,
 	face: (npcId: string) -> Face,
@@ -22,6 +25,35 @@ export type Tools = {
 
 export type Stop = { jobId: string, name: string, pay: number, xp: number?, done: boolean? }
 export type Visit = { name: string?, stops: { Stop }, pay: number } -- no name: every visit is the same
+-- (Level 18) An employee's own stop of a visit that's begun. `look`: whose body they have (Config/Pedestrians);
+-- `kept`: what the company keeps of it; `xp`: what the player gets for it, all of the job's.
+export type Helping = {
+	id: string,
+	name: string,
+	look: string?,
+	job: string,
+	npcId: string,
+	kept: number,
+	xp: number,
+}
+-- Somebody who can be hired, or who has been. `here`: they work for the company now.
+export type Person = {
+	id: string,
+	name: string,
+	look: string?,
+	here: boolean,
+	stops: number,
+	earned: number, -- the company's part
+}
+export type Team = {
+	level: number, -- the first can be hired from this level on
+	second: number, -- and the second from this one
+	places: number, -- how many are paid for (two at the most)
+	free: number, -- and how many of those have nobody
+	price: number, -- a new place, once
+	share: number, -- the percent of their stop that an employee keeps
+	people: { Person }, -- all there are, as the jobs board shows them
+}
 export type Offer = {
 	id: string,
 	name: string,
@@ -42,6 +74,7 @@ export type Contract = {
 	stops: { Stop },
 	pay: number,
 	left: number,
+	team: { Helping }?, -- while it's begun
 }
 export type Sums = { jobs: number, came: number, wages: number, kept: number, visits: number? }
 export type Company = {
@@ -58,7 +91,8 @@ export type Company = {
 	books: {
 		week: Sums,
 		all: Sums,
-		lines: { { at: number, name: string, npcId: string, came: number, wages: number? } },
+		-- `by`: the employee who did it (their name)
+		lines: { { at: number, name: string, npcId: string, came: number, wages: number?, by: string? } },
 	},
 	wall: { { npcId: string, jobs: number } },
 }
@@ -80,6 +114,7 @@ export type View = {
 	ready: { { id: string, name: string, kind: string } },
 	invite: { answer: string }?,
 	company: Company?,
+	team: Team?, -- (Level 18; nil: nobody can be hired yet, and nothing says so)
 }
 -- A name being chosen, at the desk or on the phone.
 export type Naming = {
@@ -99,7 +134,6 @@ CompanyPages.WAY = "Show me the way"
 CompanyPages.MOMENT = "One moment…"
 CompanyPages.LATER = "It's in the Business app whenever you like"
 CompanyPages.SAFE = { "Your company is safe", "Try again later" }
-CompanyPages.TABS = { "Company", "Contracts", "Books" }
 
 local PAID = "You're paid at every stop, and tips are extra."
 local RULE = "After each visit, finish three other jobs before the next."
@@ -112,6 +146,7 @@ local KINDS: { [string]: { icon: string, line: string } } = {
 	Grounds = { icon = "🌿", line = "Lawns, gardens and leaves." },
 	Cleaning = { icon = "🧽", line = "Floors, windows and counters." },
 	Property = { icon = "🔧", line = "Painting, washing and upkeep." },
+	CarCare = { icon = "🚗", line = "Cars, trucks and big rigs." },
 }
 
 local function count(n: number, one: string, many: string): string
@@ -130,6 +165,52 @@ end
 local function kindName(view: View, id: string): string
 	local k = kindOf(view, id)
 	return if k then k.name else ""
+end
+
+-- Who can be hired, or nil while nothing at all is said about it: before its level.
+local function teamOf(view: View): Team?
+	local team = view.team
+	return if team and view.company and view.level >= team.level then team else nil
+end
+
+-- Those who work for the company now.
+local function working(team: Team?): { Person }
+	local list: { Person } = {}
+	if team then
+		for _, p in team.people do
+			if p.here then
+				table.insert(list, p)
+			end
+		end
+	end
+	return list
+end
+
+-- The stops they have on a contract's visit: none before it's begun.
+local function helpers(c: Contract): { Helping }
+	return if c.begun and c.team then c.team else {}
+end
+
+-- Can somebody be hired? "Free": a place that's paid for has nobody. "Buy": there's one to pay for. "Second": not
+-- before that level. "Full": two work here.
+local function opening(view: View, team: Team): string
+	if team.free > 0 then
+		return "Free"
+	elseif team.places == 0 or (team.places == 1 and view.level >= team.second) then
+		return "Buy"
+	end
+	return if team.places == 1 then "Second" else "Full"
+end
+
+local function personFace(p: { id: string, name: string, look: string? }): Face
+	return { id = p.id, name = p.name, look = p.look }
+end
+
+-- The tabs, as they stand in the bar: Team comes with Level 18, and the books are always the last.
+function CompanyPages.tabs(view: View): { string }
+	return if teamOf(view)
+		then { "Company", "Contracts", "Team", "Books" }
+		else { "Company", "Contracts", "Books" }
 end
 
 type Button = { name: string, text: string, kind: string, onTap: Fn? }
@@ -518,9 +599,33 @@ end
 
 CompanyPages.stops = stopRows
 
+-- "Commons Flower Beds, for Ms. Tran"
+local function theirStop(h: Helping, t: Tools): string
+	return `{h.job}, for {t.face(h.npcId).name}`
+end
+
+-- What the company's people do on this visit: before it, one line each; once it's begun, each with their stop.
+function CompanyPages.helping(view: View, c: Contract, t: Tools): { any }?
+	local list: { any } = {}
+	if c.begun then
+		for _, h in helpers(c) do
+			table.insert(list, {
+				face = personFace(h),
+				title = theirStop(h, t),
+				line = `{t.cash(h.kept)} for the company  ·  Working while you do`,
+			})
+		end
+	else
+		for _, p in working(teamOf(view)) do
+			table.insert(list, { face = personFace(p), title = `{p.name} does one more stop` })
+		end
+	end
+	return if #list > 0 then list else nil
+end
+
 -- One contract on Contracts: its card, and what else can be done with it.
 function CompanyPages.contract(
-	company: Company,
+	view: View,
 	c: Contract,
 	t: Tools,
 	now: Now,
@@ -530,8 +635,10 @@ function CompanyPages.contract(
 		leave: (c: Contract) -> (),
 		stop: (c: Contract) -> (),
 	}
-): { open: any, small: { any } }
+): { open: any, small: { any }, team: { any }? }
+	local company = view.company :: Company
 	local how = standing(company, c)
+	local team = CompanyPages.helping(view, c, t)
 	local open: any = {
 		face = t.face(c.npcId),
 		title = c.name,
@@ -545,7 +652,7 @@ function CompanyPages.contract(
 	end
 	local small: { any } = {}
 	if now.onJob then
-		return { open = open, small = small } -- (neither can be done in the middle of a job)
+		return { open = open, small = small, team = team } -- (neither can be done in the middle of a job)
 	end
 	if c.begun then
 		table.insert(small, {
@@ -563,7 +670,7 @@ function CompanyPages.contract(
 			on.stop(c)
 		end,
 	})
-	return { open = open, small = small }
+	return { open = open, small = small, team = team }
 end
 
 local function offerCard(offer: Offer, t: Tools, open: (id: string) -> ()): any
@@ -594,9 +701,9 @@ function CompanyPages.contracts(
 	}
 ): any
 	local company = view.company :: Company
-	local m: any = { tabs = CompanyPages.TABS, on = 2, onTab = on.tab, opens = {}, offers = {} }
+	local m: any = { tabs = CompanyPages.tabs(view), on = 2, onTab = on.tab, opens = {}, offers = {} }
 	for _, c in company.contracts do
-		table.insert(m.opens, CompanyPages.contract(company, c, t, now, on))
+		table.insert(m.opens, CompanyPages.contract(view, c, t, now, on))
 	end
 	if #company.contracts == 0 then
 		m.none = CompanyPages.noContract(company)
@@ -775,19 +882,28 @@ end
 
 -- The questions before the two that can't be taken back, and what's said after the last visit.
 export type Question = { title: string, body: string, keep: string, go: string, variant: string }
-function CompanyPages.leaving(): Question
+
+-- An employee's stop goes with the visit.
+local function endsToo(c: Contract): string
+	local says = ""
+	for _, h in helpers(c) do
+		says ..= ` {h.name}'s stop ends too, unpaid.`
+	end
+	return says
+end
+function CompanyPages.leaving(c: Contract): Question
 	return {
 		title = "Leave the rest?",
-		body = "You keep what you've been paid. The next visit comes after three other jobs.",
+		body = `You keep what you've been paid. The next visit comes after three other jobs.{endsToo(c)}`,
 		keep = "Go back",
 		go = "Leave it",
 		variant = "Danger",
 	}
 end
-function CompanyPages.ending(customer: string): Question
+function CompanyPages.ending(c: Contract, customer: string): Question
 	return {
 		title = `End the contract with {customer}?`,
-		body = "You keep what you've been paid. It's free.",
+		body = `You keep what you've been paid. It's free.{endsToo(c)}`,
 		keep = "Go back",
 		go = "End it",
 		variant = "Danger",
@@ -814,12 +930,27 @@ export type HomeOn = {
 	offers: Fn,
 	desk: Fn, -- the way to the registration desk
 	unit: Fn?, -- the way to the unit, or to one that's free; nil: there's no unit to go to (none is built yet)
+	board: Fn?, -- (Level 18) the way to the jobs board; nil: there's none to go to
 	customers: Fn,
 	rename: Fn,
 }
 
+-- "You can hire somebody now", once it's true: there's a place, and the cash for one that has to be paid.
+local function canHire(view: View): boolean
+	local team = teamOf(view)
+	local how = if team then opening(view, team) else "Full"
+	return how == "Free" or (how == "Buy" and view.cash >= (team :: Team).price)
+end
+local function hireStep(onShow: Fn): any
+	return {
+		title = "You can hire somebody now",
+		buttons = { button("Main", "Hire", CompanyPages.WAY, onShow) },
+	}
+end
+
 -- One next step, always one: whichever fits first.
-function CompanyPages.next(company: Company, t: Tools, now: Now, on: HomeOn): any
+function CompanyPages.next(view: View, t: Tools, now: Now, on: HomeOn): any
+	local company = view.company :: Company
 	local first: { [string]: Contract } = {}
 	for _, c in company.contracts do
 		local how = standing(company, c)
@@ -851,6 +982,8 @@ function CompanyPages.next(company: Company, t: Tools, now: Now, on: HomeOn): an
 			title = "Get a place of your own",
 			buttons = { button("Main", "Unit", CompanyPages.WAY, on.unit) },
 		}
+	elseif on.board and canHire(view) then
+		return hireStep(on.board)
 	elseif first.Wait then
 		local c = first.Wait
 		return {
@@ -887,13 +1020,14 @@ function CompanyPages.company(view: View, t: Tools, now: Now, on: HomeOn): any
 	local unit = company.unit
 	local day = t.date(company.since)
 	local kind = kindName(view, company.kind)
+	local tabs = CompanyPages.tabs(view)
 	return {
-		tabs = CompanyPages.TABS,
+		tabs = tabs,
 		on = 1,
 		onTab = on.tab,
 		name = company.name,
 		about = if day == "" then kind else `{kind}  ·  Since {day}`,
-		next = CompanyPages.next(company, t, now, on),
+		next = CompanyPages.next(view, t, now, on),
 		unit = if unit
 			then {
 				name = `{unit.name}, {unit.street}`,
@@ -906,7 +1040,7 @@ function CompanyPages.company(view: View, t: Tools, now: Now, on: HomeOn): any
 				name = "This week",
 				line = `{count(week.jobs, "job", "jobs")}  ·  {t.cash(week.kept)} kept`,
 				onTap = function()
-					on.tab(3)
+					on.tab(#tabs)
 				end,
 			}
 			else nil,
@@ -934,16 +1068,20 @@ end
 
 -- What came in. Wages, and what's kept, show once somebody has earned some.
 function CompanyPages.books(
-	company: Company,
+	view: View,
 	span: number,
 	t: Tools,
 	on: { tab: (i: number) -> (), span: (i: number) -> () }
 ): any
-	local books = company.books
+	local books = (view.company :: Company).books
+	local tabs = CompanyPages.tabs(view)
 	local sums = if span == 1 then books.week else books.all
 	local list = {}
 	for _, l in books.lines do
 		local who, day = t.face(l.npcId).name, t.day(l.at)
+		if l.by then
+			who = `{who}  ·  {l.by}`
+		end
 		table.insert(list, {
 			what = l.name,
 			who = if day == "" then who else `{who}  ·  {day}`,
@@ -952,8 +1090,8 @@ function CompanyPages.books(
 	end
 	local waged = books.all.wages > 0
 	return {
-		tabs = CompanyPages.TABS,
-		on = 3,
+		tabs = tabs,
+		on = #tabs,
 		onTab = on.tab,
 		spans = { "This week", "All time" },
 		span = span,
@@ -969,6 +1107,198 @@ function CompanyPages.books(
 			empty = "Your first job will show here.",
 			list = list,
 		},
+	}
+end
+
+----------------------------------------------------------------------------------------------------
+-- (Level 18) Somebody to work for the company
+----------------------------------------------------------------------------------------------------
+
+local TWO = "Two is the most for now"
+local PAID_FOR = "Nothing to pay. This place is already yours."
+local function secondAt(team: Team): string
+	return `A second employee: Level {team.second}`
+end
+
+-- "14 stops  ·  brought in $2,310 for the company"; before their first one, what comes.
+local function record(view: View, p: Person, t: Tools): string
+	if p.stops > 0 then
+		return `{count(p.stops, "stop", "stops")}  ·  brought in {t.cash(p.earned)} for the company`
+	end
+	for _, c in (view.company :: Company).contracts do
+		for _, h in helpers(c) do
+			if h.id == p.id then
+				return theirStop(h, t)
+			end
+		end
+	end
+	return CompanyPages.starts(p.name)
+end
+
+-- Once they're hired.
+function CompanyPages.starts(name: string): string
+	return `{name} starts with your next visit`
+end
+
+-- When a visit begins, and (two lines) when it's over.
+function CompanyPages.sets(h: Helping, t: Tools): string
+	return `{h.name}'s stop: {theirStop(h, t)}`
+end
+function CompanyPages.finishes(h: Helping, t: Tools): (string, string)
+	return `{h.name} finished {h.job}`, `{t.cash(h.kept)} for the company  ·  +{h.xp} XP`
+end
+
+-- Team: everybody who works here, and the place that's still to be had.
+function CompanyPages.team(
+	view: View,
+	t: Tools,
+	on: { tab: (i: number) -> (), person: (id: string) -> (), board: Fn? }
+): any
+	local team = teamOf(view) :: Team
+	local how = opening(view, team)
+	local list = {}
+	for _, p in working(team) do
+		table.insert(list, {
+			face = personFace(p),
+			title = p.name,
+			line = record(view, p, t),
+			opens = true,
+			onTap = function()
+				on.person(p.id)
+			end,
+		})
+	end
+	return {
+		tabs = CompanyPages.tabs(view),
+		on = 3,
+		onTab = on.tab,
+		list = list,
+		next = if on.board and canHire(view)
+			then hireStep(on.board)
+			elseif how == "Buy" or how == "Free" then {
+				title = "Somebody to work with you",
+				line = if how == "Free" then PAID_FOR else `{t.cash(team.price)}, once`,
+				note = if canHire(view) then nil else `You need {t.cash(team.price - view.cash)} more`,
+			}
+			else nil,
+		more = if how == "Second" then secondAt(team) elseif how == "Full" then TWO else nil,
+	}
+end
+
+-- One of them, and letting them go. nil: they don't work here any more.
+function CompanyPages.person(view: View, id: string, t: Tools, onLetGo: (name: string) -> ()): any
+	local one: Person? = nil
+	for _, p in working(teamOf(view)) do
+		one = if p.id == id then p else one
+	end
+	if not one then
+		return nil
+	end
+	local name, busy = one.name, false
+	for _, c in (view.company :: Company).contracts do
+		busy = busy or c.begun
+	end
+	return {
+		who = { face = personFace(one), title = name, line = record(view, one, t) },
+		small = {
+			{
+				name = "LetGo",
+				what = `Let {name} go`,
+				line = if busy then "Finish this visit first" else nil,
+				onTap = if busy
+					then nil
+					else function()
+						onLetGo(name)
+					end,
+			},
+		},
+	}
+end
+function CompanyPages.lettingGo(name: string): Question
+	return {
+		title = `Let {name} go?`,
+		body = "You can pick somebody else at the jobs board, for free.",
+		keep = `Keep {name}`,
+		go = "Let go",
+		variant = "Danger",
+	}
+end
+
+-- The jobs board's card. `picked`: who's looked at; nobody yet: the first who doesn't work here.
+function CompanyPages.hire(
+	view: View,
+	picked: string?,
+	t: Tools,
+	s: Paying,
+	on: { pick: (id: string) -> (), pay: Fn, sure: Fn, back: Fn, close: Fn }
+): any
+	local team = teamOf(view) :: Team
+	local how, price = opening(view, team), team.price
+	local at = 1
+	for i = #team.people, 1, -1 do
+		local p = team.people[i]
+		if (picked and p.id == picked) or (not picked and not p.here) then
+			at = i
+		end
+	end
+	local one = team.people[at]
+	local people = {}
+	for _, p in team.people do
+		table.insert(people, {
+			id = p.id,
+			face = personFace(p),
+			name = p.name,
+			mark = if p.here then "Works for you" else nil,
+			onTap = function()
+				on.pick(p.id)
+			end,
+		})
+	end
+	local lines = {
+		"Does one extra stop on every visit, while you do yours.",
+		`Keeps {team.share}% of what that stop pays. The company keeps {100 - team.share}%. You get all of its XP.`,
+		"Works only while you do. No wages to pay when nobody's working.",
+	}
+	if #(view.company :: Company).contracts == 0 then
+		table.insert(lines, "Sign a contract first, so there's work to do")
+	end
+	local cost = if how == "Free" then PAID_FOR elseif how == "Buy" then `{t.cash(price)}, once` else nil
+	if cost then
+		table.insert(lines, cost)
+	end
+	local need = if one.here
+		then `{one.name} works for you already`
+		elseif how == "Second" then secondAt(team)
+		elseif how == "Full" then TWO
+		else nil
+	local buttons
+	if need then
+		buttons = { button("Other", "Back", "Not now", on.back), button("Need", "Pay", need) }
+	elseif how == "Free" then
+		buttons = {
+			button("Other", "Back", "Not now", on.back),
+			asks(s.busy, "Pay", `Pick {one.name}`, on.pay),
+		}
+	else
+		buttons = payButtons(view.cash, price, t, s, on, {
+			back = "Not now",
+			pay = `Hire for {t.cash(price)}`,
+			yes = "Yes, hire",
+		})
+	end
+	return {
+		place = "RECRUITMENT DESK",
+		title = "Somebody to work with you",
+		people = people,
+		picked = at,
+		-- (what the server is asked to agree to: nothing for a place that's paid for)
+		price = if how == "Free" then 0 else price,
+		lines = lines,
+		cost = cost,
+		wrong = s.message,
+		sure = if s.sure and how == "Buy" and not need and view.cash >= price then "Are you sure?" else nil,
+		buttons = buttons,
+		onClose = on.close,
 	}
 end
 

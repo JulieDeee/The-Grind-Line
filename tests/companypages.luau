@@ -10,10 +10,14 @@ local Apps = require("../src/shared/Config/Apps")
 local CompanyPages = require("../src/shared/Util/CompanyPages")
 local Format = require("../src/shared/Util/Format")
 local Levels = require("../src/shared/Config/Levels")
+local Pedestrians = require("../src/shared/Config/Pedestrians")
 local PhoneLayout = require("../src/shared/Util/PhoneLayout")
+local BusinessView = require("../src/client/Phone/BusinessView")
+local FaceView = require("../src/client/Phone/FaceView")
 local WalletView = require("../src/client/Phone/WalletView")
 local companyPhone = require("./companyphone")
 local companyServer = require("./companyserver")
+local companyTeam = require("./companyteam")
 local jobHud = require("./jobhud")
 
 return function(T: { test: any, eq: any, measure: any })
@@ -878,13 +882,70 @@ return function(T: { test: any, eq: any, measure: any })
 			visit(s)
 			other(s)
 			p.catchUp()
-			for _, tab in CompanyPages.TABS do
+			for _, tab in CompanyPages.tabs(s.view()) do
 				p.tap(tab)
 				check(p, tab)
 			end
 			p.tap("Company")
 			p.tap("Change the name")
 			check(p, "rename")
+			-- (Level 18) Car Care makes it four kinds, each a button as a whole
+			p, s = phone(
+				{ level = 18, jobs = { Grounds = 12, Cleaning = 3, Property = 12, CarCare = 12 } },
+				options
+			)
+			atDesk(s, p, "Registration")
+			check(p, "four kinds")
+			for _, words in
+				{
+					"Grounds Care",
+					"Cleaning",
+					"7 more cleaning jobs first",
+					"Property Care",
+					"Cars, trucks and big rigs.",
+				}
+			do
+				eq(p.says(words), true, `{shape[1]}: {words}`)
+			end
+			eq(p.can("Cleaning"), false, `{shape[1]}: not yet`)
+			p.tap("Car Care")
+			eq(p.box() ~= nil, true, `{shape[1]}: on to its name`)
+			-- somebody to work with
+			p, s = phone({ level = 20, cash = 30000 }, options)
+			act(s, "Register", { kind = "Grounds", ready = "LongLawnCompany", price = 2000 })
+			local t = companyTeam(s)
+			atDesk(s, p, "Jobs")
+			check(p, "the jobs board")
+			p.tap("Hire for $2,500")
+			check(p, "sure to hire")
+			p.tap("Yes, hire")
+			act(s, "Hire", { person = "Nora", price = t.price })
+			act(s, "Sign", { contract = "FernwayProperties" })
+			act(s, "Start", { contract = "FernwayProperties" })
+			s.update("State")
+			atDesk(s, p, "Jobs")
+			check(p, "the jobs board, full")
+			eq(
+				p.says("Works only while you do. No wages to pay when nobody's working."),
+				true,
+				`{shape[1]}: nothing but the cost is ever left out`
+			)
+			local card = BusinessView.deskSize(shape[3], 620).width
+			local each = (if card >= 500 then (card - 28 - 14) / 2 else card - 28) / 3 - 8 * 2 / 3 - 8
+			eq(
+				measure("Works for you", 12, false) <= each,
+				true,
+				`{shape[1]}: the mark is one line in {each}`
+			)
+			p.tap("Close")
+			p.start()
+			for _, tab in CompanyPages.tabs(s.view()) do
+				p.tap(tab)
+				check(p, `{tab}, with two`)
+			end
+			p.tap("Team")
+			p.tap("Nora")
+			check(p, "one of them")
 			eq(seen > 20, true, `{shape[1]}: {seen} buttons`)
 		end
 	end)
@@ -1051,6 +1112,290 @@ return function(T: { test: any, eq: any, measure: any })
 		kind, name = WalletView.split("Company: registration")
 		eq(WalletView.iconOf(kind, name, false, {}), "📈")
 		eq(WalletView.kindText("Equipment Purchase"), "Equipment purchase", "the others as they were")
+	end)
+
+	-- (Level 18) Hiring, on a stand-in for the server's part until that's built: tests/companyteam.luau. `hired`: who
+	-- works there already. A company with a contract, at the jobs board's level unless `o` says so.
+	local function team(hired: { string }?, o: any?, options: any?): (any, any, any)
+		local given = table.clone(o or {})
+		given.level = given.level or 18
+		local p, s = signed(given, options)
+		local t = companyTeam(s)
+		for _, name in hired or {} do
+			act(s, "Hire", { person = name, price = t.price })
+		end
+		s.update("State")
+		p.catchUp()
+		return p, s, t
+	end
+
+	test(
+		"company: until the server sends a team, and before its level, nothing says somebody can be hired",
+		function()
+			local p, s = signed({ level = 18 })
+			local function quiet(where: string)
+				p.start()
+				for _, tab in { "Company", "Contracts", "Books" } do
+					p.tap(tab)
+					eq(p.can("Team"), false, `{where}: no fourth tab on {tab}`)
+					eq(p.says("hire"), false, `{where}: {tab}`)
+				end
+			end
+			quiet("today's server")
+			local early, es, et = team(nil, { level = 17 })
+			p = early
+			quiet("at 17")
+			eq(#et.asked == 0 and es.view().team ~= nil, true, "though it was sent")
+			-- and the jobs board's card from a server that sends none says no more than that it didn't work
+			atDesk(s, p, "Jobs")
+			eq(#s.asked > 0, true)
+		end
+	)
+
+	test("company: hiring somebody, from the company's page to the jobs board", function()
+		local p, s, t = team(nil, { cash = 30000 })
+		p.start()
+		eq(p.says("You can hire somebody now"), false, "the visit that's ready comes first")
+		s.here = "Unit3"
+		act(s, "Unit", { unit = "Unit3", price = 3000 })
+		s.here = "street"
+		visit(s)
+		s.update("State")
+		p.catchUp()
+		p.start()
+		eq(p.says("You can hire somebody now"), true, "between visits")
+		p.tap("Show me the way")
+		eq(p.directions.name, "the Enterprise Center")
+		atDesk(s, p, "Jobs")
+		for _, words in
+			{
+				"RECRUITMENT DESK",
+				"Somebody to work with you",
+				"Does one extra stop on every visit, while you do yours.",
+				"Keeps 25% of what that stop pays. The company keeps 75%. You get all of its XP.",
+				"Works only while you do. No wages to pay when nobody's working.",
+				"$2,500, once",
+			}
+		do
+			eq(p.says(words), true, words)
+		end
+		eq(p.says("Sign a contract first, so there's work to do"), false, "there is one")
+		p.tap("Nora")
+		p.tap("Hire for $2,500")
+		eq(p.says("Are you sure?"), true)
+		p.tap("Not yet")
+		p.tap("Hire for $2,500")
+		p.tap("Ruth")
+		eq(p.says("Are you sure?"), false, "somebody else is asked about again")
+		p.tap("Nora")
+		p.tap("Hire for $2,500")
+		eq(#t.asked, 0, "nothing's asked before the yes")
+		local cash = s.cash
+		p.slow = true
+		p.tap("Yes, hire")
+		eq(p.says("One moment…"), true)
+		p.tap("Ben")
+		p.answer()
+		eq(`{t.asked[1].person} {t.asked[1].price} {#t.asked}`, "Nora 2500 1", "once, and for her")
+		eq(cash - s.cash, 2500)
+		eq(p.desk.Enabled, false)
+		eq(p.notice(), "Nora starts with your next visit")
+		p.start()
+		eq(p.says("You can hire somebody now"), false, "one is all there is before the second's level")
+		p.tap("Contracts")
+		eq(p.says("Nora does one more stop"), true)
+		p.tap("Team")
+		eq(p.says("Nora starts with your next visit") and p.says("A second employee: Level 20"), true)
+	end)
+
+	test("company: their stop, from the visit's start to the two lines at its end", function()
+		local p, s, t = team({ "Ben" })
+		act(s, "Start", { contract = "FernwayProperties" })
+		t.began()
+		p.catchUp()
+		eq(p.notice(), nil, "the job card comes first, and puts away what's there")
+		p.pass()
+		eq(p.notice(), "Ben's stop: Commons Flower Beds, for Ms. Tran")
+		p.start()
+		p.tap("Contracts")
+		eq(p.says("Commons Flower Beds, for Ms. Tran"), true)
+		eq(p.says("$210 for the company  ·  Working while you do"), true)
+		p.tap("Team")
+		eq(
+			p.says("Commons Flower Beds, for Ms. Tran"),
+			true,
+			"nothing brought in yet, so it's what they're on"
+		)
+		p.tap("Ben")
+		eq(p.says("Let Ben go") and p.says("Finish this visit first"), true)
+		p.tap("LetGo")
+		eq(p.says("Let Ben go?"), false, "not in the middle of a visit")
+		s.update("State")
+		act(s, "Later")
+		p.catchUp()
+		p.back()
+		p.tap("Contracts")
+		p.tap("Leave the rest of this visit")
+		eq(p.says("three other jobs. Ben's stop ends too, unpaid."), true)
+		p.tap("Go back")
+		p.tap("End the contract")
+		eq(p.says("It's free. Ben's stop ends too, unpaid."), true)
+		p.tap("Go back")
+		act(s, "Start", { contract = "FernwayProperties" })
+		visit(s)
+		t.done()
+		p.catchUp()
+		p.open = false
+		p.pass()
+		eq(p.notice(), "Ben finished Commons Flower Beds\n$210 for the company  ·  +205 XP")
+		p.open = true
+		t.done()
+		p.catchUp()
+		p.pass()
+		eq(
+			p.toast(),
+			"Ben finished Commons Flower Beds  ·  $210 for the company  ·  +205 XP",
+			"the phone's wraps"
+		)
+		p.start()
+		p.tap("Team")
+		eq(p.says("2 stops  ·  brought in $420 for the company"), true)
+		p.tap("Contracts")
+		p.tap("End the contract")
+		eq(p.says("stop ends too"), false, "no visit is under way")
+	end)
+
+	test("company: letting somebody go, and picking somebody else for free", function()
+		local p, s, t = team({ "Ben" }, { cash = 9000 })
+		p.start()
+		p.tap("Team")
+		p.tap("Ben")
+		p.tap("Let Ben go")
+		eq(p.says("Let Ben go?"), true)
+		eq(p.says("You can pick somebody else at the jobs board, for free."), true)
+		p.tap("Keep Ben")
+		eq(#t.asked, 1, "only the hiring")
+		p.tap("Let Ben go")
+		p.tap("Let go")
+		eq(t.asked[2].action, "LetGo")
+		eq(p.can("Ben"), false, "back on Team, and he's not on it")
+		eq(p.says("You can hire somebody now"), true)
+		p.tap("Show me the way")
+		atDesk(s, p, "Jobs")
+		eq(p.says("Nothing to pay. This place is already yours."), true)
+		eq(p.says("$2,500"), false, "no price anywhere")
+		p.tap("Ruth")
+		local cash = s.cash
+		p.tap("Pick Ruth")
+		eq(`{t.asked[3].person} {t.asked[3].price}`, "Ruth 0")
+		eq(s.cash, cash)
+		eq(p.notice(), "Ruth starts with your next visit")
+	end)
+
+	test("company: the jobs board says why not, and a second one comes at its level", function()
+		-- no contract, and not enough cash
+		local p, s = registered({ level = 18, cash = 3000 })
+		local t = companyTeam(s)
+		s.update("State")
+		p.start()
+		p.tap("Team")
+		eq(p.says("$2,500, once") and p.says("You need $1,500 more"), true)
+		atDesk(s, p, "Jobs")
+		eq(p.says("Sign a contract first, so there's work to do"), true)
+		eq(p.says("You need $1,500 more"), true)
+		eq(p.can("Hire for $2,500"), false)
+		-- the first one's there, before 20: theirs is marked, and nobody else can come yet
+		p, s, t = team({ "Ben" }, { cash = 30000 })
+		atDesk(s, p, "Jobs")
+		eq(p.says("Works for you") and p.says("A second employee: Level 20"), true)
+		p.tap("Ben")
+		eq(p.says("Ben works for you already"), true)
+		p.tap("Not now")
+		eq(p.desk.Enabled, false)
+		-- at 20 there's a second, and then no more
+		p, s, t = team({ "Ben" }, { level = 20, cash = 30000 })
+		atDesk(s, p, "Jobs")
+		p.tap("Hire for $2,500")
+		p.tap("Yes, hire")
+		eq(t.asked[2].person, "Nora", "the first who isn't there yet")
+		p.start()
+		p.tap("Team")
+		eq(p.can("Ben") and p.can("Nora") and p.says("Two is the most for now"), true)
+		atDesk(s, p, "Jobs")
+		p.tap("Ruth")
+		eq(p.says("Two is the most for now"), true)
+		-- the server's own no is said on the card, and the card stays
+		p, s, t = team(nil, { cash = 30000 })
+		t.away = true
+		atDesk(s, p, "Jobs")
+		p.tap("Hire for $2,500")
+		p.tap("Yes, hire")
+		eq(p.says("Come to the jobs board at the Enterprise Center") and p.can("Hire for $2,500"), true)
+		-- without a company, or under a later version's
+		p, s = phone({ level = 18 })
+		companyTeam(s)
+		atDesk(s, p, "Jobs")
+		eq(p.says("Register your company first, at the registration desk"), true)
+	end)
+
+	test("company: the books and the Wallet's side of an employee's stop", function()
+		local p, s = team({ "Ben" })
+		other(s)
+		local dress = s.dress
+		s.dress = function(view)
+			dress(view)
+			if view and view.company and not view.company.unknown then
+				view.company.books.lines = {
+					{
+						at = s.view and 1799000000 or 0,
+						name = "Commons Flower Beds",
+						npcId = "Tran",
+						came = 280,
+						wages = 70,
+						by = "Ben",
+					},
+					{
+						at = 1799000000,
+						name = "Willow Crescent: Yards 1 to 3",
+						npcId = "Langford",
+						came = 250,
+					},
+				}
+			end
+		end
+		s.update("State")
+		p.catchUp()
+		p.start()
+		p.tap("Books")
+		eq(p.says("Ms. Tran  ·  Ben  ·  "), true, "who it was for, who did it, and the day")
+		eq(p.says("Mr. Langford  ·  "), true)
+		eq(p.says("Mr. Langford  ·  Ben"), false)
+	end)
+
+	test("company: an employee's face is their own head, and never a cut-off one", function()
+		for _, tall in { 0.8, 1.2, 2 } do
+			local eye, middle = FaceView.camera({ 10, 5, 20 }, { 0, 0, -1 }, tall)
+			local far = math.sqrt((eye[1] - middle[1]) ^ 2 + (eye[3] - middle[3]) ^ 2)
+			eq(math.abs(far - FaceView.distance(tall)) < 0.001, true, "as far as the sum says")
+			eq(eye[3] < 20 and eye[2] == middle[2], true, "in front, and level")
+			-- the head, seen in the picture's height
+			local half = math.tan(math.rad(FaceView.FOV / 2)) * far
+			eq(middle[2] + half > 5 + tall / 2 and middle[2] - half < 5 - tall / 2, true, "all of it")
+		end
+		local looks = {}
+		for _, p in Pedestrians.TEMPLATES do
+			looks[p.model] = true
+		end
+		local p, s, t = team()
+		atDesk(s, p, "Jobs")
+		local seen = 0
+		for _, d in p.desk:GetDescendants() do
+			if d:GetAttribute("Look") then
+				seen += 1
+				eq(looks[d:GetAttribute("Look")], true, `{d:GetAttribute("Look")} walks about in town`)
+			end
+		end
+		eq(seen, #t.people)
 	end)
 
 	test("company: no price, level, pay or district is written in its files", function()
