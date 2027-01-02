@@ -186,8 +186,8 @@ local L = {
 	creamTile = look(238, 230, 210, M.CeramicTiles), terracotta = look(176, 92, 62), clayShade = look(178, 96, 64, M.SmoothPlastic, FINE),
 	wineBottle = look(40, 66, 44, M.Glass, { transparency = 0.15, collide = false, shadow = false }),
 	oilGlass = look(176, 150, 52, M.Glass, { transparency = 0.2, collide = false, shadow = false }),
-	-- WB Grill: oxblood leather, dark oak, black paint (no Metal), the glass guard, the back bar's coolers and bottles
-	oxblood = look(100, 36, 34, M.Leather), darkOak = look(74, 50, 34, M.Wood), blackPaint = look(32, 32, 34, M.SmoothPlastic, { reflectance = 0.03 }),
+	-- WB Grill: oxblood leather, dark oak, black paint (a warm charcoal, matte, no Metal), the glass guard, the back bar's coolers and bottles
+	oxblood = look(100, 36, 34, M.Leather), darkOak = look(74, 50, 34, M.Wood), blackPaint = look(56, 50, 46, M.Plastic), -- warm charcoal: near-black (32, 32, 34) read navy in play
 	guardGlass = look(210, 222, 228, M.Glass, { transparency = 0.6, reflectance = 0.1 }),
 	coolerDoor = look(36, 44, 48, M.SmoothPlastic, { reflectance = 0.25 }),
 	amberBottle = look(150, 86, 36, M.Glass, { transparency = 0.15, collide = false, shadow = false }),
@@ -209,7 +209,7 @@ local L = {
 	rack = look(92, 100, 108, M.Plastic, FINE), -- the dish racks' grey plastic
 	tumbler = look(214, 226, 230, M.Glass, { transparency = 0.35, collide = false, shadow = false }),
 	bulb = look(255, 226, 170, M.Neon, FINE), panelGlow = look(250, 248, 240, M.Neon, FINE),
-	doorGreen = look(47, 74, 58), doorWhite = look(246, 244, 238), doorOlive = look(65, 96, 63), doorBlack = look(34, 34, 36),
+	doorGreen = look(47, 74, 58), doorWhite = look(246, 244, 238), doorOlive = look(65, 96, 63), doorBlack = look(56, 50, 46, M.Plastic), -- the washroom door, as the grill's black paint
 }
 -- what stands on the store shelves, bottom to top. Each board holds lots `len` long and `h` high, in turn of `kinds`
 -- and `looks`: "sack" (a gathered top and a printed band round it), "carton" (taped, a label on both faces), "tubs"
@@ -369,9 +369,9 @@ local function libIn(parent, kind, r, facing, high, mode, id, o)
 end
 -- The stool (BarStoolCandidate), walk-through, its seat tinted where it has a SurfaceAppearance. The library's stool
 -- has none: one MeshPart coloured by its TextureID, which a part's Color can't tint. A SurfaceAppearance of that same
--- picture carries the tint (tried in Studio, 2027-01-01: the seat reads oxblood), but it isn't made here until
--- Executive Development says so. (The Output's "TexturePack … failed to upload" lines at each Play's start weren't from
--- it: Department 12 saw the same nine before it was tried.) So for now it stands in its own red.
+-- picture carries the tint (tried in Studio, 2027-01-01: the seat reads oxblood), but it isn't used: Julie likes the
+-- brighter red, so the stools stand in their own red (Executive Development, 2027-01-01; APPROVALS_2027-01-01.md item 10).
+-- (The Output's "TexturePack … failed to upload" lines weren't from the tint: Department 12 saw them before it was tried.)
 local function stool(g, at, facing, id)
 	local s = lib(g, "BarStoolCandidate", at, facing, { height = 2.5 }, "soft", id)
 	if not s then return nil end

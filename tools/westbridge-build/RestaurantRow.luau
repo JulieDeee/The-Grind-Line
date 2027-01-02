@@ -98,6 +98,7 @@ local L = {
 	charBrick = look(77, 63, 58, M.Brick), archBrick = look(106, 86, 80, M.Brick), granite = look(59, 60, 66, M.Granite),
 	steel = look(42, 43, 47, M.SmoothPlastic, { reflectance = 0.03 }), -- black steel, painted (no Metal: it reads brass on phones)
 	iron = look(34, 34, 36, M.SmoothPlastic, FINE),
+	charcoal = look(56, 50, 46, M.Plastic), -- WB Grill's back door leaf: its black steel read navy indoors in play
 	glass = look(157, 183, 198, M.Glass, { transparency = 0.5, reflectance = 0.12 }), -- Copper Spoon's
 	leaf = look(157, 183, 198, M.Glass, { transparency = 0.5, reflectance = 0.12, collide = false }), -- a door leaf: walk through
 	roundGlass = look(70, 92, 112, M.Glass, { transparency = 0.2, reflectance = 0.2, collide = false, shadow = false }),
@@ -345,12 +346,12 @@ end
 
 -- the back of each place: its wall with the back door (4 wide, a walk-through steel leaf, a canopy and a lamp lit
 -- by its material), upper windows with blinds, the coping at the top
-local function backWall(m, p, wallLook, top, uppers, frameLook)
+local function backWall(m, p, wallLook, top, uppers, frameLook, leafLook)
 	local holes = { { p.back[1], p.back[2], FLOOR, 8.4 } }
 	for _, a in uppers do table.insert(holes, { a - 1.5, a + 1.5, 15, 19.5 }) end
 	wall(m, "BackWall", true, p.x0, p.x1, BACK - 1, BACK, 0, top, holes, wallLook)
 	local d = WB.model(m, "BackDoor", { Width = p.back[2] - p.back[1] })
-	onFace(d, BK, "DoorLeaf", p.back[1] + 0.25, p.back[2] - 0.25, FLOOR, 8.15, -0.55, -0.45, with(frameLook, { collide = false }))
+	onFace(d, BK, "DoorLeaf", p.back[1] + 0.25, p.back[2] - 0.25, FLOOR, 8.15, -0.55, -0.45, with(leafLook or frameLook, { collide = false }))
 	for _, s in { { p.back[1], p.back[1] + 0.25, FLOOR, 8.4 }, { p.back[2] - 0.25, p.back[2], FLOOR, 8.4 }, { p.back[1], p.back[2], 8.15, 8.4 } } do
 		onFace(d, BK, "Frame", s[1], s[2], s[3], s[4], -0.62, -0.32, with(frameLook, FINE)) -- walk-through: 4 clear
 	end
@@ -676,7 +677,7 @@ function FRONTS.grill(m, p)
 	blade(m, F, 176.5, 14.4, 17.8, 3.4, L.steel, "WB GRILL", SIGN.grill, rgb(255, 217, 154))
 	floors(m, p, L.polished, 25.8)
 	WB.rect(m, "Parapet", x0 + 0.5, BACK - 1, x1 - 1, BACK, 25.8, 26.4, L.charBrick)
-	backWall(m, p, L.charBrick, 27.0, { 160, 184 }, L.steel)
+	backWall(m, p, L.charBrick, 27.0, { 160, 184 }, L.steel, L.charcoal)
 	return { door = p.door }
 end
 

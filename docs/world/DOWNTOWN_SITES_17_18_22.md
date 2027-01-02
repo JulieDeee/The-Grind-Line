@@ -125,9 +125,27 @@ All four match Downtown's warm stone, brick and dark metal, and none copies The 
   - the bakery's cake boxes: each a body, a paler lid a little wider and a white ribbon both ways with a bow, on the wrapping counter and the dispatch table;
   - the wrapping counter's paper bags: a pile of six flat ones and one standing open, its top folded, printed in butter yellow; the scale has a display;
   - the hoods (WB Grill's black one, Piazza Kitchen's steel one): an open canopy with a skirt, a roof sloping to the room and a steel edge, the grease filters in panels under it slanting to the wall, a duct with a collar.
-- **The bar stools stand in their own red for now, not yet darkened (Julie's item 14).** The library's stool has no SurfaceAppearance to tint: its colour is its TextureID, which a part's Color can't change. Given a SurfaceAppearance of its own picture by script, the seat reads the deep oxblood (tried in Studio, 2027-01-01). I took it out when the Output showed "TexturePack … failed to upload" lines, but those weren't from it: Department 12 saw the same nine, and three "asset not found" lines, at the start of a Play before it was tried. It goes back only on Executive Development's word, checked for any upload line as it's made.
+- **WB Grill's black paint is a warm charcoal now (Executive Development, 2027-01-01: "the dark blue wall pieces behind the line"):**
+  - What read navy: in play, not only in Edit, the near-black rgb(32, 32, 34) SmoothPlastic read navy under the room's lights. That's the hood, the bar's front and flaps, the back bar's cabinet, the controls and the table bases. The washroom door (34, 34, 36) and the back door's leaf (the front's black steel, 42, 43, 47) read the same: those two were the tall dark pieces behind the line.
+  - All are now rgb(56, 50, 46) Plastic, matte, with no reflectance (`L.blackPaint`, `L.doorBlack`, and `L.charcoal` for the grill's back door leaf). In play it reads a dark brown-grey beside the brick.
+  - The back door's frame, push bar and canopy, and the whole front, keep the front's steel.
+- **Piazza Kitchen's pizza oven (Julie, 2027-01-01: "too bumpy … keep it terracotta … remove the lumps"):** two smooth candidates, kept hidden in `ServerStorage.GrindLineAssets`. Its place P16 stays empty until Julie picks one.
+  - `PizzaOvenSmoothPartsCandidate`: 85 parts, nothing uploaded, 6.00 × 7.50 × 6.15.
+    - The base: brick, rgb(146, 94, 70), with a log store.
+    - The hearth: pale limestone.
+    - The drum and dome: one matte clay shell, rgb(172, 88, 60) Plaster.
+    - The arched mouth: 44 segments of the same clay, with a soot lining.
+    - A black flue.
+  - `PizzaOvenSmoothCandidate`: one Studio mesh generation (not refused), one MeshPart with the generation's own mesh and texture, 5.45 × 7.50 × 5.42. Its dome is smooth, but its arch and base read lumpy and its clay a bright orange: a little toy-like.
+  - Pictures from the front, three-quarter and close up, and each in its place in play, are in Executive Development's notes (oven-smooth-2027-01-01).
+- **The bar stools stay in their own bright red: Julie likes it (Executive Development, 2027-01-01; APPROVALS_2027-01-01.md item 10).** No oxblood and no upload. The library's stool has no SurfaceAppearance: its colour is its TextureID, which a part's Color can't change. (A repainted copy of its picture, the seat in oxblood, was made offline and stays in Executive Development's notes, unused. The Output's "TexturePack … failed to upload" lines weren't from the tint tried earlier: Department 12 saw them before it was tried, and they come in Studio's plays since at least 2026-12-30.)
 - **The bakery's window boxes (Executive Development, 2027-01-01: real flowers, light on triangles):** the balls are gone. Each box holds Julie's window-box clumps, as the townhomes' do: the light phlox (pink-red and white, 1,466 triangles) between two light catmints (lavender, 1,493), at 0.6 of their bed heights, walk-through and tagged `FarPlant`. That's 12 clumps, about 17,800 triangles. In Studio since 2027-01-01, evening.
 - **Ready for Julie's yes, not used:** a warmer cream for the bakery's walls, rgb(250, 222, 168) Plaster in place of (239, 227, 198). Set as swatches beside today's on the shaded front in a playtest (2027-01-01), today's reads a cool grey; (244, 224, 176) leaned khaki, the paler (250, 228, 192) and (252, 234, 206) still read grey, and (250, 222, 168) read the warmest and least green. One line in `RestaurantRow.luau` (`L.cream`).
+  - Tried on the whole front in play (2027-01-01, evening), one picture each from the street:
+    - today's (239, 227, 198) reads a pale grey;
+    - (250, 222, 168) reads a warm sand;
+    - a lighter, peachier (252, 224, 200) reads nearly as grey as today's.
+  - The wall stays as it is until Julie picks one.
 
 ### 1.4 The terraces
 
