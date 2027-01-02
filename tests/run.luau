@@ -33221,11 +33221,39 @@ test("grind line: the empty screen names the player's district and the levels th
 	-- the caller's district on the call card, with room for a third line on the bigger sideways phone
 	-- ((Level 12) a yard job names the customer's home instead of their business)
 	assert(
-		phone:find("ui.callPlace.Text = `📍 {Places.line(job.place or npc.place, home)}`", 1, true),
+		phone:find("ui.callPlace.Text = `📍 {Places.line(job.place or npc.place, home, Districts)}`", 1, true),
 		"the caller's district"
 	)
 	assert(app:find("is expecting you at {activeJob.place or activeNpc.place}.", 1, true), "the job's own place")
 	assert(phone:find("math.max(16, math.ceil(placeHeight) - 16)", 1, true), "room for the lines it takes")
+end)
+
+-- (QA, 2027-01-02) Ms. Parker's wedding is at Maplewood's Community Center, and her call read
+-- "Maplewood Community Center · Westbridge", her own district.
+test("phone: a call names one district, the one the job is in", function()
+	local Places = require("../src/client/Phone/Places")
+	local Districts = require("../src/shared/Config/Districts") :: any
+	local function line(who: string, jobId: string): string
+		local npc, job = (NPCs :: any)[who], (Jobs :: any)[jobId]
+		assert(npc and job and table.find(npc.jobs, jobId), `{who} calls about {jobId}`)
+		local home = Places.nameOf(Districts, Districts.districtOf(npc.district))
+		return Places.line(job.place or npc.place, home, Districts)
+	end
+	eq(line("Parker", "WeddingSetup"), "Maplewood Community Center", "a Westbridge customer's job in Maplewood")
+	eq(line("Collins", "CenterClassroom"), "Maplewood Community Center", "the same place, its own customer's")
+	eq(line("Parker", "TentParty"), "Westbridge Commons", "her others stay as they were")
+	eq(line("Parker", "LakesideSweep"), "Lakeside Event Rentals, Commerce Park · Westbridge")
+	eq(line("Moretti", "CopperSpoonGrounds"), "The Copper Spoon, Commerce Park · Westbridge")
+	-- every customer's every job: one district, never none and never two
+	for who, npc in NPCs :: any do
+		for _, jobId in npc.jobs do
+			local says, count = line(who, jobId), 0
+			for _, id in Places.ordered(Districts) do
+				count += if says:find(Districts[id].name, 1, true) then 1 else 0
+			end
+			eq(count, 1, `{who}'s {jobId} call reads "{says}"`)
+		end
+	end
 end)
 
 -- (QA, 2026-12-23) The phone's own code for raising it, answering and declining, with the rest left
