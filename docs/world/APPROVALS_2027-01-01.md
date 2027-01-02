@@ -85,7 +85,7 @@ Julie, late on 2027-01-01, to Executive Development's eight questions: **"yes i 
 
    Checked by Department 05 (`docs/business/XP_STEPS_PROPOSAL.md`): the rates hold. The last step is worked out again when Level 20's jobs, truck and moped exist; a different figure goes to Julie.
 
-18. **The Level 18 word list, sections A and B** (`docs/business/WORDS_FOR_JULIE_LEVEL_18.md`): Ben, Nora and Ruth; swapping somebody is free; they come along when a visit starts and walk off to their own stop; all of section B's words, with the two about the employee's XP. Sections C (Car Care's words) and D (Level 17's server words) weren't named, so they're still open.
+18. **The Level 18 word list, sections A and B** (`docs/business/WORDS_FOR_JULIE_LEVEL_18.md`): Ben, Nora and Ruth; swapping somebody is free; they come along when a visit starts and walk off to their own stop; all of section B's words, with the two about the employee's XP. Then, minutes later: **"car carenew words approved"**: all of section C, as written. Section D (Level 17's server words) wasn't named, so it's still open.
 
 19. **The helper is the man in the green vest (5),** confirmed. **The plain Business icon may be uploaded,** confirmed after she was told that the single icon's file (`Standard_Business.png`, 512 by 512) first has to be copied beside the other eleven plain icons.
 
