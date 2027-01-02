@@ -1,35 +1,40 @@
-# One list for Julie: the company's new words, and three choices for Level 18
+# One list for Julie: the company's new words, and the choices for Level 18
 
-Department 05, 2026-12-31. Nothing here is in the game. **One yes to everything is enough;** each line also stands alone. The designs behind it: `COMPANY_HIRING.md` and `CAR_CARE_CONTRACTS.md`.
+Department 05, 2026-12-31. Nothing here is in the game.
 
-Already approved and not asked again: two employees at the most, $2,500, 25% and 75%, full XP for you from an employee's job, the hiring card's four sentences, Car Care at 18.
+**Approved by Julie, 2027-01-01** (`docs/world/APPROVALS_2027-01-01.md`, items 15 and 18): **the whole list, sections A to D, as written.** Opening Level 18 is its own yes.
 
-## A. Three choices
+The designs behind it: `COMPANY_HIRING.md` and `CAR_CARE_CONTRACTS.md`.
 
-| # | The question | My recommendation |
+Approved before that: two employees at the most, $2,500, 25% and 75%, full XP for you from an employee's job, the hiring card's four sentences, Car Care at 18.
+
+## A. The choices (approved)
+
+| # | The question | Julie's answer |
 |---|---|---|
-| 1 | **Who can you hire?** | **Ben** (navy hoodie), **Nora** (mustard cardigan) and **Ruth** (rust jacket): three townspeople you already have. Picture: `captures/helper-look-2026-12-30/1-five-townspeople.jpg`. The man in the green vest stays free for the helper |
+| 1 | **Who can you hire?** | **Ben** (navy hoodie), **Nora** (mustard cardigan) and **Ruth** (rust jacket): three townspeople you already have. Picture: `captures/helper-look-2026-12-30/1-five-townspeople.jpg`. The man in the green vest is the helper |
 | 2 | **Does swapping somebody cost $2,500 again?** | **No.** The $2,500 pays for the place. You can let Ben go and pick Nora for free. Otherwise one wrong tap costs $2,500 |
 | 3 | **What do you see of an employee?** | **They come along when a visit starts and walk off to their own stop.** You don't watch them work, because you're at another place. When you finish, a notice says what they've done and brought in |
 
 **One number to know:** an employee brings in about **$510 to $620 an hour** for most players, and up to about $780 for a quick one. $2,500 is earned back in about 4 to 5 hours. That's with the 25% and 75% you chose
-on 2027-01-01, and about what the plan first said. I'd leave the price and both limits as they are.
+on 2027-01-01, and about what the plan first said. The price and both limits stay as they are.
 
-## B. Hiring: the new words
+## B. Hiring: the new words (approved)
 
-`Ben`, the job, the customer and the money are filled in by the game. **I recommend all of them as written.**
+`Ben`, the job, the customer and the money are filled in by the game.
 
 | Where | The words |
 |---|---|
 | Company page | "You can hire somebody now" |
 | Jobs board, the button | "Look at the jobs board" |
+| The card, one sentence added after "Keeps 25% of what that stop pays. The company keeps 75%." | "You get all of its XP." |
 | The card, without a contract | "Sign a contract first, so there's work to do" |
 | The card, somebody who works there | "Works for you" |
 | After hiring | "Ben starts with your next visit" |
 | Contract, before a visit | "Ben does one more stop" |
 | When a visit starts | "Ben's stop: Commons Flower Beds, for Ms. Tran" |
 | Contract, during a visit | "$210 for the company" · "Working while you do" |
-| When a visit is finished | "Ben finished Commons Flower Beds. $210 for the company, 205 XP for you" |
+| When a visit is finished, in two lines | "Ben finished Commons Flower Beds"<br>"$210 for the company · +205 XP" |
 | Wallet | "Company: Commons Flower Beds (Ben)" |
 | Leaving the rest of a visit, or ending the contract: added to today's question | "Ben's stop ends too, unpaid." |
 | Team, letting somebody go | "Let Ben go" |
@@ -37,9 +42,7 @@ on 2027-01-01, and about what the plan first said. I'd leave the price and both 
 | Picking somebody for a place that's paid for | "Nothing to pay. This place is already yours." **Pick Nora** |
 | When it can't be done yet | "Ben works for you already" · "Two is the most for now" · "Come to the jobs board at the Enterprise Center" · "Finish this visit first" |
 
-## C. Car Care: the new words
-
-**I recommend all of them as written.**
+## C. Car Care: the new words (approved)
 
 | Where | The words |
 |---|---|
@@ -56,9 +59,9 @@ on 2027-01-01, and about what the plan first said. I'd leave the price and both 
 
 **Stops in its lists:** "Fleet wash, six stops" · "Six cars round the city" · "Seven cars round the city" · "Three whole rigs" · "Floors, windows, car park" · "The instructors' cars" · "Showroom, windows, lot" · "Four work trucks"
 
-## D. Level 17: words the server needed
+## D. Level 17: words the server needed (approved)
 
-These belong to the company that's built already. **I recommend all of them as written.**
+These belong to the company that's built already.
 
 | Where | The words |
 |---|---|

@@ -3,7 +3,7 @@
 Department 05, 2026-12-31. **On paper only.** It fills in what `COMPANY_STEP_1.md` section 8 leaves open for Car Care: contracts and ready names, in the same form as the other three kinds.
 
 **Julie has decided:** Car Care opens at 18 (`docs/world/APPROVALS_2026-12-31.md`, item 13), and car care and events stay separate. **No event is in any of these contracts.**
-The new words are in `WORDS_FOR_JULIE_LEVEL_18.md`.
+**The new words are approved too** (`APPROVALS_2027-01-01.md`, item 18): `WORDS_FOR_JULIE_LEVEL_18.md`, section C.
 
 ## 1. The contracts
 
@@ -46,10 +46,10 @@ What an owner makes an hour over players today, by `tools/economy/contracts`, 95
 
 | Contract | 18 | 19 | 20 |
 |---|---|---|---|
-| The Auto Spa's rounds | +9%, +5% | **+11%, +7%** | **+12%, +8%** |
-| The Travel Center's trucks | +8%, +5% | +9%, +6% | |
-| The Academy and its cars | +5%, +3% | +6%, +4% | +6%, +4% |
-| Commercial Motors' trucks | +4%, +2% | +5%, +3% | +5%, +3% |
+| The Auto Spa's rounds | +9%, +6% | **+11%, +7%** | **+12%, +8%** |
+| The Travel Center's trucks | +9%, +6% | +9%, +6% | |
+| The Academy and its cars | +6%, +4% | +6%, +4% | +6%, +4% |
+| Commercial Motors' trucks | +5%, +3% | +5%, +3% | +5%, +3% |
 
 - **All but one are inside what Julie was told,** 1% to 9% more. The Auto Spa's bigger rounds, at 19 and 20, come to 11% and 12% for a player with 95 seconds between jobs; 7% and 8% at 60 seconds. The visit's pay didn't
   change. Ordinary calls at 19 and 20 now bring a little less, since Level 16's new pay and Restaurant Row's smaller jobs.
@@ -93,7 +93,7 @@ in a contract they chose. Nothing in the game stops it: only a test checks the l
 	levels = { 18, 20 } },
 ```
 
-Their `name` and `line` are in `WORDS_FOR_JULIE_LEVEL_18.md`, once Julie has said yes.
+Their `name` and `line` are in `WORDS_FOR_JULIE_LEVEL_18.md`, section C, approved by Julie on 2027-01-01.
 
 ## 6. The ready names
 

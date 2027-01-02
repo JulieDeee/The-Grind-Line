@@ -1,269 +1,269 @@
 # Contracts and employees: the full sums (Department 05, 2027-01-01)
 
-Made by `tools/economy/contracts/run.luau` from 90 sessions of 50 ordinary calls for each line (Level 15, a check against Gameplay's figures, 80). Jobs and pay: main at 95164593 (Level 16's new pay, the three bike lanes and Restaurant Row's jobs), with the approved jobs for 17 and 18 that are not in it yet. What it means is in `LEVEL_17_BUSINESS_PLAN.md`, sections 5 and 9, and `COMPANY_STEP_1.md`, section 6. Nothing here is in the game.
+Made by `tools/economy/contracts/run.luau` from 90 sessions of 50 ordinary calls for each line (Level 15, a check against Gameplay's figures, 80). Jobs and pay: main at 95164593 (Level 16's new pay, the three bike lanes and Restaurant Row's jobs), with the approved jobs for 17 and 18 that are not in it yet. Dry Goods Run and Market Restock have their new pay and XP (Julie, 2027-01-01, item 14), and eighteen jobs of Levels 11 to 13 whose measured time was older than their steps count with the newer one. What it means is in `LEVEL_17_BUSINESS_PLAN.md`, sections 5 and 9, and `COMPANY_STEP_1.md`, section 6. Nothing here is in the game.
 
 **Two things to know.** "Each employee adds" in the tables by level counts an employee's stop at the size of an average job; the Employees table at the end uses the jobs they really get (`COMPANY_HIRING.md` section 3), and is the one to go by. Car Care's contracts (`CAR_CARE_CONTRACTS.md`) are also shown one or two levels past the ones they can be signed at, and TowYard was left out of the design.
 
 ## Level 15
 
-Different jobs that rang: 75, in 4000 calls. An ordinary job: $278, 134 s on its call; 92% have a measured time; the best pays $500.
+Different jobs that rang: 75, in 4000 calls. An ordinary job: $279, 134 s on its call; 84% have a measured time; the best pays $500.
 
 ### Gameplay's Level 15 way: the call's own time, 95 s between jobs
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $4,381 | | -5.1% | 3121 | | | |
-| Today, with whole properties | $4,619 | +5.4% | | 3251 | | | |
+| Ordinary calls only | $4,381 | | -5.1% | 3124 | | | |
+| Today, with whole properties | $4,618 | +5.4% | | 3254 | | | |
 
 ### Measured times, 95 s between jobs
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $4,556 | | -4.8% | 3245 | | | |
-| Today, with whole properties | $4,783 | +5.0% | | 3367 | | | |
+| Ordinary calls only | $4,412 | | -4.9% | 3146 | | | |
+| Today, with whole properties | $4,639 | +5.1% | | 3269 | | | |
 
 ### Measured times, 60 s between jobs
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $5,417 | | -2.8% | 3859 | | | |
-| Today, with whole properties | $5,575 | +2.9% | | 3924 | | | |
+| Ordinary calls only | $5,214 | | -3.1% | 3718 | | | |
+| Today, with whole properties | $5,379 | +3.2% | | 3790 | | | |
 
 ### Measured times, 45 s between jobs, a quick player
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $6,908 | | -2.7% | 4921 | | | |
-| Today, with whole properties | $7,098 | +2.7% | | 4996 | | | |
+| Ordinary calls only | $6,647 | | -2.9% | 4739 | | | |
+| Today, with whole properties | $6,847 | +3.0% | | 4825 | | | |
 
 ### Measured times, never standing still (about 24 s)
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $6,730 | | -0.3% | 4795 | | | |
-| Today, with whole properties | $6,751 | +0.3% | | 4752 | | | |
+| Ordinary calls only | $6,417 | | -0.7% | 4575 | | | |
+| Today, with whole properties | $6,463 | +0.7% | | 4555 | | | |
 
 ## Level 16
 
-Different jobs that rang: 80, in 4500 calls. An ordinary job: $280, 134 s on its call; 96% have a measured time; the best pays $500.
+Different jobs that rang: 80, in 4500 calls. An ordinary job: $281, 135 s on its call; 87% have a measured time; the best pays $500.
 
 ### Gameplay's Level 15 way: the call's own time, 95 s between jobs
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $4,407 | | -5.3% | 3138 | | | |
-| Today, with whole properties | $4,654 | +5.6% | | 3268 | | | |
+| Ordinary calls only | $4,406 | | -5.3% | 3141 | | | |
+| Today, with whole properties | $4,653 | +5.6% | | 3270 | | | |
 
 ### Measured times, 95 s between jobs
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $4,561 | | -4.7% | 3248 | | | |
-| Today, with whole properties | $4,788 | +5.0% | | 3362 | | | |
+| Ordinary calls only | $4,411 | | -5.3% | 3145 | | | |
+| Today, with whole properties | $4,658 | +5.6% | | 3273 | | | |
 
 ### Measured times, 60 s between jobs
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $5,418 | | -2.6% | 3858 | | | |
-| Today, with whole properties | $5,565 | +2.7% | | 3908 | | | |
+| Ordinary calls only | $5,206 | | -3.4% | 3712 | | | |
+| Today, with whole properties | $5,388 | +3.5% | | 3787 | | | |
 
 ### Measured times, 45 s between jobs, a quick player
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $6,908 | | -2.5% | 4920 | | | |
-| Today, with whole properties | $7,083 | +2.5% | | 4974 | | | |
+| Ordinary calls only | $6,636 | | -3.2% | 4731 | | | |
+| Today, with whole properties | $6,857 | +3.3% | | 4819 | | | |
 
 ### Measured times, never standing still (about 24 s)
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $6,718 | | +0.1% | 4784 | | | |
-| Today, with whole properties | $6,711 | -0.1% | | 4713 | | | |
+| Ordinary calls only | $6,393 | | -1.0% | 4558 | | | |
+| Today, with whole properties | $6,455 | +1.0% | | 4537 | | | |
 
 ## Level 17
 
-Different jobs that rang: 85, in 4500 calls. An ordinary job: $285, 136 s on its call; 81% have a measured time; the best pays $500.
+Different jobs that rang: 85, in 4500 calls. An ordinary job: $285, 136 s on its call; 74% have a measured time; the best pays $500.
 
 ### Gameplay's Level 15 way: the call's own time, 95 s between jobs
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $4,433 | | -5.2% | 3152 | | | |
-| Today, with whole properties | $4,678 | +5.5% | | 3271 | | | |
-| Owner, Grounds | $5,002 | +12.8% | +6.9% | 3477 | 2.8 | $594 | 4.2 h |
-| Owner, Cleaning | $5,125 | +15.6% | +9.5% | 3306 | 2.6 | $554 | 4.5 h |
-| Owner, Property | $4,877 | +10.0% | +4.2% | 3523 | 2.9 | $616 | 4.1 h |
-| Owner, NewPark | $4,973 | +12.2% | +6.3% | 3486 | 2.9 | $621 | 4.0 h |
-| Owner, CityParks | $5,045 | +13.8% | +7.8% | 3544 | 2.8 | $601 | 4.2 h |
-| Owner, Greens | $5,149 | +16.2% | +10.1% | 3283 | 2.7 | $575 | 4.3 h |
-| Owner, TravelCenter | $5,081 | +14.6% | +8.6% | 3545 | 2.8 | $595 | 4.2 h |
-| Owner, CornerShop | $4,573 | +3.2% | -2.2% | 3341 | 3.3 | $714 | 3.5 h |
-| Owner, TrailAndSquare | $4,802 | +8.3% | +2.7% | 3422 | 3.1 | $660 | 3.8 h |
-| Grounds, taking only calls of 2 minutes or less | $4,747 | +7.1% | +1.5% | 3301 | 2.7 | $574 | |
+| Ordinary calls only | $4,431 | | -5.2% | 3155 | | | |
+| Today, with whole properties | $4,677 | +5.5% | | 3273 | | | |
+| Owner, Grounds | $5,001 | +12.9% | +6.9% | 3478 | 2.8 | $594 | 4.2 h |
+| Owner, Cleaning | $5,124 | +15.6% | +9.6% | 3307 | 2.6 | $554 | 4.5 h |
+| Owner, Property | $4,876 | +10.0% | +4.3% | 3524 | 2.9 | $616 | 4.1 h |
+| Owner, NewPark | $4,972 | +12.2% | +6.3% | 3487 | 2.9 | $621 | 4.0 h |
+| Owner, CityParks | $5,045 | +13.8% | +7.9% | 3545 | 2.8 | $601 | 4.2 h |
+| Owner, Greens | $5,148 | +16.2% | +10.1% | 3284 | 2.7 | $576 | 4.3 h |
+| Owner, TravelCenter | $5,079 | +14.6% | +8.6% | 3546 | 2.8 | $595 | 4.2 h |
+| Owner, CornerShop | $4,572 | +3.2% | -2.2% | 3342 | 3.3 | $715 | 3.5 h |
+| Owner, TrailAndSquare | $4,802 | +8.4% | +2.7% | 3423 | 3.1 | $660 | 3.8 h |
+| Grounds, taking only calls of 2 minutes or less | $4,747 | +7.1% | +1.5% | 3301 | 2.7 | $575 | |
 
 ### Measured times, 95 s between jobs
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $4,563 | | -4.7% | 3244 | | | |
-| Today, with whole properties | $4,786 | +4.9% | | 3346 | | | |
-| Owner, Grounds | $5,080 | +11.3% | +6.1% | 3530 | 2.8 | $603 | 4.1 h |
-| Owner, Cleaning | $5,186 | +13.7% | +8.4% | 3346 | 2.6 | $561 | 4.5 h |
-| Owner, Property | $4,966 | +8.8% | +3.8% | 3587 | 2.9 | $627 | 4.0 h |
-| Owner, NewPark | $5,050 | +10.7% | +5.5% | 3540 | 3.0 | $631 | 4.0 h |
-| Owner, CityParks | $5,129 | +12.4% | +7.2% | 3603 | 2.9 | $611 | 4.1 h |
-| Owner, Greens | $5,213 | +14.3% | +8.9% | 3323 | 2.7 | $582 | 4.3 h |
-| Owner, TravelCenter | $5,183 | +13.6% | +8.3% | 3616 | 2.8 | $607 | 4.1 h |
-| Owner, CornerShop | $4,658 | +2.1% | -2.7% | 3403 | 3.4 | $728 | 3.4 h |
-| Owner, TrailAndSquare | $4,882 | +7.0% | +2.0% | 3479 | 3.1 | $671 | 3.7 h |
-| Grounds, taking only calls of 2 minutes or less | $4,793 | +5.0% | +0.1% | 3332 | 2.7 | $580 | |
+| Ordinary calls only | $4,433 | | -5.2% | 3156 | | | |
+| Today, with whole properties | $4,678 | +5.5% | | 3274 | | | |
+| Owner, Grounds | $5,007 | +13.0% | +7.0% | 3482 | 2.8 | $595 | 4.2 h |
+| Owner, Cleaning | $5,122 | +15.5% | +9.5% | 3306 | 2.6 | $554 | 4.5 h |
+| Owner, Property | $4,894 | +10.4% | +4.6% | 3537 | 2.9 | $619 | 4.0 h |
+| Owner, NewPark | $4,973 | +12.2% | +6.3% | 3488 | 2.9 | $621 | 4.0 h |
+| Owner, CityParks | $5,056 | +14.1% | +8.1% | 3553 | 2.8 | $602 | 4.2 h |
+| Owner, Greens | $5,144 | +16.0% | +10.0% | 3281 | 2.7 | $575 | 4.3 h |
+| Owner, TravelCenter | $5,104 | +15.1% | +9.1% | 3563 | 2.8 | $598 | 4.2 h |
+| Owner, CornerShop | $4,573 | +3.2% | -2.3% | 3343 | 3.3 | $715 | 3.5 h |
+| Owner, TrailAndSquare | $4,802 | +8.3% | +2.6% | 3423 | 3.1 | $660 | 3.8 h |
+| Grounds, taking only calls of 2 minutes or less | $4,755 | +7.3% | +1.6% | 3306 | 2.7 | $576 | |
 
 ### Measured times, 60 s between jobs
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $5,405 | | -2.6% | 3844 | | | |
-| Today, with whole properties | $5,549 | +2.7% | | 3880 | | | |
-| Owner, Grounds | $5,725 | +5.9% | +3.2% | 3979 | 3.2 | $680 | 3.7 h |
-| Owner, Cleaning | $5,793 | +7.2% | +4.4% | 3737 | 2.9 | $626 | 4.0 h |
-| Owner, Property | $5,625 | +4.1% | +1.4% | 4064 | 3.3 | $711 | 3.5 h |
-| Owner, NewPark | $5,724 | +5.9% | +3.2% | 4012 | 3.3 | $715 | 3.5 h |
-| Owner, CityParks | $5,789 | +7.1% | +4.3% | 4067 | 3.2 | $689 | 3.6 h |
-| Owner, Greens | $5,849 | +8.2% | +5.4% | 3729 | 3.1 | $653 | 3.8 h |
-| Owner, TravelCenter | $5,845 | +8.1% | +5.3% | 4079 | 3.2 | $684 | 3.7 h |
-| Owner, CornerShop | $5,390 | -0.3% | -2.9% | 3938 | 3.9 | $842 | 3.0 h |
-| Owner, TrailAndSquare | $5,581 | +3.3% | +0.6% | 3977 | 3.6 | $767 | 3.3 h |
-| Grounds, taking only calls of 2 minutes or less | $5,376 | -0.5% | -3.1% | 3738 | 3.0 | $650 | |
+| Ordinary calls only | $5,223 | | -3.4% | 3718 | | | |
+| Today, with whole properties | $5,404 | +3.5% | | 3783 | | | |
+| Owner, Grounds | $5,633 | +7.9% | +4.2% | 3917 | 3.1 | $669 | 3.7 h |
+| Owner, Cleaning | $5,713 | +9.4% | +5.7% | 3687 | 2.9 | $618 | 4.0 h |
+| Owner, Property | $5,532 | +5.9% | +2.4% | 3998 | 3.3 | $699 | 3.6 h |
+| Owner, NewPark | $5,625 | +7.7% | +4.1% | 3945 | 3.3 | $703 | 3.6 h |
+| Owner, CityParks | $5,696 | +9.1% | +5.4% | 4003 | 3.2 | $678 | 3.7 h |
+| Owner, Greens | $5,762 | +10.3% | +6.6% | 3675 | 3.0 | $644 | 3.9 h |
+| Owner, TravelCenter | $5,744 | +10.0% | +6.3% | 4010 | 3.1 | $673 | 3.7 h |
+| Owner, CornerShop | $5,276 | +1.0% | -2.4% | 3857 | 3.9 | $825 | 3.0 h |
+| Owner, TrailAndSquare | $5,476 | +4.9% | +1.3% | 3904 | 3.5 | $753 | 3.3 h |
+| Grounds, taking only calls of 2 minutes or less | $5,328 | +2.0% | -1.4% | 3705 | 3.0 | $645 | |
 
 ### Measured times, 45 s between jobs, a quick player
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $6,893 | | -2.4% | 4902 | | | |
-| Today, with whole properties | $7,064 | +2.5% | | 4939 | | | |
-| Owner, Grounds | $7,273 | +5.5% | +3.0% | 5055 | 4.0 | $864 | 2.9 h |
-| Owner, Cleaning | $7,352 | +6.7% | +4.1% | 4743 | 3.7 | $795 | 3.1 h |
-| Owner, Property | $7,154 | +3.8% | +1.3% | 5168 | 4.2 | $904 | 2.8 h |
-| Owner, NewPark | $7,272 | +5.5% | +2.9% | 5098 | 4.3 | $908 | 2.8 h |
-| Owner, CityParks | $7,351 | +6.6% | +4.1% | 5164 | 4.1 | $875 | 2.9 h |
-| Owner, Greens | $7,421 | +7.7% | +5.1% | 4731 | 3.9 | $829 | 3.0 h |
-| Owner, TravelCenter | $7,421 | +7.7% | +5.1% | 5178 | 4.1 | $869 | 2.9 h |
-| Owner, CornerShop | $6,868 | -0.4% | -2.8% | 5017 | 5.0 | $1,073 | 2.3 h |
-| Owner, TrailAndSquare | $7,099 | +3.0% | +0.5% | 5059 | 4.6 | $976 | 2.6 h |
-| Grounds, taking only calls of 2 minutes or less | $6,750 | -2.1% | -4.4% | 4693 | 3.8 | $816 | |
+| Ordinary calls only | $6,656 | | -3.2% | 4739 | | | |
+| Today, with whole properties | $6,876 | +3.3% | | 4813 | | | |
+| Owner, Grounds | $7,154 | +7.5% | +4.0% | 4975 | 4.0 | $850 | 2.9 h |
+| Owner, Cleaning | $7,249 | +8.9% | +5.4% | 4679 | 3.7 | $784 | 3.2 h |
+| Owner, Property | $7,033 | +5.7% | +2.3% | 5084 | 4.2 | $889 | 2.8 h |
+| Owner, NewPark | $7,144 | +7.3% | +3.9% | 5011 | 4.2 | $893 | 2.8 h |
+| Owner, CityParks | $7,230 | +8.6% | +5.1% | 5081 | 4.0 | $861 | 2.9 h |
+| Owner, Greens | $7,308 | +9.8% | +6.3% | 4661 | 3.8 | $817 | 3.1 h |
+| Owner, TravelCenter | $7,291 | +9.5% | +6.0% | 5090 | 4.0 | $854 | 2.9 h |
+| Owner, CornerShop | $6,720 | +1.0% | -2.3% | 4913 | 4.9 | $1,050 | 2.4 h |
+| Owner, TrailAndSquare | $6,963 | +4.6% | +1.3% | 4965 | 4.5 | $958 | 2.6 h |
+| Grounds, taking only calls of 2 minutes or less | $6,690 | +0.5% | -2.7% | 4652 | 3.8 | $810 | |
 
 ### Measured times, never standing still (about 24 s)
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $6,677 | | +0.1% | 4748 | | | |
-| Today, with whole properties | $6,668 | -0.1% | | 4663 | | | |
-| Owner, Grounds | $6,657 | -0.3% | -0.2% | 4627 | 3.7 | $790 | 3.2 h |
-| Owner, Cleaning | $6,641 | -0.5% | -0.4% | 4284 | 3.4 | $718 | 3.5 h |
-| Owner, Property | $6,607 | -1.0% | -0.9% | 4773 | 3.9 | $835 | 3.0 h |
-| Owner, NewPark | $6,694 | +0.3% | +0.4% | 4692 | 3.9 | $836 | 3.0 h |
-| Owner, CityParks | $6,729 | +0.8% | +0.9% | 4727 | 3.8 | $801 | 3.1 h |
-| Owner, Greens | $6,716 | +0.6% | +0.7% | 4282 | 3.5 | $750 | 3.3 h |
-| Owner, TravelCenter | $6,787 | +1.6% | +1.8% | 4735 | 3.7 | $794 | 3.1 h |
-| Owner, CornerShop | $6,500 | -2.7% | -2.5% | 4748 | 4.8 | $1,015 | 2.5 h |
-| Owner, TrailAndSquare | $6,609 | -1.0% | -0.9% | 4709 | 4.3 | $908 | 2.8 h |
-| Grounds, taking only calls of 2 minutes or less | $6,217 | -6.9% | -6.8% | 4323 | 3.5 | $752 | |
+| Ordinary calls only | $6,399 | | -0.9% | 4556 | | | |
+| Today, with whole properties | $6,460 | +0.9% | | 4521 | | | |
+| Owner, Grounds | $6,532 | +2.1% | +1.1% | 4542 | 3.6 | $776 | 3.2 h |
+| Owner, Cleaning | $6,535 | +2.1% | +1.2% | 4218 | 3.3 | $707 | 3.5 h |
+| Owner, Property | $6,479 | +1.2% | +0.3% | 4683 | 3.8 | $819 | 3.1 h |
+| Owner, NewPark | $6,558 | +2.5% | +1.5% | 4600 | 3.8 | $820 | 3.1 h |
+| Owner, CityParks | $6,603 | +3.2% | +2.2% | 4640 | 3.7 | $786 | 3.2 h |
+| Owner, Greens | $6,601 | +3.2% | +2.2% | 4210 | 3.5 | $738 | 3.4 h |
+| Owner, TravelCenter | $6,650 | +3.9% | +2.9% | 4643 | 3.6 | $779 | 3.2 h |
+| Owner, CornerShop | $6,334 | -1.0% | -1.9% | 4631 | 4.6 | $990 | 2.5 h |
+| Owner, TrailAndSquare | $6,462 | +1.0% | +0.0% | 4607 | 4.2 | $888 | 2.8 h |
+| Grounds, taking only calls of 2 minutes or less | $6,154 | -3.8% | -4.7% | 4279 | 3.5 | $745 | |
 
 ## Level 18
 
-Different jobs that rang: 91, in 4500 calls. An ordinary job: $293, 140 s on its call; 66% have a measured time; the best pays $530.
+Different jobs that rang: 91, in 4500 calls. An ordinary job: $293, 140 s on its call; 62% have a measured time; the best pays $530.
 
 ### Gameplay's Level 15 way: the call's own time, 95 s between jobs
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $4,487 | | -4.8% | 3183 | | | |
-| Today, with whole properties | $4,711 | +5.0% | | 3289 | | | |
-| Owner, Grounds | $5,020 | +11.9% | +6.6% | 3489 | 2.8 | $608 | 4.1 h |
-| Owner, Property | $4,898 | +9.1% | +4.0% | 3531 | 2.9 | $630 | 4.0 h |
-| Owner, Center | $5,125 | +14.2% | +8.8% | 3279 | 2.7 | $597 | 4.2 h |
-| Owner, TravelCenter | $5,108 | +13.8% | +8.4% | 3560 | 2.8 | $606 | 4.1 h |
-| Owner, Square | $5,017 | +11.8% | +6.5% | 3513 | 2.9 | $628 | 4.0 h |
-| Owner, AutoSpaSix | $5,148 | +14.7% | +9.3% | 3582 | 2.7 | $594 | 4.2 h |
-| Owner, TruckDealer | $4,949 | +10.3% | +5.1% | 3499 | 2.9 | $643 | 3.9 h |
-| Owner, Academy | $4,964 | +10.6% | +5.4% | 3498 | 2.9 | $643 | 3.9 h |
-| Owner, TowYard | $4,828 | +7.6% | +2.5% | 3433 | 3.1 | $674 | 3.7 h |
-| Owner, TruckStop | $5,105 | +13.8% | +8.3% | 3559 | 2.8 | $607 | 4.1 h |
-| Grounds, taking only calls of 2 minutes or less | $4,755 | +6.0% | +0.9% | 3297 | 2.7 | $586 | |
+| Ordinary calls only | $4,486 | | -4.8% | 3185 | | | |
+| Today, with whole properties | $4,710 | +5.0% | | 3291 | | | |
+| Owner, Grounds | $5,019 | +11.9% | +6.6% | 3490 | 2.8 | $608 | 4.1 h |
+| Owner, Property | $4,897 | +9.2% | +4.0% | 3532 | 2.9 | $630 | 4.0 h |
+| Owner, Center | $5,124 | +14.2% | +8.8% | 3280 | 2.7 | $597 | 4.2 h |
+| Owner, TravelCenter | $5,106 | +13.8% | +8.4% | 3561 | 2.8 | $606 | 4.1 h |
+| Owner, Square | $5,016 | +11.8% | +6.5% | 3514 | 2.9 | $628 | 4.0 h |
+| Owner, AutoSpaSix | $5,147 | +14.7% | +9.3% | 3583 | 2.7 | $594 | 4.2 h |
+| Owner, TruckDealer | $4,948 | +10.3% | +5.0% | 3501 | 2.9 | $643 | 3.9 h |
+| Owner, Academy | $4,963 | +10.6% | +5.4% | 3500 | 2.9 | $643 | 3.9 h |
+| Owner, TowYard | $4,827 | +7.6% | +2.5% | 3434 | 3.1 | $674 | 3.7 h |
+| Owner, TruckStop | $5,103 | +13.8% | +8.3% | 3560 | 2.8 | $607 | 4.1 h |
+| Grounds, taking only calls of 2 minutes or less | $4,755 | +6.0% | +1.0% | 3297 | 2.7 | $587 | |
 
 ### Measured times, 95 s between jobs
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $4,570 | | -4.5% | 3241 | | | |
-| Today, with whole properties | $4,783 | +4.7% | | 3339 | | | |
-| Owner, Grounds | $5,078 | +11.1% | +6.2% | 3529 | 2.8 | $615 | 4.1 h |
-| Owner, Property | $4,967 | +8.7% | +3.8% | 3581 | 2.9 | $639 | 3.9 h |
-| Owner, Center | $5,172 | +13.2% | +8.1% | 3309 | 2.7 | $603 | 4.1 h |
-| Owner, TravelCenter | $5,185 | +13.5% | +8.4% | 3614 | 2.8 | $615 | 4.1 h |
-| Owner, Square | $5,050 | +10.5% | +5.6% | 3536 | 2.9 | $632 | 4.0 h |
-| Owner, AutoSpaSix | $5,192 | +13.6% | +8.6% | 3613 | 2.7 | $599 | 4.2 h |
-| Owner, TruckDealer | $4,987 | +9.1% | +4.3% | 3526 | 2.9 | $648 | 3.9 h |
-| Owner, Academy | $5,033 | +10.1% | +5.2% | 3547 | 3.0 | $652 | 3.8 h |
-| Owner, TowYard | $4,879 | +6.8% | +2.0% | 3470 | 3.1 | $681 | 3.7 h |
-| Owner, TruckStop | $5,174 | +13.2% | +8.2% | 3608 | 2.8 | $615 | 4.1 h |
-| Grounds, taking only calls of 2 minutes or less | $4,774 | +4.5% | -0.2% | 3310 | 2.7 | $589 | |
+| Ordinary calls only | $4,484 | | -4.8% | 3184 | | | |
+| Today, with whole properties | $4,708 | +5.0% | | 3289 | | | |
+| Owner, Grounds | $5,023 | +12.0% | +6.7% | 3493 | 2.8 | $608 | 4.1 h |
+| Owner, Property | $4,913 | +9.5% | +4.3% | 3543 | 2.9 | $632 | 4.0 h |
+| Owner, Center | $5,123 | +14.2% | +8.8% | 3279 | 2.7 | $597 | 4.2 h |
+| Owner, TravelCenter | $5,128 | +14.4% | +8.9% | 3576 | 2.8 | $609 | 4.1 h |
+| Owner, Square | $4,992 | +11.3% | +6.0% | 3498 | 2.8 | $625 | 4.0 h |
+| Owner, AutoSpaSix | $5,139 | +14.6% | +9.1% | 3577 | 2.7 | $593 | 4.2 h |
+| Owner, TruckDealer | $4,929 | +9.9% | +4.7% | 3487 | 2.9 | $641 | 3.9 h |
+| Owner, Academy | $4,977 | +11.0% | +5.7% | 3510 | 2.9 | $645 | 3.9 h |
+| Owner, TowYard | $4,824 | +7.6% | +2.5% | 3433 | 3.1 | $674 | 3.7 h |
+| Owner, TruckStop | $5,118 | +14.1% | +8.7% | 3570 | 2.8 | $609 | 4.1 h |
+| Grounds, taking only calls of 2 minutes or less | $4,760 | +6.1% | +1.1% | 3301 | 2.7 | $587 | |
 
 ### Measured times, 60 s between jobs
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $5,386 | | -2.6% | 3821 | | | |
-| Today, with whole properties | $5,529 | +2.6% | | 3860 | | | |
-| Owner, Grounds | $5,716 | +6.1% | +3.4% | 3972 | 3.1 | $692 | 3.6 h |
-| Owner, Property | $5,617 | +4.3% | +1.6% | 4050 | 3.3 | $722 | 3.5 h |
-| Owner, Center | $5,806 | +7.8% | +5.0% | 3715 | 3.1 | $677 | 3.7 h |
-| Owner, TravelCenter | $5,836 | +8.4% | +5.6% | 4068 | 3.1 | $692 | 3.6 h |
-| Owner, Square | $5,703 | +5.9% | +3.2% | 3993 | 3.2 | $714 | 3.5 h |
-| Owner, AutoSpaSix | $5,825 | +8.1% | +5.4% | 4053 | 3.1 | $672 | 3.7 h |
-| Owner, TruckDealer | $5,652 | +4.9% | +2.2% | 3996 | 3.3 | $735 | 3.4 h |
-| Owner, Academy | $5,708 | +6.0% | +3.2% | 4023 | 3.4 | $740 | 3.4 h |
-| Owner, TowYard | $5,567 | +3.4% | +0.7% | 3959 | 3.5 | $777 | 3.2 h |
-| Owner, TruckStop | $5,824 | +8.1% | +5.3% | 4061 | 3.1 | $692 | 3.6 h |
-| Grounds, taking only calls of 2 minutes or less | $5,343 | -0.8% | -3.4% | 3705 | 3.0 | $659 | |
+| Ordinary calls only | $5,267 | | -3.0% | 3740 | | | |
+| Today, with whole properties | $5,429 | +3.1% | | 3793 | | | |
+| Owner, Grounds | $5,647 | +7.2% | +4.0% | 3926 | 3.1 | $684 | 3.7 h |
+| Owner, Property | $5,548 | +5.3% | +2.2% | 4001 | 3.2 | $714 | 3.5 h |
+| Owner, Center | $5,745 | +9.1% | +5.8% | 3677 | 3.0 | $670 | 3.7 h |
+| Owner, TravelCenter | $5,764 | +9.4% | +6.2% | 4019 | 3.1 | $684 | 3.7 h |
+| Owner, Square | $5,630 | +6.9% | +3.7% | 3944 | 3.2 | $705 | 3.5 h |
+| Owner, AutoSpaSix | $5,757 | +9.3% | +6.1% | 4008 | 3.0 | $664 | 3.8 h |
+| Owner, TruckDealer | $5,576 | +5.9% | +2.7% | 3945 | 3.3 | $725 | 3.4 h |
+| Owner, Academy | $5,636 | +7.0% | +3.8% | 3974 | 3.3 | $731 | 3.4 h |
+| Owner, TowYard | $5,495 | +4.3% | +1.2% | 3910 | 3.5 | $767 | 3.3 h |
+| Owner, TruckStop | $5,752 | +9.2% | +6.0% | 4013 | 3.1 | $684 | 3.7 h |
+| Grounds, taking only calls of 2 minutes or less | $5,326 | +1.1% | -1.9% | 3693 | 3.0 | $657 | |
 
 ### Measured times, 45 s between jobs, a quick player
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $6,864 | | -2.4% | 4869 | | | |
-| Today, with whole properties | $7,035 | +2.5% | | 4912 | | | |
-| Owner, Grounds | $7,260 | +5.8% | +3.2% | 5045 | 4.0 | $879 | 2.8 h |
-| Owner, Property | $7,142 | +4.1% | +1.5% | 5149 | 4.2 | $918 | 2.7 h |
-| Owner, Center | $7,367 | +7.3% | +4.7% | 4714 | 3.9 | $859 | 2.9 h |
-| Owner, TravelCenter | $7,408 | +7.9% | +5.3% | 5163 | 4.0 | $879 | 2.8 h |
-| Owner, Square | $7,242 | +5.5% | +2.9% | 5071 | 4.1 | $906 | 2.8 h |
-| Owner, AutoSpaSix | $7,389 | +7.7% | +5.0% | 5142 | 3.9 | $852 | 2.9 h |
-| Owner, TruckDealer | $7,180 | +4.6% | +2.1% | 5077 | 4.2 | $933 | 2.7 h |
-| Owner, Academy | $7,252 | +5.7% | +3.1% | 5111 | 4.3 | $940 | 2.7 h |
-| Owner, TowYard | $7,079 | +3.1% | +0.6% | 5035 | 4.5 | $988 | 2.5 h |
-| Owner, TruckStop | $7,392 | +7.7% | +5.1% | 5154 | 4.0 | $879 | 2.8 h |
-| Grounds, taking only calls of 2 minutes or less | $6,703 | -2.4% | -4.7% | 4648 | 3.8 | $826 | |
+| Ordinary calls only | $6,709 | | -2.8% | 4764 | | | |
+| Today, with whole properties | $6,905 | +2.9% | | 4824 | | | |
+| Owner, Grounds | $7,170 | +6.9% | +3.8% | 4986 | 3.9 | $868 | 2.9 h |
+| Owner, Property | $7,052 | +5.1% | +2.1% | 5087 | 4.1 | $907 | 2.8 h |
+| Owner, Center | $7,287 | +8.6% | +5.5% | 4665 | 3.9 | $850 | 2.9 h |
+| Owner, TravelCenter | $7,314 | +9.0% | +5.9% | 5100 | 3.9 | $868 | 2.9 h |
+| Owner, Square | $7,147 | +6.5% | +3.5% | 5008 | 4.1 | $895 | 2.8 h |
+| Owner, AutoSpaSix | $7,302 | +8.8% | +5.7% | 5084 | 3.8 | $843 | 3.0 h |
+| Owner, TruckDealer | $7,082 | +5.6% | +2.6% | 5010 | 4.2 | $921 | 2.7 h |
+| Owner, Academy | $7,159 | +6.7% | +3.7% | 5048 | 4.2 | $928 | 2.7 h |
+| Owner, TowYard | $6,986 | +4.1% | +1.2% | 4971 | 4.4 | $976 | 2.6 h |
+| Owner, TruckStop | $7,299 | +8.8% | +5.7% | 5092 | 3.9 | $868 | 2.9 h |
+| Grounds, taking only calls of 2 minutes or less | $6,681 | -0.4% | -3.2% | 4633 | 3.7 | $825 | |
 
 ### Measured times, never standing still (about 24 s)
 
 | | An hour | Over ordinary calls | Over today | XP an hour | Visits an hour | Each employee adds | $2,500 back in |
 |---|---|---|---|---|---|---|---|
-| Ordinary calls only | $6,603 | | -0.2% | 4684 | | | |
-| Today, with whole properties | $6,614 | +0.2% | | 4618 | | | |
-| Owner, Grounds | $6,633 | +0.5% | +0.3% | 4610 | 3.7 | $803 | 3.1 h |
-| Owner, Property | $6,582 | -0.3% | -0.5% | 4745 | 3.8 | $846 | 3.0 h |
-| Owner, Center | $6,672 | +1.1% | +0.9% | 4269 | 3.5 | $778 | 3.2 h |
-| Owner, TravelCenter | $6,757 | +2.3% | +2.2% | 4710 | 3.6 | $802 | 3.1 h |
-| Owner, Square | $6,635 | +0.5% | +0.3% | 4646 | 3.8 | $830 | 3.0 h |
-| Owner, AutoSpaSix | $6,712 | +1.7% | +1.5% | 4670 | 3.5 | $774 | 3.2 h |
-| Owner, TruckDealer | $6,607 | +0.1% | -0.1% | 4672 | 3.9 | $859 | 2.9 h |
-| Owner, Academy | $6,680 | +1.2% | +1.0% | 4708 | 3.9 | $866 | 2.9 h |
-| Owner, TowYard | $6,571 | -0.5% | -0.7% | 4674 | 4.2 | $917 | 2.7 h |
-| Owner, TruckStop | $6,743 | +2.1% | +1.9% | 4701 | 3.6 | $801 | 3.1 h |
-| Grounds, taking only calls of 2 minutes or less | $6,160 | -6.7% | -6.9% | 4271 | 3.5 | $759 | |
+| Ordinary calls only | $6,423 | | -0.7% | 4561 | | | |
+| Today, with whole properties | $6,470 | +0.7% | | 4520 | | | |
+| Owner, Grounds | $6,540 | +1.8% | +1.1% | 4547 | 3.6 | $792 | 3.2 h |
+| Owner, Property | $6,486 | +1.0% | +0.2% | 4678 | 3.8 | $834 | 3.0 h |
+| Owner, Center | $6,590 | +2.6% | +1.9% | 4219 | 3.5 | $768 | 3.3 h |
+| Owner, TravelCenter | $6,659 | +3.7% | +2.9% | 4644 | 3.6 | $790 | 3.2 h |
+| Owner, Square | $6,535 | +1.7% | +1.0% | 4579 | 3.7 | $818 | 3.1 h |
+| Owner, AutoSpaSix | $6,622 | +3.1% | +2.3% | 4610 | 3.5 | $764 | 3.3 h |
+| Owner, TruckDealer | $6,503 | +1.2% | +0.5% | 4601 | 3.8 | $846 | 3.0 h |
+| Owner, Academy | $6,581 | +2.5% | +1.7% | 4641 | 3.9 | $853 | 2.9 h |
+| Owner, TowYard | $6,471 | +0.7% | +0.0% | 4604 | 4.1 | $904 | 2.8 h |
+| Owner, TruckStop | $6,646 | +3.5% | +2.7% | 4636 | 3.6 | $790 | 3.2 h |
+| Grounds, taking only calls of 2 minutes or less | $6,137 | -4.5% | -5.1% | 4256 | 3.4 | $757 | |
 
 ## Level 19
 
@@ -459,22 +459,22 @@ Best: the dearest job of that kind the level has. Limit: a stop that pays $315. 
 
 | Level | Owner | Player | Today, no company | Owner, none | One | Two | Two, all at the limit | Two, all at $250 | Two, all at the best, no limit | $2,500 back in | Two, at 60% | $2,500 back in, at 60% |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 18 | Grounds | 95 s between jobs | $4,783 | $5,078 | $5,583 | $6,089 | $6,399 | $6,126 | $7,301 | 4.9 h | $5,887 | 6.2 h |
-| 18 | Grounds | 60 s between jobs | $5,529 | $5,716 | $6,285 | $6,854 | $7,203 | $6,896 | $8,218 | 4.4 h | $6,626 | 5.5 h |
-| 18 | Grounds | quick, 45 s | $7,035 | $7,260 | $7,982 | $8,705 | $9,148 | $8,759 | $10,438 | 3.5 h | $8,416 | 4.3 h |
-| 18 | Grounds | quick, 45 s, with the helper | $7,374 | $8,126 | $8,935 | $9,744 | $10,241 | $9,804 | $11,684 | 3.1 h | $9,420 | 3.9 h |
-| 18 | Center | 95 s between jobs | $4,783 | $5,172 | $5,716 | $6,260 | $6,467 | $6,200 | $7,351 | 4.6 h | $6,042 | 5.7 h |
-| 18 | Center | 60 s between jobs | $5,529 | $5,806 | $6,417 | $7,028 | $7,261 | $6,961 | $8,253 | 4.1 h | $6,783 | 5.1 h |
-| 18 | Center | quick, 45 s | $7,035 | $7,367 | $8,142 | $8,916 | $9,212 | $8,831 | $10,472 | 3.2 h | $8,606 | 4.0 h |
-| 18 | Property | 95 s between jobs | $4,783 | $4,967 | $5,514 | $6,062 | $6,339 | $6,056 | $7,276 | 4.6 h | $5,843 | 5.7 h |
-| 18 | Property | 60 s between jobs | $5,529 | $5,617 | $6,236 | $6,855 | $7,170 | $6,849 | $8,229 | 4.0 h | $6,608 | 5.0 h |
-| 18 | Property | quick, 45 s | $7,035 | $7,142 | $7,930 | $8,717 | $9,116 | $8,709 | $10,464 | 3.2 h | $8,402 | 4.0 h |
-| 18 | AutoSpaSix | 95 s between jobs | $4,783 | $5,192 | $5,727 | $6,262 | $6,480 | $6,214 | $7,358 | 4.7 h | $6,048 | 5.8 h |
-| 18 | AutoSpaSix | 60 s between jobs | $5,529 | $5,825 | $6,425 | $7,024 | $7,269 | $6,971 | $8,255 | 4.2 h | $6,785 | 5.2 h |
-| 18 | AutoSpaSix | quick, 45 s | $7,035 | $7,389 | $8,150 | $8,911 | $9,222 | $8,844 | $10,472 | 3.3 h | $8,607 | 4.1 h |
-| 18 | TruckDealer | 95 s between jobs | $4,783 | $4,987 | $5,566 | $6,145 | $6,381 | $6,093 | $7,332 | 4.3 h | $5,913 | 5.4 h |
-| 18 | TruckDealer | 60 s between jobs | $5,529 | $5,652 | $6,307 | $6,963 | $7,230 | $6,905 | $8,308 | 3.8 h | $6,701 | 4.8 h |
-| 18 | TruckDealer | quick, 45 s | $7,035 | $7,180 | $8,013 | $8,846 | $9,185 | $8,772 | $10,555 | 3.0 h | $8,513 | 3.8 h |
+| 18 | Grounds | 95 s between jobs | $4,708 | $5,023 | $5,523 | $6,023 | $6,330 | $6,060 | $7,221 | 5.0 h | $5,823 | 6.3 h |
+| 18 | Grounds | 60 s between jobs | $5,429 | $5,647 | $6,208 | $6,770 | $7,115 | $6,812 | $8,117 | 4.5 h | $6,545 | 5.6 h |
+| 18 | Grounds | quick, 45 s | $6,905 | $7,170 | $7,883 | $8,597 | $9,035 | $8,650 | $10,307 | 3.5 h | $8,311 | 4.4 h |
+| 18 | Grounds | quick, 45 s, with the helper | $7,231 | $8,014 | $8,811 | $9,608 | $10,098 | $9,668 | $11,520 | 3.1 h | $9,289 | 3.9 h |
+| 18 | Center | 95 s between jobs | $4,708 | $5,123 | $5,662 | $6,200 | $6,406 | $6,141 | $7,281 | 4.6 h | $5,985 | 5.8 h |
+| 18 | Center | 60 s between jobs | $5,429 | $5,745 | $6,349 | $6,952 | $7,183 | $6,886 | $8,165 | 4.1 h | $6,711 | 5.2 h |
+| 18 | Center | quick, 45 s | $6,905 | $7,287 | $8,053 | $8,819 | $9,112 | $8,735 | $10,357 | 3.3 h | $8,513 | 4.1 h |
+| 18 | Property | 95 s between jobs | $4,708 | $4,913 | $5,454 | $5,995 | $6,269 | $5,989 | $7,195 | 4.6 h | $5,778 | 5.8 h |
+| 18 | Property | 60 s between jobs | $5,429 | $5,548 | $6,159 | $6,770 | $7,080 | $6,764 | $8,125 | 4.1 h | $6,525 | 5.1 h |
+| 18 | Property | quick, 45 s | $6,905 | $7,052 | $7,829 | $8,606 | $9,000 | $8,598 | $10,329 | 3.2 h | $8,295 | 4.0 h |
+| 18 | AutoSpaSix | 95 s between jobs | $4,708 | $5,139 | $5,667 | $6,196 | $6,412 | $6,149 | $7,281 | 4.7 h | $5,985 | 5.9 h |
+| 18 | AutoSpaSix | 60 s between jobs | $5,429 | $5,757 | $6,350 | $6,942 | $7,184 | $6,889 | $8,158 | 4.2 h | $6,705 | 5.3 h |
+| 18 | AutoSpaSix | quick, 45 s | $6,905 | $7,302 | $8,054 | $8,805 | $9,112 | $8,738 | $10,347 | 3.3 h | $8,505 | 4.2 h |
+| 18 | TruckDealer | 95 s between jobs | $4,708 | $4,929 | $5,500 | $6,072 | $6,305 | $6,021 | $7,244 | 4.4 h | $5,843 | 5.5 h |
+| 18 | TruckDealer | 60 s between jobs | $5,429 | $5,576 | $6,223 | $6,869 | $7,133 | $6,812 | $8,195 | 3.9 h | $6,611 | 4.8 h |
+| 18 | TruckDealer | quick, 45 s | $6,905 | $7,082 | $7,903 | $8,725 | $9,059 | $8,651 | $10,409 | 3.0 h | $8,396 | 3.8 h |
 | 19 | Grounds | 95 s between jobs | $4,709 | $5,017 | $5,518 | $6,019 | $6,326 | $6,056 | $7,220 | 5.0 h | $5,819 | 6.2 h |
 | 19 | Grounds | 60 s between jobs | $5,429 | $5,641 | $6,204 | $6,767 | $7,113 | $6,809 | $8,118 | 4.4 h | $6,542 | 5.6 h |
 | 19 | Grounds | quick, 45 s | $6,906 | $7,164 | $7,879 | $8,594 | $9,033 | $8,647 | $10,308 | 3.5 h | $8,308 | 4.4 h |
@@ -516,29 +516,29 @@ An employee's stop gives the player all of that job's XP. Employees start at Lev
 
 | Level | Owner | Player | Today, no company | Owner, none | One | Two | Each adds |
 |---|---|---|---|---|---|---|---|
-| 17 | Grounds | 95 s between jobs | 3347 | 3531 |  |  |  |
-| 17 | Grounds | 60 s between jobs | 3881 | 3980 |  |  |  |
-| 17 | Grounds | quick, 45 s | 4940 | 5056 |  |  |  |
-| 17 | Grounds | quick, 45 s, with the helper | 5183 | 5668 |  |  |  |
-| 17 | Cleaning | 95 s between jobs | 3347 | 3346 |  |  |  |
-| 17 | Cleaning | 60 s between jobs | 3881 | 3737 |  |  |  |
-| 17 | Cleaning | quick, 45 s | 4940 | 4743 |  |  |  |
-| 17 | Property | 95 s between jobs | 3347 | 3588 |  |  |  |
-| 17 | Property | 60 s between jobs | 3881 | 4064 |  |  |  |
-| 17 | Property | quick, 45 s | 4940 | 5169 |  |  |  |
-| 18 | Grounds | 95 s between jobs | 3339 | 3529 | 4030 |  | 501 |
-| 18 | Grounds | 60 s between jobs | 3860 | 3973 | 4536 |  | 563 |
-| 18 | Grounds | quick, 45 s | 4912 | 5046 | 5761 |  | 715 |
-| 18 | Grounds | quick, 45 s, with the helper | 5149 | 5648 | 6449 |  | 801 |
-| 18 | Center | 95 s between jobs | 3339 | 3310 | 3831 |  | 521 |
-| 18 | Center | 60 s between jobs | 3860 | 3716 | 4301 |  | 585 |
-| 18 | Center | quick, 45 s | 4912 | 4714 | 5457 |  | 743 |
-| 18 | Property | 95 s between jobs | 3339 | 3581 | 4113 |  | 532 |
-| 18 | Property | 60 s between jobs | 3860 | 4050 | 4652 |  | 602 |
-| 18 | Property | quick, 45 s | 4912 | 5150 | 5915 |  | 765 |
-| 18 | AutoSpaSix | 95 s between jobs | 3339 | 3613 | 4135 |  | 522 |
-| 18 | AutoSpaSix | 60 s between jobs | 3860 | 4053 | 4639 |  | 586 |
-| 18 | AutoSpaSix | quick, 45 s | 4912 | 5142 | 5886 |  | 744 |
+| 17 | Grounds | 95 s between jobs | 3275 | 3482 |  |  |  |
+| 17 | Grounds | 60 s between jobs | 3783 | 3917 |  |  |  |
+| 17 | Grounds | quick, 45 s | 4813 | 4975 |  |  |  |
+| 17 | Grounds | quick, 45 s, with the helper | 5044 | 5566 |  |  |  |
+| 17 | Cleaning | 95 s between jobs | 3275 | 3306 |  |  |  |
+| 17 | Cleaning | 60 s between jobs | 3783 | 3688 |  |  |  |
+| 17 | Cleaning | quick, 45 s | 4813 | 4679 |  |  |  |
+| 17 | Property | 95 s between jobs | 3275 | 3538 |  |  |  |
+| 17 | Property | 60 s between jobs | 3783 | 3999 |  |  |  |
+| 17 | Property | quick, 45 s | 4813 | 5084 |  |  |  |
+| 18 | Grounds | 95 s between jobs | 3290 | 3493 | 3988 |  | 495 |
+| 18 | Grounds | 60 s between jobs | 3793 | 3927 | 4483 |  | 556 |
+| 18 | Grounds | quick, 45 s | 4825 | 4986 | 5692 |  | 706 |
+| 18 | Grounds | quick, 45 s, with the helper | 5052 | 5573 | 6362 |  | 789 |
+| 18 | Center | 95 s between jobs | 3290 | 3280 | 3796 |  | 516 |
+| 18 | Center | 60 s between jobs | 3793 | 3678 | 4257 |  | 579 |
+| 18 | Center | quick, 45 s | 4825 | 4666 | 5400 |  | 734 |
+| 18 | Property | 95 s between jobs | 3290 | 3544 | 4070 |  | 526 |
+| 18 | Property | 60 s between jobs | 3793 | 4002 | 4596 |  | 594 |
+| 18 | Property | quick, 45 s | 4825 | 5087 | 5842 |  | 755 |
+| 18 | AutoSpaSix | 95 s between jobs | 3290 | 3578 | 4094 |  | 516 |
+| 18 | AutoSpaSix | 60 s between jobs | 3793 | 4008 | 4587 |  | 579 |
+| 18 | AutoSpaSix | quick, 45 s | 4825 | 5084 | 5818 |  | 734 |
 | 19 | Grounds | 95 s between jobs | 3296 | 3493 | 3989 |  | 496 |
 | 19 | Grounds | 60 s between jobs | 3800 | 3928 | 4485 |  | 557 |
 | 19 | Grounds | quick, 45 s | 4833 | 4988 | 5696 |  | 708 |

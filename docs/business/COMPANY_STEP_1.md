@@ -263,20 +263,20 @@ this order. The customer's stars count, as for a call.
 
 | Contract | 17 | 18 | 19 | 20 |
 |---|---|---|---|---|
-| Fernway's properties | +6%, +3% | +6%, +3% | +7%, +4% | +7%, +4% |
-| The new park | +6%, +3% | | | +7%, +4% |
-| The city's parks | +7%, +4% | | | +8%, +6% |
-| The Community Center | +8%, +4% | +8%, +5% | +9%, +6% | +10%, +6% |
-| The Travel Center | +8%, +5% | +8%, +6% | | |
-| Town Hall and the bike lanes | +4%, +1% | +4%, +2% | | |
-| The creek trail and the square | +2%, +1% | | +2%, +1% | |
-| Town Hall and Bridge Square | | +6%, +3% | +6%, +4% | +7%, +4% |
+| Fernway's properties | +7%, +4% | +7%, +4% | +7%, +4% | +7%, +4% |
+| The new park | +6%, +4% | | | +7%, +4% |
+| The city's parks | +8%, +5% | | | +8%, +6% |
+| The Community Center | +9%, +6% | +9%, +6% | +9%, +6% | +10%, +6% |
+| The Travel Center | +9%, +6% | +9%, +6% | | |
+| Town Hall and the bike lanes | +5%, +2% | +4%, +2% | | |
+| The creek trail and the square | +3%, +1% | | +2%, +1% | |
+| Town Hall and Bridge Square | | +6%, +4% | +6%, +4% | +7%, +4% |
 
 (An empty box wasn't run, or can't be signed.)
 
 - **All of them stay inside what Julie was told,** 1% to 9% more, give or take a point.
 - **Tried and left out:** the corner shop's Open the Shop and Stock the Shelves ($310 a visit), because an owner would make 2% to 3% **less** than players today; and Maplewood's The Green with Park
-  Lawns and Loop ($875 since The Green's new pay), at 5% to 11% more. Park Lawns and Loop's pay isn't settled yet either.
+  Lawns and Loop ($875 since The Green's new pay), at 7% to 11% more. Park Lawns and Loop's pay isn't settled yet either.
 - **Order inside a visit:** at the Community Center the leaves come off the front walk before it's washed. The rest go by the nearest free stop.
 - **Written already:** Fernway's, the Community Center's, Town Hall and the lanes, and the Travel Center's. **Waiting for jobs still to be built:** the new park (Level 17), the trail and the square
   (Square Wash, 17), and Town Hall and Bridge Square (Sitting Area Care, 18).
@@ -314,10 +314,10 @@ counts a contract's job as an ordinary one; only the wait and the books stand st
 
 **Changed or added**
 
-1. **Roblox checks one typed name a minute for each player.** So there's one more refusal, `Soon`: "You can check another name in 40 seconds, or pick a ready one". **New words, for Julie.**
+1. **Roblox checks one typed name a minute for each player.** So there's one more refusal, `Soon`: "You can check another name in 40 seconds, or pick a ready one". **Approved by Julie, 2027-01-01** (item 18).
 2. **`Ended`** is saved beside `Finished`, because "ended once" had no place. The first contract is alone until that kind's first one was finished or ended. Leaving the last visit counts as ending it.
 3. **Anything unknown leaves the whole company alone,** not just that part: every step is refused, no job counts, and the phone says it's safe.
-4. **Shorter stop names** in the contracts' lists, 26 letters at the most ("Restrooms, store, windows"). **New words, for Julie.**
+4. **Shorter stop names** in the contracts' lists, 26 letters at the most ("Restrooms, store, windows"). **Approved by Julie, 2027-01-01** (item 18).
 5. **A whole property with a stop under contract** doesn't ring, isn't at Mr. Langford's desk and can't be called back. At his desk he then says today's "Nothing needs doing right now" line.
 6. **An order inside a visit is preferred, never a must:** if the first stop is taken, the other one may start. The Travel Center's inside goes before its forecourt, as the leaves do before the wash.
 7. **If the books ever failed,** the job still ends and is paid once. The stop then isn't ticked off.

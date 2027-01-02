@@ -168,13 +168,13 @@ The whole properties' pages, unchanged: "Stop 2 of 3", "Carry on later", the rew
 
 ### 13. Team, and the recruitment desk's card (Level 18)
 
-**The steps behind this page are in `COMPANY_HIRING.md`,** with letting somebody go and the lines that came with it (`WORDS_FOR_JULIE_LEVEL_18.md`, not approved yet).
+**The steps behind this page are in `COMPANY_HIRING.md`,** with letting somebody go and the lines that came with it (`WORDS_FOR_JULIE_LEVEL_18.md`, sections A and B, approved by Julie on 2027-01-01).
 
 - **Before Level 18** there's no Team tab, and nothing about employees anywhere.
 - **The desk's jobs board before 18:** "Opens at Level 18".
-- **The desk's card:** two or three people, each with a picture and a name (**placeholders:** Julie chooses the looks and names), and:
+- **The desk's card:** two or three people, each with a picture and a name (Ben, Nora and Ruth, approved by Julie on 2027-01-01), and:
   - "Does one extra stop on every visit, while you do yours."
-  - "Keeps 25% of what that stop pays. The company keeps 75%."
+  - "Keeps 25% of what that stop pays. The company keeps 75%. You get all of its XP."
   - "Works only while you do. No wages to pay when nobody's working."
   - "$2,500, once"
   - **Hire for $2,500** · Not now. Then "Are you sure?" with **Yes, hire** · Not yet
