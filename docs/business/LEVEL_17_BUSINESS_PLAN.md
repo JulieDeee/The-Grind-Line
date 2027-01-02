@@ -129,19 +129,19 @@ How much an owner gains depends on how long a player takes between two ordinary 
 
 | Level 17, an hour before tips | 95 seconds between jobs | 60 seconds | Never stands still (24) |
 |---|---|---|---|
-| Ordinary calls only | $4,560 | $5,410 | $6,680 |
-| **Players today,** with whole properties 1 call in 10 | **$4,790** | **$5,550** | **$6,670** |
-| Owner, Property Care | $4,970 (+4%) | $5,630 (+1%) | $6,610 (-1%) |
-| Owner, Grounds Care | $5,080 (+6%) | $5,730 (+3%) | $6,660 (0%) |
-| Owner, Cleaning | $5,190 (+8%) | $5,790 (+4%) | $6,640 (0%) |
+| Ordinary calls only | $4,430 | $5,220 | $6,400 |
+| **Players today,** with whole properties 1 call in 10 | **$4,680** | **$5,400** | **$6,460** |
+| Owner, Property Care | $4,890 (+5%) | $5,530 (+2%) | $6,480 (0%) |
+| Owner, Grounds Care | $5,010 (+7%) | $5,630 (+4%) | $6,530 (+1%) |
+| Owner, Cleaning | $5,120 (+9%) | $5,710 (+6%) | $6,540 (+1%) |
 
 (The percentages are over players today.)
 
-- **The 12% I gave before was the slower player's, over ordinary calls only.** The picker gives 9% to 14% there. At 60 seconds, the figure in the game's own economy model, it's 4% to 7%.
+- **The 12% I gave before was the slower player's, over ordinary calls only.** The picker gives 10% to 16% there. At 60 seconds, the figure in the game's own economy model, it's 6% to 9%.
 - **Levels 18, 19 and 20 come out much the same:** an owner makes 1% to 10% more than players do today. Only Car Care's bigger contract at 19 and 20 goes further, up to 12%
   for a player with long gaps between jobs (`CAR_CARE_CONTRACTS.md` section 3).
 - **Cleaning gains the most at 17** because its visits are the longest. From 18 its visit is shorter, and the three kinds come closer together.
-- **XP:** 2% to 7% more an hour than today for Grounds Care and Property Care. For Cleaning it's between 4% less and the same, because the Community Center is in Maplewood, where XP is
+- **XP:** 3% to 8% more an hour than today for Grounds Care and Property Care. For Cleaning it's between 3% less and 1% more, because the Community Center is in Maplewood, where XP is
   lower on purpose. Gameplay should count that when the XP from 17 to 18 is set.
 - **Turning down the longer calls to reach the next visit sooner doesn't pay.** An owner who does it earns less than one who takes every call.
 
@@ -161,7 +161,7 @@ How much an owner gains depends on how long a player takes between two ordinary 
 - **Property Care does have work at 19 and 20.** I wrote before that it would run out. Town Hall's bigger job and Bridge Square's sitting area carry it to 20.
 - **What's thin is the choice.** At 19 Cleaning has one customer, and at 20 both Cleaning and Property Care do. Two contracts at once (section 10) need two. The offices and more painting, first on
   the list in `JOB_IDEAS_LEVELS_19_20.md`, would fix it.
-- **Tried and left out:** the corner shop, whose visit is so short that an owner would make 2% to 3% less than players today; and Maplewood's two big lawns, which would bring 5% to 11% more, above
+- **Tried and left out:** the corner shop, whose visit is so short that an owner would make 2% to 3% less than players today; and Maplewood's two big lawns, which would bring 7% to 11% more, above
   what Julie was told.
 
 ## 6. What it costs, and why
@@ -440,7 +440,7 @@ Julie's answers are in. Everything is built behind one switch, off, as Levels 15
 - **About $13,000 a level:** worked out from that section's own table (from $40,000 at 16 to $29,500 at 18, after $36,530 spent, is $26,030 in two levels). `LEVEL_16_PLAN.md` gives $11,400
   for Level 15, before tips.
 - **What owners and employees earn:** `tools/economy/contracts/run.luau`, Department 05's own copy of QA's call simulator, with the game's own CallService choosing every call. The full tables:
-  `CONTRACT_SUMS.md`. It uses main's job list of 2027-01-01 (with Level 16's new pay, the bike lanes and Restaurant Row), the approved jobs for 17 and 18 that aren't written yet, and measured times for 81% of Level 17's calls, 66% of 18's,
+  `CONTRACT_SUMS.md`. It uses main's job list of 2027-01-01 (with Level 16's new pay, the bike lanes and Restaurant Row), the approved jobs for 17 and 18 that aren't written yet, and measured times for 74% of Level 17's calls, 62% of 18's,
   48% of 19's and 23% of 20's; the rest are the list's estimates.
   As a check, at Level 15 it comes within 3% of Gameplay's own figures ($4,380 and $4,620 against $4,530 and $4,720).
 - **Seconds between jobs:** 95 is Gameplay's count for Level 15 (`LEVEL_15_IDEAS.md`), 60 the ordinary player in `MILESTONE_10_PLAN.md`, 24 the cash monitor's (`tools/economy/monitor.luau`). A quick

@@ -263,20 +263,20 @@ this order. The customer's stars count, as for a call.
 
 | Contract | 17 | 18 | 19 | 20 |
 |---|---|---|---|---|
-| Fernway's properties | +6%, +3% | +6%, +3% | +7%, +4% | +7%, +4% |
-| The new park | +6%, +3% | | | +7%, +4% |
-| The city's parks | +7%, +4% | | | +8%, +6% |
-| The Community Center | +8%, +4% | +8%, +5% | +9%, +6% | +10%, +6% |
-| The Travel Center | +8%, +5% | +8%, +6% | | |
-| Town Hall and the bike lanes | +4%, +1% | +4%, +2% | | |
-| The creek trail and the square | +2%, +1% | | +2%, +1% | |
-| Town Hall and Bridge Square | | +6%, +3% | +6%, +4% | +7%, +4% |
+| Fernway's properties | +7%, +4% | +7%, +4% | +7%, +4% | +7%, +4% |
+| The new park | +6%, +4% | | | +7%, +4% |
+| The city's parks | +8%, +5% | | | +8%, +6% |
+| The Community Center | +9%, +6% | +9%, +6% | +9%, +6% | +10%, +6% |
+| The Travel Center | +9%, +6% | +9%, +6% | | |
+| Town Hall and the bike lanes | +5%, +2% | +4%, +2% | | |
+| The creek trail and the square | +3%, +1% | | +2%, +1% | |
+| Town Hall and Bridge Square | | +6%, +4% | +6%, +4% | +7%, +4% |
 
 (An empty box wasn't run, or can't be signed.)
 
 - **All of them stay inside what Julie was told,** 1% to 9% more, give or take a point.
 - **Tried and left out:** the corner shop's Open the Shop and Stock the Shelves ($310 a visit), because an owner would make 2% to 3% **less** than players today; and Maplewood's The Green with Park
-  Lawns and Loop ($875 since The Green's new pay), at 5% to 11% more. Park Lawns and Loop's pay isn't settled yet either.
+  Lawns and Loop ($875 since The Green's new pay), at 7% to 11% more. Park Lawns and Loop's pay isn't settled yet either.
 - **Order inside a visit:** at the Community Center the leaves come off the front walk before it's washed. The rest go by the nearest free stop.
 - **Written already:** Fernway's, the Community Center's, Town Hall and the lanes, and the Travel Center's. **Waiting for jobs still to be built:** the new park (Level 17), the trail and the square
   (Square Wash, 17), and Town Hall and Bridge Square (Sitting Area Care, 18).

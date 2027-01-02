@@ -46,10 +46,10 @@ What an owner makes an hour over players today, by `tools/economy/contracts`, 95
 
 | Contract | 18 | 19 | 20 |
 |---|---|---|---|
-| The Auto Spa's rounds | +9%, +5% | **+11%, +7%** | **+12%, +8%** |
-| The Travel Center's trucks | +8%, +5% | +9%, +6% | |
-| The Academy and its cars | +5%, +3% | +6%, +4% | +6%, +4% |
-| Commercial Motors' trucks | +4%, +2% | +5%, +3% | +5%, +3% |
+| The Auto Spa's rounds | +9%, +6% | **+11%, +7%** | **+12%, +8%** |
+| The Travel Center's trucks | +9%, +6% | +9%, +6% | |
+| The Academy and its cars | +6%, +4% | +6%, +4% | +6%, +4% |
+| Commercial Motors' trucks | +5%, +3% | +5%, +3% | +5%, +3% |
 
 - **All but one are inside what Julie was told,** 1% to 9% more. The Auto Spa's bigger rounds, at 19 and 20, come to 11% and 12% for a player with 95 seconds between jobs; 7% and 8% at 60 seconds. The visit's pay didn't
   change. Ordinary calls at 19 and 20 now bring a little less, since Level 16's new pay and Restaurant Row's smaller jobs.

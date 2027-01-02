@@ -23,7 +23,7 @@
 local fs = require("@lune/fs")
 local process = require("@lune/process")
 local Harness = require("./harness")
-local REAL = require("../real-times")
+local REAL = table.clone(require("../real-times"))
 
 local function arg(name: string): string?
 	for i, a in process.args do
@@ -64,6 +64,20 @@ local Calls = L.shared("src/shared/Config/Calls.luau")
 local Districts = L.shared("src/shared/Config/Districts.luau")
 local Properties = L.shared("src/shared/Config/Properties.luau")
 local MessageTexts = L.shared("src/shared/Config/MessageTexts.luau")
+
+-- Two live jobs' pay by the measured time (Julie, 2027-01-01, item 14), until main has it: pay, XP, seconds
+for id, x in { DryGoodsRun = { 345, 245, 165 }, MarketRestock = { 315, 225, 150 } } do
+	Jobs[id].pay, Jobs[id].xp, Jobs[id].estimatedSeconds = x[1], x[2], x[3]
+end
+-- Some jobs of Levels 11 to 13 were measured before steps were added to them (Dry Goods Run: 40 s, and 165 today).
+-- Their pay goes by the newer time, so that one counts here.
+for id, job in Jobs do
+	if type(job) == "table" and job.id == id and REAL[id] and (job.unlockLevel or 0) >= 11 then
+		if REAL[id].work < 0.75 * job.estimatedSeconds then
+			REAL[id] = nil
+		end
+	end
+end
 
 -- The approved jobs that aren't in Config yet: like, who calls, level, pay, XP, seconds, outgrows
 local EXTRA = {
@@ -640,13 +654,15 @@ end
 -- Hours from each level to the next, by the XP each step would need: with no company, and for an owner (the lowest
 -- and the highest of the kinds) with as many employees as the level allows: one at 18 and 19, two at 20.
 if STEPS then
+	local STEP_PLAYERS = table.clone(PLAYERS)
+	table.insert(STEP_PLAYERS, 2, { "95 s, with the helper", { between = 95, gap = 20, helper = true } })
 	print("| Step | XP | Player | No company | Jobs | Cash | Owner, none | Owner, one | Owner, two |")
 	print("|---|---|---|---|---|---|---|---|---|")
 	for i, text in STEPS:split(",") do
 		local level, need = 14 + i, tonumber(text) :: number
 		local today = assert(read(level, "Today"), `{level}-Today`)
-		for n = 1, 3 do
-			local t = PLAYERS[n][2]
+		for _, who in STEP_PLAYERS do
+			local t = who[2]
 			local a = hour(today, t, 0, 0, 0)
 			local cells = { "", "", "" }
 			for many = 0, if level < 17 then -1 elseif level == 17 then 0 elseif level < 20 then 1 else 2 do
@@ -660,7 +676,7 @@ if STEPS then
 				cells[many + 1] = string.format("%.1f to %.1f h", low, high)
 			end
 			print(
-				`| {level} to {level + 1} | {need} | {PLAYERS[n][1]} | {string.format("%.1f h", need / a.xp)} | {math.floor(
+				`| {level} to {level + 1} | {need} | {who[1]} | {string.format("%.1f h", need / a.xp)} | {math.floor(
 					need / a.xp * a.jobs + 0.5
 				)} | {money(need / a.xp * a.cash)} | {table.concat(cells, " | ")} |`
 			)
