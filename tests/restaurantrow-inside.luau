@@ -389,7 +389,8 @@ return function(given)
 			end
 		end
 		assert(hi.Z <= -873 + 0.1, string.format("the oven stands into the back wall: %.2f", hi.Z))
-		assert(lo.Z >= -879.15 and math.abs(hi.Y - (FLOOR + 7.5)) < 0.01, string.format("the oven's size: %.2f, %.2f", lo.Z, hi.Y))
+		-- (its place 6.15 deep, -879.15 to -873, Interior Design's dc2ca6c6: its back on the back wall)
+		assert(lo.Z >= -879.15 - 1e-3 and hi.Z >= -873 - 1e-3 and math.abs(hi.Y - (FLOOR + 7.5)) < 0.01, string.format("the oven's size: %.2f, %.2f", lo.Z, hi.Y))
 		local lights, guarded = 0, false
 		for _, d in oven:GetDescendants() do
 			if d:IsA("Light") then lights += 1 end
