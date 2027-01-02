@@ -170,6 +170,125 @@ return function(given)
 	)
 
 	test(
+		"Dog Visits: the player's own bike keeps its Ride button off beside a dog with something left to do, and gets it back",
+		function()
+			local client = fs.readFile("src/client/Controllers/DogVisitController.luau")
+			local near = client:match("\n(local function workNear.-\nend)\n") or ""
+			local beside = client:match("\n(local aside: .-\nend)\n") or ""
+			eq(near ~= "" and beside ~= "", true, "both rules")
+			-- what `near` measures with: no more of a Vector3 than it asks for
+			local vector = {}
+			vector.__index = vector
+			vector.__sub = function(p, q)
+				local x, y, z = p.X - q.X, p.Y - q.Y, p.Z - q.Z
+				return { Magnitude = math.sqrt(x * x + y * y + z * z) }
+			end
+			local function at(x: number, y: number, z: number)
+				return setmetatable({ X = x, Y = y, Z = z }, vector)
+			end
+			local done = {}
+			local places = {}
+			for home in DogVisits.HOMES do
+				places[home] = { prompts = {} }
+				for k = 1, Rules.EACH do
+					places[home].prompts[Rules.mark(home, k)] = true
+				end
+			end
+			local workNear = luau.load(near .. "\nreturn workNear", {
+				environment = {
+					places = places,
+					done = done,
+					Rules = Rules,
+					DogVisits = DogVisits,
+					Vector3 = { new = at },
+				},
+			})() :: (any) -> boolean
+			for home, one in DogVisits.HOMES do
+				local stand = one.stand
+				eq(
+					workNear({ Position = at(stand[1], stand[2] + 3, stand[3]) }),
+					true,
+					`{one.at}: where the guide ends`
+				)
+				eq(
+					workNear({ Position = at(one.dog[1] + 20, one.dog[2] + 3, one.dog[3] + 20) }),
+					false,
+					`{one.at}: away`
+				)
+				for k = 1, Rules.EACH do
+					done[Rules.mark(home, k)] = 1
+				end
+				eq(
+					workNear({ Position = at(stand[1], stand[2] + 3, stand[3]) }),
+					false,
+					`{one.at}: all done there`
+				)
+			end
+			eq(workNear(nil), false, "nobody there")
+
+			-- the button itself: only the player's own, and back as soon as it may be
+			local parked
+			local function bike(owner: number)
+				local one = { owner = owner, parked = true }
+				local ride = { Enabled = true }
+				function ride.IsDescendantOf(_, of)
+					return of == parked and one.parked
+				end
+				one.ride = ride
+				function one.GetAttribute(_, name: string)
+					return if name == "Owner" then owner else nil
+				end
+				function one.FindFirstChild(_, name: string, deep: boolean)
+					return if name == "RidePrompt" and deep then ride else nil
+				end
+				return one
+			end
+			local mine, theirs = bike(7), bike(8)
+			parked = {
+				GetChildren = function()
+					local out = {}
+					for _, one in { theirs, mine } do
+						if one.parked then
+							table.insert(out, one)
+						end
+					end
+					return out
+				end,
+			}
+			local bikeAside = luau.load(beside .. "\nreturn bikeAside", {
+				environment = {
+					player = { UserId = 7 },
+					Workspace = {
+						FindFirstChild = function(_, name: string)
+							return if name == "Vehicles" then parked else nil
+						end,
+					},
+				},
+			})() :: (boolean) -> ()
+			bikeAside(false)
+			eq(mine.ride.Enabled, true, "on, away from a dog")
+			bikeAside(true)
+			eq(mine.ride.Enabled, false, "off beside one")
+			eq(theirs.ride.Enabled, true, "another player's is left alone")
+			mine.ride.Enabled = true -- (parked again: VehicleController puts it on)
+			bikeAside(true)
+			eq(mine.ride.Enabled, false, "and stays off")
+			bikeAside(false)
+			eq(mine.ride.Enabled, true, "back when they're done there, or walk away, or give the job up")
+			bikeAside(true)
+			mine.parked = false -- got on with the button at the top of the screen
+			bikeAside(false)
+			eq(mine.ride.Enabled, false, "never on while it's ridden")
+			mine.parked = true
+			eq(
+				client:find("places, done = {}, {}\n\tbikeAside(false)", 1, true) ~= nil,
+				true,
+				"and given back when the visits are cleared away"
+			)
+		end
+	)
+
+	test(
 		"Level 16's switch: off, as it is now, nothing of it rings; on, levels go to 16 and its jobs wait no more",
 		function()
 			eq(Levels.LEVEL_16, OPEN, "Config/Levels")

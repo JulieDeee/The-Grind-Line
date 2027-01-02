@@ -178,6 +178,48 @@ local function show(place: Place, mark: number, on: boolean)
 	end
 end
 
+-- Something is left to do at a dog's home, this near to the player.
+local function workNear(root: BasePart?): boolean
+	for _, place in places do
+		for mark in place.prompts do
+			local at = Rules.place(mark)
+			if
+				root
+				and not done[mark]
+				and (root.Position - Vector3.new(at[1], at[2], at[3])).Magnitude <= DogVisits.PROMPT + 2
+			then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- Roblox shows one button for a key, so a bike parked right by a dog could put its "Ride" in place of the dog's
+-- (QA at Skip's, 2027-01-02). `on`: the player's own parked bike keeps its button off; else it has it back, as
+-- VehicleController would show it. (Ride at the top of the screen works all the while.)
+local aside: ProximityPrompt? = nil
+
+local function bikeAside(on: boolean)
+	local parked = Workspace:FindFirstChild("Vehicles")
+	local ride: ProximityPrompt? = nil
+	if on and parked then
+		for _, bike in parked:GetChildren() do
+			if bike:GetAttribute("Owner") == player.UserId then
+				ride = bike:FindFirstChild("RidePrompt", true) :: ProximityPrompt?
+			end
+		end
+	end
+	local before = aside
+	if before and before ~= ride then
+		before.Enabled = parked ~= nil and before:IsDescendantOf(parked)
+	end
+	if ride and ride.Enabled then
+		ride.Enabled = false
+	end
+	aside = ride
+end
+
 local function refreshPrompts()
 	local now, free = os.clock(), onFoot()
 	for _, place in places do
@@ -188,6 +230,8 @@ local function refreshPrompts()
 			end
 		end
 	end
+	local character = player.Character
+	bikeAside(free and workNear(character and character:FindFirstChild("HumanoidRootPart") :: BasePart?))
 end
 
 local function act(place: Place, mark: number)
@@ -397,6 +441,7 @@ local function clearAway()
 		end
 	end
 	places, done = {}, {}
+	bikeAside(false)
 	if folder then
 		folder:Destroy()
 		folder = nil
