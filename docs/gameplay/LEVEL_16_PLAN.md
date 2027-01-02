@@ -176,8 +176,8 @@ other doorway, to the test room, has the same fault and is left alone: the lobby
 **Since then, 2027-01-02 (in Studio, still switched off):** at the three Willow Crescent homes the guide stops on the top step, where the dog's button shows (`Config/DogVisits`, QA's finding). At 1 Willow Crescent
 the testers' own door button is off while the visits are on, because it took the place of Pearl's; it stays for somebody indoors (`HomeTestEntry`). All five steps were done from the top step at the three homes.
 
-**On main, not in Studio yet (2027-01-02, QA's last pass):** riding in to Skip's, a bike can park right beside him, and its "Ride" button then took the place of "Let Skip out" (Roblox shows one button for a key).
-The player's own parked bike now keeps that button off beside a dog with something left to do; the HUD's Ride button works all the while (`DogVisitController`). To play once by bike at Skip's.
+**And the bike at Skip's (2027-01-02, QA's last pass; in Studio and played the same night):** riding in to Skip's, a bike can park right beside him, and its "Ride" button then took the place of "Let Skip out" (Roblox shows one button for a key).
+The player's own parked bike now keeps that button off beside a dog with something left to do; the HUD's Ride button works all the while (`DogVisitController`). Six rides in, the bike parked 0.4 to 2.0 studs from him: his button shows each time, and Ride is back after the last throw and after Quit.
 
 **Not checked in Studio:** a rider going round the closed lane's cones, Dog Visits by bike, two players at once, a real phone.
 
