@@ -90,9 +90,9 @@ local L = {
 	brick = look(156, 74, 58, M.Brick), brickDark = look(122, 54, 40, M.Brick),
 	stone = look(214, 206, 190, M.Limestone), stoneDark = look(179, 168, 143, M.Limestone),
 	green = look(47, 74, 58), greenDark = look(37, 57, 46), gold = look(217, 180, 90),
-	-- (the bakery's. Ready for Julie's yes, not used yet: a warmer cream, rgb(250, 222, 168): beside today's on the shaded
-	-- front in Studio, today's reads a cool grey and this the warmest and least green of four tried, 2027-01-01)
-	cream = look(239, 227, 198, M.Plaster), white = look(246, 244, 238), blue = look(134, 169, 196), navy = look(43, 63, 92),
+	-- (the bakery's: the warmer cream, Julie's pick, "i like the khaki look" (APPROVALS_2027-01-01 item 13), in place of
+	-- (239, 227, 198), which read a cool grey on the shaded front)
+	cream = look(250, 222, 168, M.Plaster), white = look(246, 244, 238), blue = look(134, 169, 196), navy = look(43, 63, 92),
 	ochre = look(211, 151, 95, M.Plaster), travertine = look(232, 210, 180, M.Limestone), tiles = look(166, 83, 58, M.ClayRoofTiles),
 	terracotta = look(166, 83, 58), shutter = look(65, 96, 63), slat = look(47, 74, 46), bracket = look(90, 58, 42, M.Wood),
 	charBrick = look(77, 63, 58, M.Brick), archBrick = look(106, 86, 80, M.Brick), granite = look(59, 60, 66, M.Granite),
