@@ -59,4 +59,6 @@ Julie, in one message: **"yes to 8,000 xp and level 16 pay by the time. and i li
    - How Executive Development carries it out: when the employee finishes their extra job, the player gets all of that job's listed XP, the same as if they had done it themself. The pay is still split 25% and 75%.
    - Unchanged: the player's own jobs give full XP, with or without the helper. Skill, stars, tips, weekly goals and job counts still come only from the player's own work.
 
+12. **Piazza Kitchen's pizza oven: A.** Julie, on the pictures of both: **"i like oven a"**. That is `PizzaOvenSmoothPartsCandidate`: a smooth matte terracotta dome, pale shelf, brick base with logs, black flue, made from parts, nothing uploaded. World puts it in its place in the kitchen. B isn't used. This settles items 5 above and 19 of APPROVALS_2026-12-31.
+
 **Being settled with Julie, not approved yet:** the XP each level needs after 16. Her words: "We can startincreasing the XP to 3000 between levels then 6000 the more employees you have".
