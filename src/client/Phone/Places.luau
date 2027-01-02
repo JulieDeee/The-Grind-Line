@@ -80,9 +80,15 @@ function Places.nameOf(districts: any, id: string): string
 end
 
 -- A customer's place with its district ("3 Birch Ct · Maplewood"), once: "Maplewood Park" already
--- says it.
-function Places.line(place: string, district: string): string
-	return if string.find(place, district, 1, true) then place else `{place} · {district}`
+-- says it. With `districts` a place that names any of them is left as it is: a job can be in another
+-- district than its customer's (Ms. Parker's wedding is at Maplewood's Community Center).
+function Places.line(place: string, district: string, districts: any?): string
+	local named = string.find(place, district, 1, true) ~= nil
+	local known: any = districts or {}
+	for _, id in ordered(known) do
+		named = named or string.find(place, known[id].name, 1, true) ~= nil
+	end
+	return if named then place else `{place} · {district}`
 end
 
 -- The Grind Line with no calls yet: the player's district, and which levels' jobs can call
