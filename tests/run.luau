@@ -13333,7 +13333,7 @@ test("home buying: the server's answers, the Wallet's lines and the medal", func
 		eq(`{m.homes[1].id} {m.homes[4].id}`, `{A3} {A2}`, "the quiet addresses first")
 		eq(`{m.homes[4].quiet} {m.homes[1].quiet}`, "false true", "somebody lives in A2")
 		eq(`{m.homes[4].name}, {m.homes[4].place}, {m.homes[4].floor}, {m.homes[4].price}`, "Condo A2, Linden Court Apartments, 2nd floor, 20000", "its card")
-		eq(`{m.homes[4].fits} of {m.homes[4].pieces}`, "2 of 3", "the sofa and the TV; no wall place is approved yet")
+		eq(`{m.homes[4].fits} of {m.homes[4].pieces}`, "3 of 3", "the sofa, the TV and the print: its wall places are approved (Julie, 2027-01-01)")
 		eq(`{m.later[1].group} {m.later[1].level} {m.later[2].group} {m.later[2].level}`, "Townhome 18 House 20", "later")
 		eq(m.lockwood.canCall, false, "he hasn't called")
 		eq(`{m.missing[1].kind} {m.missing[1].price} {#m.missing}`, "Bed 250 1", "no bed yet, and what one costs")
@@ -13354,7 +13354,7 @@ test("home buying: the server's answers, the Wallet's lines and the medal", func
 		server.metrics = {}
 		local r = deal("Buy", { home = A2, price = 20000 })
 		eq(r.ok, true, r.message)
-		eq(`{r.paid} {r.value} {r.from} {r.fits} {r.pieces} {r.medal}`, `20000 0 {STUDIO} 2 3 true`, "for Welcome home and Moving in")
+		eq(`{r.paid} {r.value} {r.from} {r.fits} {r.pieces} {r.medal}`, `20000 0 {STUDIO} 3 3 true`, "for Welcome home and Moving in")
 		eq(server.data.Cash, 4300, "paid")
 		eq(server.data.Stats.LifetimeEarnings, 123, "earnings untouched")
 		local line = server.data.Bank.Transactions[1]
@@ -13367,7 +13367,8 @@ test("home buying: the server's answers, the Wallet's lines and the medal", func
 		eq(deal("Live", { home = A2 }).ok, true, "live here")
 		eq(`{server.sent.current} {server.sent.homes[STUDIO].spots.Sofa}`, `{A2} UrbanLivingSofa`, "the sofa is still in the studio")
 		local b = deal("Bring", { home = A2, from = STUDIO })
-		eq(`{b.ok} {b.moved} {b.pieces}`, "true 2 3", "brought")
+		eq(`{b.ok} {b.moved} {b.pieces}`, "true 3 3", "brought")
+		eq(server.sent.decor["Living.Picture1"], "UrbanLivingSkylinePrint", "the print on its first wall")
 		eq(server.sent.spots["Living.Sofa"], "UrbanLivingSofa", "it's in the new living room")
 		eq(deal("Live", { home = A4 }).reason, "NotYours", "not theirs")
 		-- painting

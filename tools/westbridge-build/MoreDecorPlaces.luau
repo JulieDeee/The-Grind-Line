@@ -1,5 +1,5 @@
--- More decorating places that would fit in flat A2 (plan AP1), for Julie's visit. IDEAS ONLY: nothing
--- here is in HomePlans, and nothing reads this file. docs/world/FLAT_A_MORE_PLACES.md is the list in words.
+-- More decorating places that would fit in condo A2 (plan AP1), beside the twelve Julie approved on 2027-01-01,
+-- which are in HomePlans (ideas 1, 2, 3, 4, 8 and 12 were six of them). IDEAS ONLY: nothing reads this file. docs/world/FLAT_A_MORE_PLACES.md is the list in words.
 --   lune run tools/westbridge-build/MoreDecorPlaces.luau [drawing.svg]
 -- In the plan drawings' terms: lx across from the end wall, lz back from the front wall's outer face.
 -- Checks every idea against HomePlans: on a solid wall, off the doors and their open leaves, the
@@ -13,25 +13,19 @@ local W, D = plan.width, plan.depth
 -- Pictures: any frame fits (4.5 wide, 4 high). `on` the wall's plane, `at` along it, `up` its middle.
 -- `moves`: an existing place that would shift for it, and to where.
 local IDEAS = {
-	{ n = 1, room = "Living", what = "Rug, under the sofa and TV", flat = true, r = { 1.2, 13.2, 2.2, 13.2 } },
-	{ n = 2, room = "Living", what = "Armchair, by the front window", r = { 19, 23, 1.2, 5.2 }, tall = 3.45, low = true },
-	{ n = 3, room = "Living", what = "Bookshelf, beside the TV", r = { 11, 15.4, 14.1, 15.6 }, tall = 8.6, moves = "Living.Picture1", to = { 18.2, 15.6 } },
-	{ n = 4, room = "Living", what = "Floor lamp, end of the TV wall", r = { 21.4, 23.8, 13.1, 15.5 }, tall = 7.2 },
 	{ n = 5, room = "Living", what = "Second picture, dining end, left", way = "right", on = 23.6, at = 30.9, up = 6.5, moves = "Living.Picture2", to = { 23.6, 25.9 } },
 	{ n = 6, room = "Living", what = "Second picture, dining end, right", way = "left", on = 36, at = 30.9, up = 6.5, moves = "Living.Picture3", to = { 36, 25.9 } },
 	{ n = 7, room = "Living", what = "Centerpiece on the dining table", top = "DiningTable" },
-	{ n = 8, room = "Bedroom1", what = "Picture over the chest", way = "right", on = 1, at = 21.3, up = 8.6 },
 	{ n = 9, room = "Bedroom1", what = "Picture beside the bed", way = "left", on = 14, at = 28, up = 7.5 },
 	{ n = 10, room = "Bedroom1", what = "Picture over the dressing table", way = "back", on = 16, at = 7.9, up = 7 },
 	{ n = 11, room = "Bedroom1", what = "Rug, under the bed", flat = true, r = { 1.5, 13.5, 22.4, 33.4 } },
-	{ n = 12, room = "Bathroom", what = "Picture facing the basin", way = "left", on = 23.2, at = 29, up = 7 },
 	{ n = 13, room = "Living", what = "Floor plant, dining corner (new)", r = { 33.4, 35.8, 33.4, 35.8 }, tall = 6, new = true },
 	{ n = 14, room = "Bedroom1", what = "Floor plant, by the bed (new)", r = { 1, 3.1, 33.6, 35.7 }, tall = 5, new = true },
 }
 -- the room doors' leaves, open (Residential.luau, roomDoor): lx0, lx1, lz0, lz1
 local LEAVES = { Bedroom1 = { 10.6, 14, 16.9, 17.3 }, Bathroom = { 22.4, 22.8, 21.8, 25.2 } }
 -- how high each piece reaches, the tallest of the three looks (Props) and the samples; a picture hangs above it
-local TOPS = { Sofa = 4.2, TV = 6.2, Bed = 6.5, SideTable = 4.6, Wardrobe1 = 8.4, Wardrobe2 = 8.4, DressingTable = 3.6, Chest = 5.6, DiningTable = 3.4, Basin = 7.4, Toilet = 3, Bath = 2 }
+local TOPS = { Sofa = 4.2, TV = 6.2, Bed = 6.5, SideTable = 4.6, Wardrobe1 = 8.4, Wardrobe2 = 8.4, DressingTable = 3.6, Chest = 5.6, DiningTable = 3.4, Basin = 7.4, Toilet = 3, Bath = 2, Armchair = 3.45, Bookshelf = 8.6, FloorLamp = 7.2 }
 
 local WAY = { front = { 0, 1 }, back = { 0, -1 }, left = { -1, 0 }, right = { 1, 0 } }
 local checks, bad = 0, {}
@@ -97,7 +91,7 @@ for k, p in pictures do
 		for _, g in list do
 			local b = box(g)
 			if g.id == "Bed" and p.fx ~= 0 then b.z1 = b.z0 + 1.5 end -- beside a bed, only the headboard is tall
-			if besideWall(p, b, 1) then check((TOPS[g.id] or 99) <= p.up - 2, `{p.name}: behind {g.id}`) end
+			if g.kind ~= "Rug" and besideWall(p, b, 1) then check((TOPS[g.id] or 99) <= p.up - 2, `{p.name}: behind {g.id}`) end
 		end
 	end
 	for _, i in IDEAS do
@@ -123,7 +117,7 @@ for k, i in IDEAS do
 			for _, list in { room.sets, room.spots, room.clear } do
 				for _, g in list do
 					local other = if g.w then box(g) else g
-					check(shared(r, other) < 0.001, `idea {i.n}: on {g.id or g.name}`)
+					check(g.kind == "Rug" or shared(r, other) < 0.001, `idea {i.n}: on {g.id or g.name}`)
 				end
 			end
 			for j = k + 1, #IDEAS do
@@ -158,7 +152,7 @@ if out then
 	swap('width="1060" height="830"', 'width="1160" height="830"')
 	swap('<rect width="1060"', '<rect width="1160"')
 	swap("Block A's flat: every room and place, from HomePlans", "Condo A2: where more decorating places would fit")
-	swap("The balcony side at the top, studs. Drawn from the list itself, at sheet 31's scale.", "The balcony side is at the top. Purple squares are the six places it has now. Orange numbers are ideas; nothing is decided or built.")
+	swap("The balcony side at the top, studs. Drawn from the list itself, at sheet 31's scale.", "The balcony side is at the top. Purple squares are the places it has now. Orange numbers are ideas; nothing is decided or built.")
 	swap("a new place, still to be checked and shown (dots: pictures)", "a place it has now (squares: pictures and the chest top)")
 	local add = {}
 	local function px(lx) return 80 + lx * 15 end
@@ -172,7 +166,7 @@ if out then
 			local r = idea.r
 			table.insert(add, `<rect x="{px(r[1])}" y="{py(r[3])}" width="{(r[2] - r[1]) * 15}" height="{(r[4] - r[3]) * 15}" fill="#d9541e" fill-opacity="{if idea.flat then 0.07 else 0.3}" stroke="#d9541e" stroke-width="2" {if idea.flat then 'stroke-dasharray="7 4"' else ""}/>`)
 			x, y = px((r[1] + r[2]) / 2), py((r[3] + r[4]) / 2)
-			if idea.n == 1 then x, y = px(9.5), py(8.4) elseif idea.n == 11 then x, y = px(4.4), py(29) end
+			if idea.n == 11 then x, y = px(4.4), py(29) end
 		elseif idea.top then
 			x, y = px(29.8), py(28) - 9
 		else

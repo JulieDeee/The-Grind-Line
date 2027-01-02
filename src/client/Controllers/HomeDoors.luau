@@ -8,6 +8,9 @@
 --
 --   HomeDoors.setVisit(homeId?)  the home for sale they're looking round now; nil when the visit is over
 --
+-- While a door is theirs, the gold trail may lead through it shut, as it does through every working door
+-- (DoorService marks those for everyone; these only count on this screen).
+--
 -- When a visit ends while they're still inside, its doors stay theirs until they're out, so nobody is ever
 -- shut in, and no door shuts on somebody standing in it.
 --
@@ -44,6 +47,7 @@ type Found = {
 	changes: () -> { Change }, -- what opening it changes, from where its pieces stand shut
 	make: (() -> { Instance })?, -- what an open door adds on this screen (the balcony door's leaves)
 	guard: (() -> { Instance })?, -- the clear walls on a balcony's rail, there as long as the prompt is
+	way: { BasePart }?, -- what the trail to the home goes through while the door is shut
 }
 type Door = {
 	homeId: string,
@@ -52,6 +56,7 @@ type Door = {
 	saved: { [BasePart]: Saved }?, -- while open: each changed part as it was
 	made: { Instance }?,
 	guard: { Instance }?,
+	way: { Instance }?, -- the trail's marks
 }
 
 local player = Players.LocalPlayer
@@ -137,6 +142,7 @@ local FIND: { [string]: (Instance) -> Found? } = {
 		return {
 			anchor = slab,
 			offset = Vector3.zero,
+			way = partsOf({ model }),
 			changes = function()
 				local angle = model:GetAttribute("OpenAngle")
 				local h = pivot.CFrame
@@ -158,18 +164,22 @@ local FIND: { [string]: (Instance) -> Found? } = {
 			return nil
 		end
 		local sheet = glass :: BasePart
+		local function pieces(): { Instance }
+			local list: { Instance } = { sheet }
+			local core = sheet.Parent
+			for _, c in if core then core:GetChildren() else {} do
+				if c.Name == "EntranceFrame" or c.Name == "PullHandle" then
+					table.insert(list, c)
+				end
+			end
+			return list
+		end
 		return {
 			anchor = sheet,
 			offset = Vector3.new(0, 3.5 - sheet.Size.Y / 2, 0),
+			way = partsOf(pieces()),
 			changes = function()
-				local list: { Instance } = { sheet }
-				local core = sheet.Parent
-				for _, c in if core then core:GetChildren() else {} do
-					if c.Name == "EntranceFrame" or c.Name == "PullHandle" then
-						table.insert(list, c)
-					end
-				end
-				return cleared(list)
+				return cleared(pieces())
 			end,
 		}
 	end,
@@ -295,6 +305,7 @@ end
 local function takeDown(door: Door)
 	setOpen(door, false)
 	clear(door.guard)
+	clear(door.way)
 	if door.prompt then
 		local attachment = door.prompt.Parent
 		door.prompt:Destroy()
@@ -302,7 +313,7 @@ local function takeDown(door: Door)
 			attachment:Destroy()
 		end
 	end
-	door.found, door.prompt, door.guard = nil, nil, nil
+	door.found, door.prompt, door.guard, door.way = nil, nil, nil, nil
 end
 
 local function setUp(door: Door, found: Found, words: string)
@@ -318,6 +329,15 @@ local function setUp(door: Door, found: Found, words: string)
 	prompt.Parent = attachment
 	door.found, door.prompt = found, prompt
 	door.guard = if found.guard then found.guard() else nil
+	local way: { Instance } = {}
+	for _, p in found.way or {} do -- (it only counts inside each part: DoorService)
+		local through = Instance.new("PathfindingModifier")
+		through.PassThrough = true
+		through.Label = "Door"
+		through.Parent = p
+		table.insert(way, through)
+	end
+	door.way = way
 	prompt.Triggered:Connect(function()
 		if door.prompt == prompt then
 			setOpen(door, door.saved == nil)
