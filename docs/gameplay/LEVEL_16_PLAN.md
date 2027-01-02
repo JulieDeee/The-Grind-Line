@@ -173,4 +173,17 @@ paid what was approved then. **Julie, the same day: the pay by the time, the las
 pointed at the wall. The trail is told both now (`Config/Porches` ROOMS, `Util/GuideRoute`). Checked in Studio with the job on, in and out, and the live Level 15 lobby job is led by the side door as before. The lobby's
 other doorway, to the test room, has the same fault and is left alone: the lobby job's time was taken with the way round. It wants the same entry when Level 17's Test Room job goes in.
 
+**Since then, 2027-01-02 (in Studio, still switched off):** at the three Willow Crescent homes the guide stops on the top step, where the dog's button shows (`Config/DogVisits`, QA's finding). At 1 Willow Crescent
+the testers' own door button is off while the visits are on, because it took the place of Pearl's; it stays for somebody indoors (`HomeTestEntry`). All five steps were done from the top step at the three homes.
+
 **Not checked in Studio:** a rider going round the closed lane's cones, Dog Visits by bike, two players at once, a real phone.
+
+## 9. Opening Level 16 (on Julie's word only)
+
+- **In the game, one line:** `Levels.LEVEL_16 = true` in `Config/Levels`. No other script changes, and `HOMES_FOR_SALE` stays false: homes open later, with their own yes.
+- **In the tests, one line:** `OPEN` at the top of `tests/level16.luau`, which is there so that nobody opens it by accident. The rest of the suite passes with the switch off and on (2027-01-02).
+- **What a player sees on joining:**
+  - Somebody with 8,000 XP or more saved up at Level 15 is Level 16 at once. Anybody else sees the 8,000 to go instead of "MAX".
+  - The card says "LEVEL UP! Level 16", "Well done!" and "Keep working to grow your name.", and lists nothing: Level 16 brings only jobs, and jobs are never on the card.
+  - Its jobs come in by call, with the same split as Level 15 (about 9 in 10 from Westbridge).
+- **Checked for words, 2027-01-02:** no page says "coming soon" or stops at 15 because of Level 16, no shop item waits for it, and every job has its name, callers, lines and pictures.
