@@ -631,6 +631,130 @@ return function(T: { test: any, eq: any, measure: any })
 		eq(p.says("Contract finished!"), false, "once")
 	end)
 
+	test("company: with two contracts, one visit at a time, on the phone and at the desk", function()
+		local p, s = signed({ level = 19 })
+		for _ = 1, 3 do
+			visit(s)
+			other(s, 3)
+		end
+		p.catchUp()
+		p.start()
+		p.tap("See what's next")
+		-- the second customer is signed while the first one's visit is under way
+		p.tap("The new park")
+		p.tap("Sign")
+		eq(p.toast(), "Signed! Your first visit is ready.")
+		local first = next(s.company.contracts)
+		act(s, "Start", { contract = first })
+		s.update("State")
+		p.catchUp()
+		p.tap("The city's parks")
+		p.tap("Sign")
+		eq(p.toast(), "Signed!", "its visit can't begin yet")
+		local both, second = {}, nil
+		for id in s.company.contracts do
+			table.insert(both, id)
+			second = if id == first then second else id
+		end
+		eq(#both, 2)
+		local refused = s.act("Start", { contract = second })
+		eq(refused.message, "Finish this visit first", "the server's own words")
+		-- put aside, it still comes first
+		act(s, "Later")
+		s.update("State")
+		p.catchUp()
+		eq(p.says("Finish this visit first"), true, "on the other's card")
+		eq(p.can("Carry on") and not p.can("Start the visit"), true, "one button, for the one under way")
+		p.tap("Company")
+		eq(p.says("Your visit is waiting") and p.can("Carry on"), true)
+		atDesk(s, p, "Contracts")
+		eq(p.says("Your visit is waiting") and p.can("Carry on"), true, "the desk has the one under way")
+		p.tap("Later")
+		-- on another customer's job the other card says the same: that job's end wouldn't be enough
+		p.start()
+		p.tap("Contracts")
+		p.onJob({ npcId = "Dawson", jobId = "LawnMowing" })
+		eq(p.says("Finish this job first") and p.says("Finish this visit first"), true)
+		p.onJob(nil)
+		-- its last stop done: both wait for three jobs, and then either can begin
+		act(s, "Start", { contract = first })
+		repeat
+			s.finish()
+			s.follow()
+		until not s.job
+		p.catchUp()
+		eq(p.says("Finish this visit first") or p.can("Start the visit"), false)
+		eq(p.says("Ready after 3 more jobs"), true)
+		other(s, 3)
+		p.catchUp()
+		eq(p.can("Start the visit") and not p.says("Finish this visit first"), true)
+	end)
+
+	test("company: one signed at the desk during another's visit can't be started there", function()
+		local p, s = signed({ level = 19 })
+		for _ = 1, 3 do
+			visit(s)
+			other(s, 3)
+		end
+		atDesk(s, p, "Contracts")
+		p.tap("The city's parks")
+		-- (with that card still up, the other one is signed and begun)
+		for _, offer in s.view().company.offers do
+			if offer.name == "The new park" then
+				act(s, "Sign", { contract = offer.id })
+				act(s, "Start", { contract = offer.id })
+			end
+		end
+		s.update("State")
+		p.catchUp()
+		p.tap("Sign")
+		eq(p.says("Signed!") and not p.says("is ready"), true)
+		eq(p.can("Start the visit"), false, "the server would say no")
+		p.tap("OK")
+		eq(p.desk.Enabled, false)
+	end)
+
+	test("company: whichever contract is under way, the desk and the other's card go by it", function()
+		local function contract(id: string, begun: boolean): any
+			return {
+				id = id,
+				name = id,
+				npcId = "Langford",
+				visit = 1,
+				of = 3,
+				begun = begun,
+				stops = {},
+				pay = 1,
+			}
+		end
+		local t = {
+			cash = tostring,
+			face = function()
+				return { name = "Mr. Langford" }
+			end,
+		}
+		for begun = 0, 2 do
+			local company = { wait = 0, contracts = { contract("A", begun == 1), contract("B", begun == 2) } }
+			local under = CompanyPages.underWay(company :: any)
+			eq(if under then under.id else "", ({ "", "A", "B" })[begun + 1])
+			for i, c in company.contracts do
+				local says = CompanyPages.atDesk(company :: any, c :: any, t :: any, {}, {} :: any)
+				local buttons = {}
+				for _, b in says.buttons do
+					table.insert(buttons, b.text)
+				end
+				eq(
+					`{says.says}: {table.concat(buttons, ", ")}`,
+					if begun == 0
+						then "Visit 1 is ready: Later, Start the visit"
+						elseif i == begun then "Your visit is waiting: Later, Carry on"
+						else "Finish this visit first: OK",
+					`{c.id}, with {begun} under way`
+				)
+			end
+		end
+	end)
+
 	test("company: the contracts desk signs, starts, and lets them choose between two", function()
 		local p, s = phone()
 		atDesk(s, p, "Contracts")
@@ -946,6 +1070,19 @@ return function(T: { test: any, eq: any, measure: any })
 			p.tap("Team")
 			p.tap("Nora")
 			check(p, "one of them")
+			-- two customers, with the one's visit under way
+			act(s, "End", { contract = "FernwayProperties" })
+			for _ = 1, 2 do
+				act(s, "Sign", { contract = s.view().company.offers[1].id })
+			end
+			other(s, 3)
+			act(s, "Start", { contract = s.view().company.contracts[1].id })
+			s.update("State")
+			p.catchUp()
+			p.start()
+			p.tap("Contracts")
+			check(p, "two contracts")
+			eq(p.says("Finish this visit first"), true, `{shape[1]}: on the other's card`)
 			eq(seen > 20, true, `{shape[1]}: {seen} buttons`)
 		end
 	end)

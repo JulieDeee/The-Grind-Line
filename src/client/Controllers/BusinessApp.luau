@@ -507,10 +507,10 @@ BUILD.sign = function(page)
 		model = CompanyPages.sign(offer, tools, now(), {
 			back = back,
 			sign = function()
-				local wait = view.company.wait
+				local before = view.company
 				ask("Sign", { contract = offer.id }, function()
 					pages.tab, pages.stack = 2, {}
-					say(CompanyPages.signed(wait))
+					say(CompanyPages.signed(before))
 				end)
 			end,
 		}),
@@ -974,7 +974,7 @@ DESKS.Contracts = function(card, company)
 		return note(card, "Contracts", "Register your company first, at the registration desk", true)
 	end
 	local low = (deskGui :: ScreenGui).AbsoluteSize.Y < BusinessView.LOW
-	local contract, offer = company.contracts[1], card.offer
+	local contract, offer = CompanyPages.underWay(company) or company.contracts[1], card.offer
 	if offer and (card.signed or offerOf(offer.id)) then
 		return "sign",
 			CompanyPages.offered(
@@ -990,9 +990,10 @@ DESKS.Contracts = function(card, company)
 						end)
 					end,
 					sign = function()
-						local wait = company.wait
+						local before = company
 						ask("Sign", { contract = offer.id }, function()
-							card.signed, card.ready = CompanyPages.signed(wait), wait == 0
+							card.signed = CompanyPages.signed(before)
+							card.ready = before.wait == 0 and not CompanyPages.underWay(before)
 						end, function(message)
 							card.signed, card.ready = message, nil
 						end)

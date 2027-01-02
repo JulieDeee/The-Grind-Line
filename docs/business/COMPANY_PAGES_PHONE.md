@@ -60,6 +60,9 @@ Department 12's, on sheet 10 where they have a card. Julie sees them with the re
   "Between contracts", "Your company's kind is Property Care now".
 - **Two contracts offered:** "Two to choose from", "Which one would you like to look at?", "From", "Look at it".
 - **At the contracts desk with one open:** "Visit 1 is ready", "Visit 2 after 3 more jobs", "This visit", "Later", "OK".
+- **Two contracts open, from Level 19 (2027-01-02):** one visit at a time (Executive Development). While one's is under way, put aside too, the
+  other's card says "Finish this visit first" in the button's place, the server's own words. The desk shows the one under way. A contract
+  signed meanwhile gets "Signed!" alone, since its first visit isn't ready yet.
 - **Before there's a company:** "Register your company first, at the registration desk", "You already have a unit".
 - **While something happens:** "Checking the name…", "One moment…", "The next stop comes up in a moment.", "Finish this job first",
   "Signed! Ready after 3 more jobs.", "Follow the gold trail to the Enterprise Center".

@@ -566,9 +566,25 @@ local function dots(wait: number, says: string): any
 	return { done = of - wait, of = of, says = says }
 end
 
--- How a contract's visit stands: "Begun", "Ready" or "Wait"; and its button.
+-- The contract whose visit is under way, put aside too. Only one is, whoever it's for, so with two contracts (from
+-- Level 19) the other's can't begin meanwhile (Executive Development, 2027-01-02).
+function CompanyPages.underWay(company: Company): Contract?
+	for _, c in company.contracts do
+		if c.begun then
+			return c
+		end
+	end
+	return nil
+end
+local FIRST = "Finish this visit first"
+
+-- How a contract's visit stands: "Begun", "Other" (another's is under way), "Wait" or "Ready"; and its button.
 local function standing(company: Company, c: Contract): string
-	return if c.begun then "Begun" elseif company.wait > 0 then "Wait" else "Ready"
+	return if c.begun
+		then "Begun"
+		elseif CompanyPages.underWay(company) then "Other"
+		elseif company.wait > 0 then "Wait"
+		else "Ready"
 end
 local GO = { Begun = "Carry on", Ready = "Start the visit" }
 
@@ -647,6 +663,8 @@ function CompanyPages.contract(
 	}
 	if how == "Wait" then
 		open.waits = dots(company.wait, CompanyPages.readyAfter(company.wait))
+	elseif how == "Other" then
+		open.note = FIRST
 	else
 		open.buttons, open.note = goButtons(c, how, now, on)
 	end
@@ -749,10 +767,11 @@ function CompanyPages.sign(offer: Offer, t: Tools, now: Now, on: { sign: Fn, bac
 	}
 end
 
--- After signing: "Signed! Your first visit is ready."
-function CompanyPages.signed(wait: number): string
-	return if wait > 0
-		then `Signed! {CompanyPages.readyAfter(wait)}.`
+-- After signing: "Signed! Your first visit is ready." (`before`: the company as it was.)
+function CompanyPages.signed(before: Company): string
+	return if CompanyPages.underWay(before)
+		then "Signed!" -- (not ready yet: its card says why)
+		elseif before.wait > 0 then `Signed! {CompanyPages.readyAfter(before.wait)}.`
 		else "Signed! Your first visit is ready."
 end
 
@@ -820,7 +839,7 @@ function CompanyPages.atDesk(
 ): any
 	local how = standing(company, c)
 	local buttons
-	if how == "Wait" or now.onJob or c.next then
+	if not GO[how] or now.onJob or c.next then
 		buttons = { deskButton("Close", "OK", true, on.close) }
 	else
 		buttons = {
@@ -838,6 +857,7 @@ function CompanyPages.atDesk(
 		face = t.face(c.npcId),
 		says = if how == "Wait"
 			then `Visit {c.visit} {moreJobs(company.wait)}`
+			elseif how == "Other" then FIRST
 			elseif how == "Begun" then "Your visit is waiting"
 			else `Visit {c.visit} is ready`,
 		lines = { visitLine(c) },
@@ -1194,17 +1214,14 @@ function CompanyPages.person(view: View, id: string, t: Tools, onLetGo: (name: s
 	if not one then
 		return nil
 	end
-	local name, busy = one.name, false
-	for _, c in (view.company :: Company).contracts do
-		busy = busy or c.begun
-	end
+	local name, busy = one.name, CompanyPages.underWay(view.company :: Company) ~= nil
 	return {
 		who = { face = personFace(one), title = name, line = record(view, one, t) },
 		small = {
 			{
 				name = "LetGo",
 				what = `Let {name} go`,
-				line = if busy then "Finish this visit first" else nil,
+				line = if busy then FIRST else nil,
 				onTap = if busy
 					then nil
 					else function()
