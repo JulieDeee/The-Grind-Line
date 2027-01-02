@@ -1398,6 +1398,44 @@ return function(T: { test: any, eq: any, measure: any })
 		eq(seen, #t.people)
 	end)
 
+	test(
+		"company: the two lines at a visit's end fit every screen, for every job they could be given",
+		function()
+			local Companies = require("../src/shared/Config/Companies")
+			local Jobs = require("../src/shared/Config/Jobs")
+			for _, screen in { { 1280, 662 }, { 667, 317 }, { 568, 262 }, { 375, 609 }, { 320, 510 } } do
+				local hud = jobHud({
+					screen = { width = screen[1], height = screen[2] },
+					touch = screen[1] < 1000,
+					measure = measure,
+					config = function(folder: string, module: string): any
+						return (require :: any)(`../src/shared/{folder}/{module}`)
+					end,
+				})
+				local toast = hud.find("Toast")
+				local zoom = toast.Parent:FindFirstChildOfClass("UIScale").Scale
+				hud.say("Signed! Your first visit is ready.")
+				eq(toast.Size.Y.Offset, 40, "one line is as it was")
+				local widest, which = 0, ""
+				for id, job in Jobs :: any do
+					if Companies.kindOf(id) then
+						local wide = measure(`Nora finished {job.displayName}`, toast.TextSize, true)
+						if wide > widest then
+							widest, which = wide, job.displayName
+						end
+					end
+				end
+				hud.say(`Nora finished {which}\n$210 for the company  ·  +205 XP`)
+				eq(
+					toast.Visible and toast.Size.Y.Offset >= 2 * toast.TextSize * 1.2 + 16,
+					true,
+					"two lines tall"
+				)
+				eq((widest + 36) * zoom <= screen[1], true, `{which} on {screen[1]}: {(widest + 36) * zoom}`)
+			end
+		end
+	)
+
 	test("company: no price, level, pay or district is written in its files", function()
 		for _, file in
 			{ "shared/Util/CompanyPages", "client/Phone/BusinessView", "client/Controllers/BusinessApp" }

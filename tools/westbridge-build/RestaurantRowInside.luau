@@ -11,7 +11,7 @@
 --     top of its box, so the tills, the espresso machine, the cases, the taps and the grill's glass guard stand outside
 --     it, in Front. Chairs and stools walk-through. Nothing solid over a seat or a table under 5 studs up: the pendants
 --     are walk-through too, and hang 5 or more over the tables.
---   Lights: within the plan's counts (8, 10, 11 until the oven comes, 12), none casting shadows.
+--   Lights: within the plan's counts (8, 10, 12 with the oven's, 12), none casting shadows.
 --   No Metal (it reads brass on phones), no Fabric, no inside glass named Glass or TransomGlass.
 --   Washroom doors work (DoorService) and swing out into the room they open from; one wide open stall, no stall door,
 --     with the Travel Center's unseen guards and camera zone (Julie, 2026-12-25). Staff doorways are open under a header
@@ -171,8 +171,11 @@ local L = {
 	greenGlass = look(58, 122, 84, M.Glass, { transparency = 0.15, collide = false, shadow = false }),
 	cup = look(248, 247, 243, M.SmoothPlastic, FINE), smoked = look(62, 52, 46, M.SmoothPlastic, { transparency = 0.3, collide = false, shadow = false }),
 	sideTable = look(150, 108, 70, M.Wood, FINE), print = look(240, 238, 232, M.SmoothPlastic, FINE),
-	-- Buttercup Bakery: whitewash, powder-blue panelling, white beadboard, butcher block, the butter-yellow flap
-	white = look(246, 244, 238), beadboard = look(246, 244, 238, M.WoodPlanks), powder = look(178, 201, 218, M.WoodPlanks),
+	-- Buttercup Bakery: whitewash, powder-blue panelling, white beadboard, butcher block, the butter-yellow flap. The
+	-- beadboard and panelling are painted boards, their beads thin strips (beadRow): Roblox's WoodPlanks drew them as
+	-- rough grey weathered planks with nails (Executive Development, 2027-01-01)
+	white = look(246, 244, 238), beadboard = look(246, 244, 238), powder = look(178, 201, 218),
+	beadLine = look(216, 213, 204, M.SmoothPlastic, FINE), powderLine = look(150, 174, 194, M.SmoothPlastic, FINE),
 	butcher = look(190, 146, 96, M.Wood), butter = look(244, 210, 104), enamel = look(246, 246, 242, M.SmoothPlastic, FINE),
 	rackWood = look(176, 134, 88, M.Wood), oakTop = look(200, 164, 112, M.Wood),
 	bakeGlass = look(200, 214, 220, M.Glass, { transparency = 0.6, reflectance = 0.08 }),
@@ -277,6 +280,14 @@ local function inR(m, name, r, front, d0, d1, s0, s1, y0, y1, lk)
 	if front == "S" then return R(m, name, s0 or x0, z1 - d1, s1 or x1, z1 - d0, y0, y1, lk) end
 	if front == "W" then return R(m, name, x0 + d0, s0 or z0, x0 + d1, s1 or z1, y0, y1, lk) end
 	return R(m, name, x1 - d1, s0 or z0, x1 - d0, s1 or z1, y0, y1, lk)
+end
+-- beadboard's beads: thin strips 0.03 proud of a face d in from r's `front`, about every 0.5 along a0..a1, y0..y1
+local function beadRow(m, r, front, d, a0, a1, y0, y1, lk)
+	local n = math.max(2, math.floor((a1 - a0) / 0.5 + 0.5))
+	for k = 1, n - 1 do
+		local s = a0 + k * (a1 - a0) / n
+		inR(m, "Bead", r, front, d - 0.03, d, s - 0.025, s + 0.025, y0, y1, lk)
+	end
 end
 local function depthOf(r, front) return if front == "N" or front == "S" then r[4] - r[2] else r[3] - r[1] end
 local function spanOf(r, front)
@@ -507,7 +518,8 @@ end
 -- A counter in r, its front (the side guests see) `front`: the body from the kick to under the top, a dark kick set in,
 -- the top (o.top thick, default 0.15) at FLOOR + high, its nose o.nose (0.12) over the body. o.band: a band across the
 -- front o.band[2]..o.band[3] below the top; o.panels: that many panels on the front (the grill bar's); o.gap: { s0, s1 },
--- a gap along it under the top (an under-counter fridge's), closed at the back. Everything inside r and under its top, so
+-- a gap along it under the top (an under-counter fridge's), closed at the back; o.beads: beadboard's beads on its front,
+-- in that look (a counter with no gap). Everything inside r and under its top, so
 -- a wiping job reads the top right.
 local function counter(parent, name, r, high, body, top, front, o)
 	o = o or {}
@@ -534,6 +546,7 @@ local function counter(parent, name, r, high, body, top, front, o)
 		inR(m, "Rail", r, front, nose - 0.05, nose, nil, nil, ytop - t - 0.2, ytop - t, lk)
 		inR(m, "Rail", r, front, nose - 0.05, nose, nil, nil, FLOOR + 0.35, FLOOR + 0.55, lk)
 	end
+	if o.beads and not o.gap then beadRow(m, r, front, nose, a0, a1, FLOOR + 0.35, ytop - t, o.beads) end
 	return m
 end
 -- a counter's end (or a short length of it): the body and a cap of the counter's top
@@ -557,12 +570,13 @@ local function flap(parent, r, high, doorLook, topLook)
 end
 -- The pastry case (Interior Design's: a glass case on a base, two lit shelves), its glass to the north: the base, the
 -- deck, glass all round (CaseGlass), a top, a glass shelf set back, lit strips under the top and the shelf (Neon, no
--- light); its goods on the deck in front and on the shelf behind
-local function pastryCase(parent, r, high, base, top, kinds, id)
+-- light); its goods on the deck in front and on the shelf behind; `beads`: beadboard's beads on the base, in that look
+local function pastryCase(parent, r, high, base, top, kinds, id, beads)
 	local m = WB.model(parent, "PastryCase")
 	local x0, z0, x1, z1 = r[1], r[2], r[3], r[4]
 	local deck, lid = FLOOR + 2.5, FLOOR + high
 	R(m, "Base", x0, z0 + 0.1, x1, z1, FLOOR + 0.35, deck, base)
+	if beads then beadRow(m, r, "N", 0.1, x0, x1, FLOOR + 0.35, deck, beads) end
 	R(m, "Kick", x0 + 0.1, z0 + 0.25, x1 - 0.1, z1, FLOOR, FLOOR + 0.35, L.kick)
 	R(m, "Deck", x0, z0, x1, z1, deck, deck + 0.1, top)
 	R(m, "CaseGlass", x0 + 0.1, z0 + 0.02, x1 - 0.1, z0 + 0.1, deck + 0.1, lid - 0.12, L.caseGlass)
@@ -890,6 +904,34 @@ local function cabinet(parent, name, r, high, front, o)
 	end
 	guard(m, "OverTop", r[1], r[2], r[3], r[4], top, CEIL)
 	return m
+end
+-- Piazza Kitchen's wood-fired oven (P16; Julie's A, APPROVALS_2027-01-01 item 12): the library's
+-- PizzaOvenSmoothPartsCandidate, made from parts (a matte clay dome and arch, a pale stone hearth, a brick base with its
+-- logs, a black flue), centred in its place with its mouth to the room, at its own size (6 x 7.5 x 6.15), as in her
+-- pictures. Solid. Its hearth is 3.35 up; from there to the ceiling an unseen guard over it all, so nobody climbs the
+-- dome or stands on the arch. Its flue painted black, rgb(36, 33, 31) matte (no Metal: it reads brass on phones; the
+-- grill's charcoal read brown on it in play). A warm light in its mouth,
+-- as the plan has it, casting no shadow.
+local OVEN, HEARTH = "PizzaOvenSmoothPartsCandidate", 3.35
+local function pizzaOven(parent, r)
+	local cx, cz = mid(r)
+	local oven = lib(parent, OVEN, V(cx, FLOOR, cz), N, nil, "solid", "P16")
+	if not oven then return nil end
+	oven.Name = "PizzaOven"
+	for _, d in oven:GetDescendants() do
+		if d:IsA("BasePart") and d.Material == M.Metal then
+			d.Color, d.Material, d.Reflectance = rgb(36, 33, 31), M.Plastic, 0
+		end
+	end
+	local box, size = oven:GetBoundingBox()
+	local c = box.Position
+	local x0, z0, x1, z1 = c.X - size.X / 2, c.Z - size.Z / 2, c.X + size.X / 2, c.Z + size.Z / 2
+	guard(oven, "ClimbGuard", x0, z0, x1, z1, FLOOR + HEARTH, CEIL)
+	-- the light: in the mouth (its floor at the hearth, 1.1 in from the front), under the arch's top
+	local glow = R(oven, "MouthGlow", cx - 0.1, z0 + 1.2, cx + 0.1, z0 + 1.4, FLOOR + HEARTH + 0.4, FLOOR + HEARTH + 0.6, GHOST)
+	glow.CanQuery = false
+	K.light(glow, nil, 1.4, 8, rgb(255, 150, 80))
+	return piece(oven, "P16")
 end
 -- A cold room (The Copper Spoon's walk-ins) in r against the back wall and the side wall: white panels on its north
 -- face (the door d0..d1 under a header) and on its open side `side` ("E" or "W"), its own lid at FLOOR + 9, strip
@@ -1251,6 +1293,8 @@ function PLACE.bakery(m)
 	for _, s in { { 70.5, 70.56, 70.6 }, { 109.44, 109.5, 109.4 } } do
 		R(wm, "Panelling", s[1], -904, s[2], -889, FLOOR, FLOOR + 3.4, with(L.powder, FINE))
 		R(wm, "PanelRail", math.min(s[1], s[3]), -904, math.max(s[2], s[3]), -889, FLOOR + 3.4, FLOOR + 3.55, with(L.white, FINE))
+		local f0 = if s[3] > s[2] then s[2] else s[1] - 0.03 -- (its face to the room)
+		beadRow(wm, { f0, -904, f0 + 0.03, -889 }, "W", 0.03, -904, -889, FLOOR, FLOOR + 3.4, L.powderLine)
 	end
 	local fl = WB.model(m, "Floors")
 	checks(fl, 70.5, -904, 109.5, -889, 15, 6, L.check)
@@ -1259,8 +1303,8 @@ function PLACE.bakery(m)
 	patch(fl, 101.15, -878.85, 109.5, -873, L.whiteTile)
 
 	local g = WB.model(m, "Guests")
-	for _, id in { "B1", "B2" } do piece(counter(g, "Display", AT[id], 2.6, L.beadboard, L.butcher, "S"), id) end
-	for _, id in { "B6", "B8" } do piece(counter(g, "Counter", AT[id], 3.4, L.beadboard, L.butcher, "N"), id) end
+	for _, id in { "B1", "B2" } do piece(counter(g, "Display", AT[id], 2.6, L.beadboard, L.butcher, "S", { beads = L.beadLine }), id) end
+	for _, id in { "B6", "B8" } do piece(counter(g, "Counter", AT[id], 3.4, L.beadboard, L.butcher, "N", { beads = L.beadLine }), id) end
 
 	local f = WB.model(m, "Front")
 	-- the window displays' goods on their other 13: their ends by the front door stay bare, full depth (Gameplay's yes)
@@ -1278,10 +1322,10 @@ function PLACE.bakery(m)
 	local b4 = piece(WB.model(f, "CakeDisplay"), "B4")
 	local _, t4, fp4 = libIn(b4, "CateringDisplay", AT.B4, N, 4.5, "solid", "B4")
 	guard(b4, "OverTop", fp4[1], fp4[2], fp4[3], fp4[4], t4, CEIL)
-	piece(pastryCase(f, AT.B5, 4.4, L.powder, L.white, { "CateringMacarons", "CateringCupcakes" }, "B5"), "B5")
+	piece(pastryCase(f, AT.B5, 4.4, L.powder, L.white, { "CateringMacarons", "CateringCupcakes" }, "B5", L.powderLine), "B5")
 	-- the till at the back of its counter, so the front stays bare for wiping
 	piece(lib(f, "TCPosTerminal", V(88.7, FLOOR + 3.4, -894.55), S, { most = V(1.0, 1.2, 0.9) }, "tiny", "B6"), "B6")
-	piece(pastryCase(f, AT.B7, 4.4, L.powder, L.white, { "BakeryRollTray", "CateringCakeSmall" }, "B7"), "B7")
+	piece(pastryCase(f, AT.B7, 4.4, L.powder, L.white, { "BakeryRollTray", "CateringCakeSmall" }, "B7", L.powderLine), "B7")
 	-- the wrapping counter's paper bags, scale and buttercup-yellow cake boxes, all at its back
 	local wrap = piece(WB.model(f, "Wrapping"), "B8")
 	-- (a pile of flat paper bags and one standing open, printed in butter yellow, in place of one kraft block:
@@ -1404,8 +1448,7 @@ function PLACE.trattoria(m)
 	for _, x in { 125.5, 134.5 } do pendant(f, x, -884.75, FLOOR + 7.95, "clay") end
 
 	local k = WB.model(m, "Kitchen")
-	-- the oven's place, kept clear until Julie's yes to its pictures (its light waits with it)
-	piece(piecePlace(k, "PizzaOven", V(126.5, FLOOR, -876.0), N), "P16")
+	pizzaOven(k, AT.P16) -- Julie's A (APPROVALS_2027-01-01 item 12), with the light in its mouth
 	piece(walkIn(k, AT.P17, "E", 111.5, 115.5, STOCK.cold), "P17")
 	local p18 = piece(WB.model(k, "RangeAndHood"), "P18")
 	libIn(p18, "CateringRange", AT.P18, N, 3.6, "solid", "P18", { against = true })

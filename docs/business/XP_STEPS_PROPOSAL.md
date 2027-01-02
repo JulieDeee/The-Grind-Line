@@ -56,12 +56,30 @@ That's the point of it, and it's why section 4 keeps an eye on that step.
 
 | What | Changes XP an hour? |
 |---|---|
-| **Regular customers and two contracts at once (19)** | **No.** There's one wait for the whole company: one visit after three other jobs, whichever contract it's for. It gives more choice, not more visits |
+| **Regular customers and two contracts at once (19)** | **Not by the plan,** which says the pace stays one visit after three jobs. **But as built, yes:** see below |
 | **Car Care (18)** | It's in the rates: the highest of the four kinds, by about 3% |
 | **New jobs at 17 to 19,** Restaurant Row's too | They're in the rates. XP goes by the job's time, so new jobs hardly move it |
 | **Homes, the unit, the name** | No |
 | **The truck and the moped (20)** | **They would, once they can be driven.** Neither can yet, and neither has a price. Every 10 seconds less between jobs is about 4% more XP an hour, for everybody who has one. By the rule they'd then count at 20 |
 | **Whole properties more often (Landscaping Level 8)** | Not by level. It's there from 15 on, and it's in the sums as 1 call in 10 |
+
+**Two contracts at once, as built (corrected 2027-01-02; Gameplay found it).** I had said this changes nothing. But a visit that has begun doesn't wait any more, and the wait is set to 3 jobs again when a visit ends. So a player with two
+contracts can begin both visits, finish both, and then do three jobs instead of six. At 95 seconds between jobs:
+
+| | One visit at a time (the plan, and every figure on this page) | Both begun together |
+|---|---|---|
+| Visits an hour | 2.8 to 2.9 | 4.0 to 4.4 |
+| XP an hour at 19, one employee | 3,990 to 4,100 | 4,360 to 4,460 (+9%) |
+| XP an hour at 20, two employees | 4,520 to 4,620 | 5,130 to 5,240 (+13%) |
+| 19 to 20 (meant: 3½ hours) | 3.4 to 3.5 | 3.1 to 3.2 |
+| 20 to 21 (meant: 3¾ hours) | 3.7 to 3.8 | 3.2 to 3.3 |
+| The owner's own cash over players today | +4% to +9% | +6% to +13% |
+| Cash an hour from each employee | $500 to $560 | $740 to $840 |
+
+- **Not every kind can do it:** Cleaning has one customer from 19 and Property Care one at 20. So it would also make the kinds unequal.
+- **My recommendation: a second visit can't begin while one is under way.** That's the pace the plan already has, every figure here stands, and the player still chooses which customer comes next.
+- **The other way, waits that add up,** gives the same pace, but the phone would say "6 more jobs" after two visits, and that feels like a punishment for having two customers.
+- Executive Development decides; nothing is changed yet. From `tools/economy/contracts/run.luau --pairs`.
 
 ## 4. What I advised
 

@@ -427,16 +427,18 @@ end
 
 -- What an hour comes to over many sessions. employees: how many; pays: what an employee's stop pays; gives: its XP,
 -- all of which is the player's (Julie, 2027-01-01, item 11).
-local function hour(logs, t, employees: number, pays: number, keep: number, gives: number?)
+-- share: how much of the work between visits counts. 0.5: two contracts, both visits begun before either is finished.
+local function hour(logs, t, employees: number, pays: number, keep: number, gives: number?, share: number?)
 	local cash, time, xp, cut, visits, visitCash, jobs = 0, 0, 0, 0, 0, 0, 0
 	for _, log in logs do
 		for _, e in log do
 			local job = Jobs[e.id]
-			cash += job.pay
-			xp += job.xp
-			jobs += 1
+			local w = if e.kind == "visit" then 1 else share or 1
+			cash += job.pay * w
+			xp += job.xp * w
+			jobs += w
 			local between = if t.home and not wb(e.npc) then t.home else t.between
-			time += seconds(e.id, t) + (if e.first then between else t.gap) + e.declined * 25 -- (3 to say no, 20 to the next, 2 ringing)
+			time += (seconds(e.id, t) + (if e.first then between else t.gap) + e.declined * 25) * w -- (3 to say no, 20 to the next, 2 ringing)
 			if e.kind == "visit" then
 				visitCash += job.pay
 				if e.first then
@@ -483,7 +485,8 @@ for _, name in LATER do
 end
 local DIR = assert(arg("--dir"), "--dir <folder>")
 
-if arg("--report") == nil and arg("--steps") == nil then
+local PAIRS = table.find(process.args, "--pairs") ~= nil
+if arg("--report") == nil and arg("--steps") == nil and not PAIRS then
 	local level, name = tonumber(arg("--level")), arg("--set")
 	local out = {}
 	for i = 1, SESSIONS do
@@ -539,7 +542,7 @@ local function about(logs)
 end
 
 local STEPS = arg("--steps")
-for _, level in if STEPS then {} else { 15, 16, 17, 18, 19, 20 } do
+for _, level in if STEPS or PAIRS then {} else { 15, 16, 17, 18, 19, 20 } do
 	local none, today = read(level, "Ordinary"), read(level, "Today")
 	if not none or not today then
 		continue
@@ -686,6 +689,50 @@ if STEPS then
 					need / a.xp * a.jobs + 0.5
 				)} | {money(need / a.xp * a.cash)} | {table.concat(cells, " | ")} |`
 			)
+		end
+	end
+	return
+end
+
+-- Two contracts at once, from 19: one visit at a time, against both begun before either is finished (Gameplay, 2027-01-02).
+-- Only kinds with two customers at that level.
+if PAIRS then
+	print(
+		"| Level | Owner | Player | Today | Employees | One at a time: cash | XP | Both begun: cash | XP | XP more | Visits an hour |"
+	)
+	print("|---|---|---|---|---|---|---|---|---|---|---|")
+	for _, x in
+		{
+			{ 19, "Grounds", "Grounds", "Grounds" },
+			{ 19, "Property", "TrailAndSquare", "Square" },
+			{ 19, "CarCare", "AutoSpaSeven", "Academy" },
+			{ 20, "Grounds", "Grounds", "CityParks" },
+			{ 20, "CarCare", "AutoSpaSeven", "Academy" },
+		}
+	do
+		local level, kind = x[1], x[2]
+		local today, logs = read(level, "Today"), {}
+		for n = 3, 4 do
+			for _, log in assert(read(level, x[n]), `{level}-{x[n]}`) do
+				table.insert(logs, log)
+			end
+		end
+		local pays, _, gives = employeeJobs(kind, level)
+		for n = 1, 3 do
+			local t = PLAYERS[n][2]
+			local base = hour(today, t, 0, 0, 0)
+			for many = 0, if level == 19 then 1 else 2 do
+				local a = hour(logs, t, many, pays, KEEP, gives)
+				local b = hour(logs, t, many, pays, KEEP, gives, 0.5)
+				print(
+					`| {level} | {kind} | {PLAYERS[n][1]} | {money(base.cash)} | {many} | {money(a.cash)} ({pct(
+						a.cash,
+						base.cash
+					)}) | {math.floor(a.xp)} | {money(b.cash)} ({pct(b.cash, base.cash)}) | {math.floor(
+						b.xp
+					)} | {pct(b.xp, a.xp)} | {string.format("%.1f to %.1f", a.visits, b.visits)} |`
+				)
+			end
 		end
 	end
 	return

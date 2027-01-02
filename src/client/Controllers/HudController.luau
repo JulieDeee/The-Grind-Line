@@ -1232,10 +1232,13 @@ function HudController.Start()
 	local function showToast(message: string)
 		toastToken += 1
 		local token = toastToken
+		-- (Level 18: "Ben finished Commons Flower Beds", and what it brought in under it: two lines, a little longer)
+		local two = string.find(message, "\n", 1, true) ~= nil
+		hud.toast.Size = UDim2.fromOffset(0, if two then 58 else 40)
 		hud.toast.Text = message
 		hud.toast.Visible = true
 		popAnim(hud.toast :: any, nil)
-		task.delay(3.5, function()
+		task.delay(if two then 5 else 3.5, function()
 			if toastToken == token then
 				hud.toast.Visible = false
 			end

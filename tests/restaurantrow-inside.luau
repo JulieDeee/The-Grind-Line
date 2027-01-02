@@ -75,6 +75,8 @@ return function(given)
 		-- the bakery's window boxes (the Shell's): the light phlox and catmint at 0.6 of their bed heights
 		ParkPhloxLow = { 1.17, 1.08, 1.15 },
 		ParkCatmintLow = { 1.16, 0.9, 1.16 },
+		-- Piazza Kitchen's oven, Julie's A (APPROVALS_2027-01-01 item 12), at its own size
+		PizzaOvenSmoothPartsCandidate = { 6.0, 7.5, 6.15 },
 	}
 
 	local workspace, builder = BuiltMap.restaurantRow()
@@ -88,6 +90,13 @@ return function(given)
 		part.CFrame = CF.new(0, s[2] / 2, 0)
 		part.Parent = model
 		model.Parent = library
+	end
+	-- (the oven's flue is Metal in the library, as it was made: the builder paints it)
+	do
+		local flue = roblox.Instance.new("Part")
+		flue.Name, flue.Material = "Flue", roblox.Enum.Material.Metal
+		flue.Size, flue.CFrame = V.new(1.3, 0.6, 0.6), CF.new(0, 6.7, -1.2)
+		flue.Parent = library.PizzaOvenSmoothPartsCandidate
 	end
 	-- (the Shell again, with the window boxes' flowers in the library now)
 	local shelled, shellLine = pcall(builder.build, "Shell")
@@ -364,12 +373,34 @@ return function(given)
 		end
 	end)
 
-	test("Restaurant Row's insides: the pizza oven's place waits, empty", function()
+	-- (Julie's A, APPROVALS_2027-01-01 item 12)
+	test("Restaurant Row's insides: the pizza oven stands in its place, its mouth to the room, guarded, lit", function()
 		local k = insideOf("trattoria").Kitchen
-		local spot = k:FindFirstChild("PiecePlace")
-		assert(spot, "no place for the oven")
-		eq(spot:GetAttribute("Piece"), "PizzaOven", "the place's piece")
-		eq(#spot:GetChildren(), 0, "what's in the oven's place")
+		assert(not k:FindFirstChild("PiecePlace"), "the oven's empty place is still there")
+		local oven = k:FindFirstChild("PizzaOven")
+		assert(oven, "no oven")
+		eq(oven:GetAttribute("PlanId"), "P16", "the oven's place")
+		assert(oven:GetPivot().LookVector.Z < -0.99, "the oven's mouth doesn't face the room")
+		local lo, hi = V.one * math.huge, V.one * -math.huge -- (what's seen: its guard runs to the ceiling)
+		for _, d in oven:GetDescendants() do
+			if d:IsA("BasePart") and d.Transparency < 1 then
+				local a, b = boxOf(d)
+				lo, hi = lo:Min(a), hi:Max(b)
+			end
+		end
+		assert(hi.Z <= -873 + 0.1, string.format("the oven stands into the back wall: %.2f", hi.Z))
+		assert(lo.Z >= -879.15 and math.abs(hi.Y - (FLOOR + 7.5)) < 0.01, string.format("the oven's size: %.2f, %.2f", lo.Z, hi.Y))
+		local lights, guarded = 0, false
+		for _, d in oven:GetDescendants() do
+			if d:IsA("Light") then lights += 1 end
+			if d.Name == "ClimbGuard" then
+				guarded = true
+				local glo, ghi = boxOf(d)
+				assert(glo.Y <= FLOOR + 3.36 and ghi.Y >= 12 - 1e-3, "the guard doesn't run from the hearth to the ceiling")
+			end
+		end
+		eq(lights, 1, "the light in the oven's mouth")
+		assert(guarded, "nothing stops a player climbing the oven")
 	end)
 
 	-- (Executive Development, 2027-01-01: real flowers, light on triangles, in place of the balls)
