@@ -114,8 +114,8 @@ sends `team`: with today's server the app keeps its three tabs, and nothing says
 - **Contracts:** "Ben does one more stop" before a visit; during it "Commons Flower Beds, for Ms. Tran" and "$210 for the company · Working
   while you do". "Leave the rest" and "End the contract" add "Ben's stop ends too, unpaid."
 - **Notices:** "Ben's stop: …" as a visit starts, 0.8 seconds after the job card has come (it puts away what's there). At its end the two lines,
-  3.6 seconds later, when the last stop's own card has gone. On the open phone the second one wraps instead. The two lines need
-  a change in `HudController`. It isn't on main yet: Gameplay reviews it first.
+  3.6 seconds later, when the last stop's own card has gone. On the open phone the second one wraps instead. For the two lines
+  `HudController`'s notice is 58 high instead of 40 and stays 5 seconds instead of 3.5. With one line it's as it was.
 - **Books:** who did it, after the customer. The list shows what the job brought in (+$280), so it adds up to "Came in"; the wages are above it.
 - **The registration desk with Car Care:** its line, "Cars, trucks and big rigs.", and a smaller card for each kind on phones, two by two or
   under each other. Four of the big ones ran off every phone. With three kinds, and on a computer, it's as it was. The small ones leave out
