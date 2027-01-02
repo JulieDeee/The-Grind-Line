@@ -26,8 +26,8 @@ answered and what's still open.
 
 | Level | Job | Dogs | Where | Time | Pay | XP |
 |---|---|---|---|---|---|---|
-| **10** (built) | Four-Dog Walk | 4 | Maplewood's homes, the park, the green | 180 s | $375 | 215 |
-| **11** (built) | Lake Dog Walk | 2, from work | Town Hall, the event lawn, right round the lake | 165 s | $345 | 245 |
+| **10** (built) | Four-Dog Walk | 4 | Maplewood's homes, the park, the green | 195 s | $405 | 230 |
+| **11** (built) | Lake Dog Walk | 2, from work | Town Hall, the event lawn, right round the lake | 180 s | $375 | 265 |
 | **13** (built) | Neighborhood Dog Walk | 3, from home | Willow Crescent, Market Street, Linden Court | 165 s | $345 | 245 |
 | **15** | Big Neighborhood Walk | 4, from home | The same, then round Linden Court, through the townhomes' courtyard and back by Market Street | 240 s | $500 | 340 |
 | **16** | Dog Visits | 5, at home | Five homes on Willow Crescent and Linden Court | 150 s | $315 | 225 |
@@ -37,15 +37,14 @@ answered and what's still open.
 - **Three are timed in Studio, along the trail on the ground (2026-12-27).** By who calls, the Four-Dog Walk took 198, 194, 196 and 203
   seconds (Mr. Alvarez, Mrs. Morgan, Mr. Davis, Ms. Rivera), the Lake Dog Walk 183 and 180, and the Neighborhood Dog Walk 166 and 163. Every one
   finished with full pay and the full tip.
-- **The pay stays as approved** (Executive Development, 2026-12-27), though two walks take about 15 seconds longer than they're priced for: the
-  first timing cut across lawns. By the framework, the trail's times would give the Four-Dog Walk $405 and 230 XP (195 seconds) and the Lake Dog
-  Walk $375 and 265 XP (180 seconds). The Neighborhood Dog Walk's price fits its time.
+- **Two of them pay by those times since 2027-01-01** (Julie, `APPROVALS_2027-01-01.md`, item 20): the Four-Dog Walk $405 and 230 XP for 195 seconds (it was $375 and 215 for 180), the Lake Dog Walk $375 and
+  265 XP for 180 (it was $345 and 245 for 165). The first timing had cut across lawns. The Neighborhood Dog Walk's price fits its time.
 - **Two things changed after walking them.** When Mr. Alvarez calls, Birch Court's dog is collected last, not second: that saved half a minute. And
   with dogs, the trail never goes through a door. From the club plaza it led in at Town Hall's front and out at the back.
 - **The other times are estimates,** worked out from the map at the dogs' pace. Each walk is timed in Studio before it gets its price.
 - **Pay is the approved $125 a minute,** and XP follows the approved formula.
-- **The Maplewood walk's XP is held back on purpose.** The formula alone gives 265. But Westbridge jobs must earn at least 10% more XP a
-  minute than any Maplewood job. That gives **215**, not the 220 I first wrote (settled by Executive Development under the framework, 2026-12-27).
+- **The Maplewood walk's XP is held back on purpose.** The formula alone gives 280. But Westbridge jobs must earn at least 10% more XP a
+  minute than any Maplewood job. That gives **230** for its 195 seconds (and gave 215 for 180).
 - **Level 15's route is longer, as asked.** On Level 13's route, four dogs would earn the same $345 as three.
 - **The Multi-Dog Leash** ($250) gets its use back: four dogs go at 10 instead of 8.
 

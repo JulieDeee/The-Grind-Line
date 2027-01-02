@@ -1314,7 +1314,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 	-- approved at the framework's pay, at their measured times
 	local PAY = {
 		MarketRestock = 315,
-		DryGoodsRun = 315,
+		DryGoodsRun = 345, -- (Julie, 2027-01-01: by the time; it was $315)
 		KitchenSupply = 125,
 		CateringDrop = 250,
 		HartwellRestock = 250,
@@ -1348,7 +1348,7 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 	-- XP is each job's own number, never worked out from pay: since 2026-12-20 the framework's
 	-- (Julie's approvals; tools/pay-xp/framework), 70 a minute counting 25 s for the call
 	local XP = {
-		MarketRestock = 205, KitchenSupply = 110, GarmentCollection = 130,
+		MarketRestock = 225, KitchenSupply = 110, GarmentCollection = 130,
 		WarehouseSweep = 170, ForecourtWash = 80, FrontageLeaves = 65,
 	}
 	for jobId, xp in XP do
@@ -3351,15 +3351,19 @@ test("Level 12's nine: the added work, the boxes put away and the trips back", f
 	local wc = require("@lune/fs").readFile("src/client/Controllers/WorkController.luau")
 	local reach = wc:find("elseif step.putAway then\n\t\t\t\tbelow, above = 4, 8", 1, true) ~= nil
 	eq(reach and 8.15 - 0.85 < 8, true, "the client reaches the rail's top from the floor")
-	-- the four keep their approved pay; (Executive Development, 2026-12-23) their XP is the
-	-- framework's for their measured times, 10% more for the added work's steps
-	for _, id in { "MarketRestock", "DryGoodsRun", "ShopParcels" } do
+	-- (Julie, 2027-01-01: "pay by time yes") their pay and XP are the framework's for the times along the gold trail
+	-- (docs/gameplay/JOB_MOVES_2026-12-29.md), 10% more XP for the added work's steps
+	for id, seconds in { MarketRestock = 150, DryGoodsRun = 165, ShopParcels = 150 } do
 		local t = Jobs[id].estimatedSeconds
-		eq(Jobs[id].pay, 315, `{id}: $315, as approved`)
+		eq(t, seconds, `{id}: its measured time`)
+		eq(Jobs[id].pay, math.floor(125 * t / 60 / 5 + 0.5) * 5, `{id}: the framework's pay for {t} s`)
+		eq(Jobs[id].skills.Logistics, math.floor(50 * t / 60 / 5 + 0.5) * 5, `{id}: and its skill`)
 		local xp = math.floor(70 * (t + 25) / 60 * 1.1 / 5 + 0.5) * 5
 		eq(Jobs[id].xp, xp, `{id}: the framework's XP for {t} s`)
 	end
-	eq(Jobs.DryGoodsRun.xp == 225 and Jobs.ShopParcels.xp == 225, true, "Dry Goods and Shop Parcels: 225 XP")
+	eq(Jobs.DryGoodsRun.pay == 345 and Jobs.DryGoodsRun.xp, 245, "Dry Goods Run: $345, 245 XP, as approved")
+	eq(Jobs.MarketRestock.pay == 315 and Jobs.MarketRestock.xp, 225, "Market Restock: $315, 225 XP, as approved")
+	eq(Jobs.ShopParcels.pay == 315 and Jobs.ShopParcels.xp, 225, "Shop Parcels: $315, 225 XP, as it was")
 	-- (Executive Development, 2026-12-23) never both versions of one route: once the bigger Level 12
 	-- job can ring for a player, its Level 11 version stops ringing for them
 	-- (Julie, "yes use the plan", 2026-12-23) its first two, Fresh Produce Order and Kitchen
@@ -3390,7 +3394,6 @@ test("Level 12's nine: the added work, the boxes put away and the trips back", f
 	eq(leftOut, true, "offersFor leaves an outgrown job out")
 	leftOut = css:find("if Calls.outgrown(Jobs[jobId], out, Jobs) then", 1, true) ~= nil
 	eq(leftOut, true, "so does callableJobs")
-	eq(Jobs.MarketRestock.estimatedSeconds, 135, "Market Restock: its measured 135 s (nine places cap it)")
 	-- (2026-12-23) the five at the framework's pay for their measured times: $125 a minute; XP 70 a
 	-- minute counting 25 s for the call, 10% more for their steps; the main skill 50 a minute
 	local function r5(x: number): number
@@ -6464,8 +6467,8 @@ test("(2026-12-27) the dog walks from Level 10 on: dogs, order, places, pay, and
 	local DogOuting = require("../src/shared/Util/DogOuting")
 	local fs = require("@lune/fs")
 	local want = {
-		FourDogWalk = { level = 10, dogs = 4, pay = 375, xp = 215, seconds = 180, callers = "Alvarez,Davis,Morgan,Rivera" },
-		LakeDogWalk = { level = 11, dogs = 2, pay = 345, xp = 245, seconds = 165, callers = "Bennett,Tran" },
+		FourDogWalk = { level = 10, dogs = 4, pay = 405, xp = 230, seconds = 195, callers = "Alvarez,Davis,Morgan,Rivera" },
+		LakeDogWalk = { level = 11, dogs = 2, pay = 375, xp = 265, seconds = 180, callers = "Bennett,Tran" },
 		NeighborhoodDogWalk = { level = 13, dogs = 3, pay = 345, xp = 245, seconds = 165, callers = "Chen,Vasquez" },
 	}
 	local function r5(n)

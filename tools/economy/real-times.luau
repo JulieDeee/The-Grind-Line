@@ -43,13 +43,13 @@ return {
 	WarehouseSweep = { work = 46.9, min = 45 },
 	YardCleanup = { work = 27.4, min = 30 },
 	CateringDrop = { work = 25.7, min = 5 },
-	DryGoodsRun = { work = 40.4, min = 5 },
+	DryGoodsRun = { work = 164, min = 5 }, -- (2026-12-30, along the gold trail, with its second trip and the putting away)
 	EventSetup = { work = 240.1, min = 90 }, -- (played 2026-12-29; 95.2 was worked out, for an older version)
 	GarmentCollection = { work = 32.1, min = 5 },
 	HartwellRestock = { work = 51.3, min = 5 },
 	KitchenSupply = { work = 13.9, min = 5 },
 	LinenDelivery = { work = 22.5, min = 5 },
-	MarketRestock = { work = 35.5, min = 5 },
+	MarketRestock = { work = 147, min = 5 }, -- (the same)
 	ShopParcels = { work = 42.4, min = 5 },
 	-- (Wave A, checkpoint 2) measured in Studio 2026-12-22 at full speed, arrival to the reward
 	ProduceStagingSweep = { work = 103.9, min = 45 },
