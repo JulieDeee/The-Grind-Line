@@ -63,4 +63,8 @@ Julie, in one message: **"yes to 8,000 xp and level 16 pay by the time. and i li
 
 13. **Buttercup Bakery in the warmer color, rgb(250, 222, 168).** Julie, on the pictures of both: **"i like the khaki look"**. It replaces today's (239, 227, 198), on the same surfaces as in the picture.
 
-**Being settled with Julie, not approved yet:** the XP each level needs after 16. Her words: "We can startincreasing the XP to 3000 between levels then 6000 the more employees you have".
+14. **Two live jobs pay by the measured time.** Julie, asked with both figures: **"pay by time yes"**. Dry Goods Run: $315 to $345, 225 to 245 XP (165 s). Market Restock: $315 as before, 205 to 225 XP (150 s). Measured in `docs/gameplay/JOB_MOVES_2026-12-29.md`.
+
+**Being settled with Julie, not approved yet: the XP each level needs after 16.** She turned down a flat step: "no i do not think it should always be about 3000 xp i think we should come up with a system that every level xp iincreases based on employees / helpers and such".
+   - Executive Development's proposal: a level's XP = the hours the level should take, times the XP an hour a player can earn there with everything that game cash has opened by then. The same number for every player. The helper isn't counted, because it costs Robux.
+   - With 15 minutes more a level: 16 to 17: 9,000 (2¾ h at 3,350 XP an hour). 17 to 18: 10,500 (3 h at 3,500, a company). 18 to 19: 13,000 (3¼ h at 4,000, one employee). 19 to 20: 14,000 (3½ h at 4,000). 20 to 21: 17,000 (3¾ h at 4,500, two employees). Department 05 checks the rates.
