@@ -21,8 +21,8 @@
 
 ## 1. The jobs at each level
 
-A job is counted once, by its biggest skill. Both of Julie's moves are in: Sawyer's painting at 17, and the south green mowing at 11 and 12, asked for by Mrs. Bennett (that part
-still waits for Julie).
+A job is counted once, by its biggest skill. Both of Julie's moves are in: Sawyer's painting at 17, and the south green mowing at 11 and 12, asked for by Mrs. Bennett (approved,
+`APPROVALS_2027-01-01.md` item 22; her two lines are proposed, section 1b).
 
 | Level | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 |
 |---|---|---|---|---|---|---|---|---|
@@ -49,6 +49,22 @@ still waits for Julie).
   and aren't counted.
 - **Level 17 becomes the fullest, at 89.** That's well over the "about 60 to choose from" we aimed for earlier. It does no harm to the calls, but it's a lot to build at once. I'd open three
   of the park and square jobs at 18 instead of 17, which makes 86 and 83.
+
+## 1b. The south green moves to Mrs. Bennett, Levels 11 and 12
+
+**Approved by Julie:** the move ("lets move the mowing to level 11 or 12", 2026-12-27) and who calls (`APPROVALS_2027-01-01.md`, item 22). **Not built: it waits for her yes to the two lines below.**
+
+**PROPOSED, for Julie (2027-01-02). What Mrs. Bennett says:**
+
+| Job | Level now | Level then | Her line, word for word | Pay and XP, the same as today |
+|---|---|---|---|---|
+| South Green | 13 | **11** | "The green between the lake and the bike path is due a mow, and the lake path has litter on it. Would you see to both?" | $190, 150 XP (90 s) |
+| South Green and Lake Path | 14 | **12** | "The south green has grown long, and there's litter all the way round the lake path. Could you put both right, please?" | $250, 185 XP (120 s) |
+
+- **Nothing else needs her answer.** The work, the place, the tools, the pay, the XP and the skill points stay as they are. Ms. Tran stops asking for these two and keeps her other jobs.
+- **The bigger job replaces the smaller one, as now:** South Green is there at Level 11 only, and South Green and Lake Path from 12 to 17 (today 14 to 19).
+- **Jobs to choose from:** one more at Level 11 and at 12 (69 and 62), the same at 13 to 17, one fewer at 18 and 19. At 13 a player gets the $250 job in place of the $190 one.
+- **It's a change to live levels,** so after her yes it needs a Studio turn and a version of its own or together with others.
 
 ## 2. Landscaping, from Level 13
 
