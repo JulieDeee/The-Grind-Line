@@ -655,8 +655,8 @@ function EventController.Start()
 		local room = across - beside
 		local tall = if oneLine then 44 else math.max(44, math.ceil(size(14, room * 0.98).Y) + 12)
 		-- (2027-01-02) Where it would lie over the HUD's short message (its Toast), it goes below it while that
-		-- shows: on an upright phone they have the same place, and two lines reach it on a computer. By the
-		-- message's own height, whatever its pop is doing.
+		-- shows: two lines reach it on a computer. (Never on an upright phone: the game is only upright with the
+		-- phone open, which covers both.) By the message's own height, whatever its pop is doing.
 		local said = hud and hud:IsA("ScreenGui") and hud.Enabled and hud:FindFirstChild("Toast")
 		if hud and said and said:IsA("GuiObject") and said.Visible then
 			local zoom = hud:FindFirstChildOfClass("UIScale")
