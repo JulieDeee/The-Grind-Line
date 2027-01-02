@@ -1666,6 +1666,151 @@ return function(given)
 		)
 	end)
 
+	test(
+		"Company: with two contracts, at 19 and at 20, one visit at a time and one after every three jobs",
+		function()
+			local PARKS = { contract = "CityParks" }
+			for _, level in { 19, 20 } do
+				local world = town()
+				local p = owner(world, level)
+				local data = world.data[p]
+				local function saved(): any
+					return data.Companies.List["1"]
+				end
+				local function begun(): string
+					local out = {}
+					for _, c in world.ask(p, "GetCompany").company.contracts do
+						if c.begun then
+							table.insert(out, c.id)
+						end
+					end
+					return table.concat(out, " ")
+				end
+				saved().Finished.FernwayProperties = 2
+				eq(world.ask(p, "GetCompany").level, level, `Level {level}`)
+				eq(
+					act(world, p, "Sign", PARKS).ok and act(world, p, "Sign", FERNWAY).ok,
+					true,
+					`{level}: both signed`
+				)
+				eq(begun(), "", `{level}: neither begun`)
+
+				-- while one's under way the other can't begin: on a stop, put aside, or back after leaving the game
+				eq(act(world, p, "Start", FERNWAY).ok, true, `{level}: they choose Fernway`)
+				local answer = act(world, p, "Start", PARKS)
+				eq(
+					answer.reason == "Visit" and answer.message,
+					"Finish this visit first",
+					`{level}: one at a time`
+				)
+				eq(begun(), "FernwayProperties", `{level}: and the page is told which`)
+				finish(world, p, 1)
+				act(world, p, "Later")
+				eq(act(world, p, "Start", PARKS).reason, "Visit", `{level}: nor while it's put aside`)
+				work(world, p, "Henderson", "LawnMowing")
+				eq(saved().Wait, 0, `{level}: another job meanwhile counts for no visit`)
+				eq(act(world, p, "Start", PARKS).reason, "Visit", `{level}: nor after it`)
+				eq(saved().Contracts.CityParks.Started, false, `{level}: untouched`)
+				eq(act(world, p, "Start", FERNWAY).ok, true, `{level}: theirs goes on`)
+				finish(world, p, 2)
+				eq(begun(), "", `{level}: done`)
+
+				-- then three other jobs, for both, and again they choose
+				for left = 3, 1, -1 do
+					for _, which in { FERNWAY, PARKS } do
+						answer = act(world, p, "Start", which)
+						eq(
+							answer.reason == "Wait" and answer.message,
+							`Ready after {left} more {if left == 1 then "job" else "jobs"}`,
+							`{level}: {which.contract} waits`
+						)
+					end
+					work(world, p, "Henderson", "LawnMowing")
+				end
+				eq(act(world, p, "Start", PARKS).ok, true, `{level}: the other customer now`)
+				eq(act(world, p, "Start", FERNWAY).reason, "Visit", `{level}: and Fernway's waits for it`)
+
+				-- leaving the rest of it, or ending its contract, is no way round the wait
+				world.service("JobService").cancel(p, "")
+				world.advance(1)
+				eq(act(world, p, "Skip", PARKS).ok, true, `{level}: the rest is left`)
+				eq(act(world, p, "Start", FERNWAY).reason, "Wait", `{level}: three jobs all the same`)
+				for _ = 1, 3 do
+					work(world, p, "Henderson", "LawnMowing")
+				end
+				eq(act(world, p, "Start", PARKS).ok, true, `{level}: begun again`)
+				world.service("JobService").cancel(p, "")
+				world.advance(1)
+				eq(act(world, p, "End", PARKS).ok, true, `{level}: that contract is ended`)
+				eq(act(world, p, "Start", FERNWAY).reason, "Wait", `{level}: and still three jobs`)
+			end
+
+			-- over 3,000 steps by somebody who begins a visit whenever they may, the pace holds
+			local world = town()
+			local Rules, open = world.require("src/Shared/Util/CompanyRules"), world.config("Companies")
+			local now = 1798700000
+			for _, level in { 19, 20 } do
+				local data, me = saveAt(world, level), { level = level, stars = 99 }
+				local check = {
+					now = now,
+					near = true,
+					passed = function()
+						return true
+					end,
+				}
+				eq((Rules.register(data, me, REGISTER, check)), true, "registered")
+				local seed, others, visits, last = level, open.BETWEEN, 0, {}
+				local function dice(n: number): number
+					seed = (seed * 1103515245 + 12345) % 2147483648
+					return seed // 65536 % n + 1
+				end
+				for _ = 1, 3000 do
+					now += 100
+					for _, contract in Rules.offers((Rules.find(data, now)), me) do
+						Rules.sign(data, me, contract.id, now)
+					end
+					local company = (Rules.find(data, now)) :: any
+					local ids = {}
+					for id in company.Contracts do
+						table.insert(ids, id)
+					end
+					table.sort(ids)
+					local id = ids[dice(#ids)]
+					local on = company.Contracts[id].Started
+					if Rules.mayStart(company, id) then
+						if not on then
+							eq(others >= open.BETWEEN, true, `{level}: a visit after {others} other jobs`)
+							others, visits = 0, visits + 1
+							last[id] = true
+							Rules.started(data, id, now, me, dice)
+						end
+						company = (Rules.find(data, now)) :: any
+						local stop = Rules.left(open.byId[id], company.Contracts[id])[1].jobId
+						local noted = Rules.jobDone(
+							data,
+							{ jobId = stop, npcId = "Langford", pay = 100, visit = id },
+							now
+						)
+						others = if noted.last then 0 else others
+					else
+						Rules.jobDone(data, { jobId = "LawnMowing", npcId = "Henderson", pay = 20 }, now)
+						others += 1
+					end
+					local under = 0
+					for _, at in (Rules.find(data, now) :: any).Contracts do
+						under += if at.Started then 1 else 0
+					end
+					eq(under <= 1, true, `{level}: never two at once`)
+				end
+				eq(
+					visits > 300 and last.FernwayProperties and last.CityParks,
+					true,
+					`{level}: {visits} visits, both of them`
+				)
+			end
+		end
+	)
+
 	----------------------------------------------------------------------------------------------------
 	test("Company: Mr. Langford's call, the desks' buttons, and people who know its name", function()
 		local world = town()

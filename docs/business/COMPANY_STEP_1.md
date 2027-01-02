@@ -336,8 +336,8 @@ counts a contract's job as an ordinary one; only the wait and the books stand st
     - **Only cash and XP.** Skill, stars, tips, weekly goals, job counts and lifetime earnings stay the player's own work.
     - **The reward card's XP stays the player's own stop's,** and its level counts both, so a level reached with an employee's XP shows there and then.
     - **For the pages:** `noted.team` has `person`, `name`, `jobId`, `npcId`, `pay`, `wage`, `kept` and `xp` for each, side by side, as Department 12 asked. What a begun visit shows of them comes with hiring.
-    - **Two contracts at once (from 19):** both visits can begin before either is finished, and then there are three jobs between two visits instead of six. The rule was so before; now XP hangs on it too. Put to
-      Executive Development, not changed.
+    - **Two contracts at once (from 19): one visit at a time** (Executive Development, 2027-01-02). While one contract's visit is under way, put aside too, the other's can't begin: `Start` answers `Visit`, "Finish this
+      visit first". After it, both wait for three other jobs, and the player chooses whose visit comes next. Leaving a visit or ending its contract keeps the same wait (`CompanyRules.mayStart`).
 
 **Not there yet**
 

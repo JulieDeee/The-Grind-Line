@@ -684,12 +684,22 @@ function CompanyRules.sign(data: any, me: Standing, id: string?, now: number): (
 	return true
 end
 
--- May its visit begin, or go on, as far as the save knows? "NoContract", or "Wait" and how many jobs.
+-- May its visit begin, or go on, as far as the save knows? "NoContract"; "Visit": another contract's is under way; or
+-- "Wait" and how many jobs. One visit at a time for the whole company, whichever customer comes next, so with two
+-- contracts too there's one visit after every three other jobs (Executive Development, 2027-01-02).
 function CompanyRules.mayStart(company: Company, id: string?): (boolean, string?, number?)
 	local at = company.Contracts[id or ""]
 	if not at then
 		return false, "NoContract"
-	elseif not at.Started and company.Wait > 0 then
+	elseif at.Started then
+		return true
+	end
+	for _, other in company.Contracts do
+		if other.Started then
+			return false, "Visit"
+		end
+	end
+	if company.Wait > 0 then
 		return false, "Wait", company.Wait
 	end
 	return true

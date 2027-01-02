@@ -275,7 +275,7 @@ Contracts.FernwayProperties.Team = { Ben = { Job = "CommonsFlowerBeds", From = "
 6. XP: the employee's job's listed XP, once, on top of the player's own; also when it brings a new level, and at the highest level. Skill, stars, tips, weekly goals, job counts and lifetime earnings are the same with and without employees.
 7. Left, put aside, quit, ended, and left the game at every point of a visit, and come back.
 8. Let go and replaced for free; back again with the same record; never two at 18 or 19, never three at 20.
-9. Two contracts begun at once; two players with the same person; a player with the helper too.
+9. Two contracts, never both begun (`CompanyRules.mayStart`, 2027-01-02); two players with the same person; a player with the helper too.
 10. A save with a person or a job this server doesn't know.
 11. A company with `Needs = 2` on a server that knows only 1: left exactly as it was.
 12. In Studio: the person steps in and walks off at each contract's first stop, on the smallest phone too, and never stands in a wall.

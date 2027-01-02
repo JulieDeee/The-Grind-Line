@@ -94,6 +94,7 @@ local MESSAGES = {
 	NotOffered = "That contract isn't open right now",
 	NoContract = "Sign a contract first",
 	NotBegun = "This visit hasn't started",
+	Visit = "Finish this visit first", -- (another contract's is under way)
 	OnJob = "Finish this job first",
 	Paused = "That can wait until you're done here",
 	Ringing = "Answer your call first",
