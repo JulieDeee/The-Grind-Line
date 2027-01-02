@@ -83,7 +83,7 @@ Counted with the game's own rules (a phone rings for the player's level and the 
 |---|---|---|
 | 1 | **The callers' lines for 18 and 19.** Seven are on Julie's page since 2026-12-28 (`CALLERS_LINES_LEVELS_15_TO_19.md`). Four more are below | **Yes, as written,** together with the page's |
 | 2 | **The Creek Trail Walk's order:** fetch Maggie, fetch Scout, take Maggie home, fetch Pearl, along the creek and back, take Scout home, take Pearl home | **Yes** |
-| 3 | **The XP from 17 to 18 and from 18 to 19** | worked out like the earlier levels, once the jobs are written |
+| 3 | **The XP from 17 to 18 and from 18 to 19** | **Approved: 10,500 and 13,000** (Julie, 2027-01-01, APPROVALS item 17); then 14,000 from 19 to 20, and 17,000 from 20 to 21, worked out again when Level 20 is built. Each goes into `Config/Levels` with its own level's switch |
 | 4 | **Any job whose time doesn't fit its approved pay** | after the timings |
 | 5 | **Pay for the three deliveries that wait** | when their buildings stand and they can be timed |
 

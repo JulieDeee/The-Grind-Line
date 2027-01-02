@@ -82,8 +82,8 @@ two; Studio's saves are only kept in memory).
 
 ## The look
 
-`Helper.LOOK` is one of the townspeople, `ManVest`, for now: green work vest, rolled sleeves, khaki trousers. **Julie's choice is still
-to come.** Nothing was generated or uploaded. Pictures are in `captures/helper-look-2026-12-30/`: five townspeople to choose from, and
+`Helper.LOOK` is one of the townspeople, `ManVest`: green vest, khaki trousers. **Julie's choice, 2027-01-01** (APPROVALS_2027-01-01,
+items 15 and 19). Nothing was generated or uploaded. Pictures are in `captures/helper-look-2026-12-30/`: five townspeople to choose from, and
 three of the helper at work.
 
 The hands were looked at with every tool. Trowel, litter bag, pressure washer, blower and window pole sit right. The mower's bar is at

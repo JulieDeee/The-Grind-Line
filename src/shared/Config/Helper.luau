@@ -39,7 +39,7 @@ function Helper.offer(level: number, have: boolean): Offer?
 	return nil
 end
 
--- The look: one of the townspeople (Config/Pedestrians TEMPLATES). Not final: Julie sees a picture first.
+-- The look: one of the townspeople (Config/Pedestrians TEMPLATES), the man in the green vest (Julie, 2027-01-01).
 Helper.LOOK = "ManVest"
 
 -- How they move, in studs a second: a brisk walk; faster the more they're behind with their share; and as fast as the

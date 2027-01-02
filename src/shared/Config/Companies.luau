@@ -71,14 +71,15 @@ Companies.SAVE = 1
 -- Who works there (Level 18 on; docs/business/COMPANY_HIRING.md). While the player does a visit, each employee does one
 -- job of their own, and it's done with the visit's last stop: 25% of its pay is their wage, the company keeps 75%
 -- (Economy.splitPay), and the player gets all of its XP (Julie, 2027-01-01). Util/CompanyRules has the rules.
--- **Nobody can be hired yet:** that step isn't built. Three townspeople to choose from (Julie, 2027-01-01). Never rename an
+-- **Nobody can be hired yet:** that step isn't built. Three townspeople to choose from, in a navy hoodie, a mustard cardigan
+-- and a rust jacket (Julie, 2027-01-01): `look` is one of Config/Pedestrians' TEMPLATES, never the helper's. Never rename an
 -- id: they're saved by it, and a company with somebody this server doesn't know is left alone.
 Companies.PEOPLE = {
-	{ id = "Ben", name = "Ben" },
-	{ id = "Nora", name = "Nora" },
-	{ id = "Ruth", name = "Ruth" },
-} :: { { id: string, name: string } }
-Companies.personById = {} :: { [string]: { id: string, name: string } }
+	{ id = "Ben", name = "Ben", look = "ManHoodie" },
+	{ id = "Nora", name = "Nora", look = "WomanCardigan" },
+	{ id = "Ruth", name = "Ruth", look = "WomanTote" },
+} :: { { id: string, name: string, look: string } }
+Companies.personById = {} :: { [string]: { id: string, name: string, look: string } }
 for _, person in Companies.PEOPLE do
 	Companies.personById[person.id] = person
 end

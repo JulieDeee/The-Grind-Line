@@ -66,7 +66,7 @@ None of these has been played or timed in Studio. No event has any car washing i
 | 2 | **The callers' lines for Level 17:** ten are on Julie's page since 2026-12-28 (`CALLERS_LINES_LEVELS_15_TO_19.md`). About five more, beside Ms. Pham's, come with the jobs left to build | all together, once those are written |
 | 3 | **The two office dogs:** Penny, a playful red retriever (Mr. Lockwood's, at Lakewalk Realty), and Bear, a steady black Labrador (Mr. Langford's, at Fernway). Both are breeds the game has. Only Mr. Langford calls | **Yes** |
 | 4 | **Park Lawns and Loop's pay.** It has 826 marks, so it may take 120 to 225 seconds. The approved $470 holds from 217.5 seconds up | time it first; the old and new figures come to Julie |
-| 5 | **The XP from Level 16 to 17** | worked out like the earlier levels, once all sixteen are written |
+| 5 | **The XP from Level 16 to 17** | **Approved: 9,000** (Julie, 2027-01-01, APPROVALS item 17). It goes into `Config/Levels` with Level 17's switch. So does **17 to 18, 10,500**, with Level 18's |
 | 6 | **Any other job whose time doesn't fit its approved pay** | after the timings |
 
 **Settled already, and not asked again:** the sixteen jobs, their pay and XP at these times, that The Green came to 16, that three of these places' jobs

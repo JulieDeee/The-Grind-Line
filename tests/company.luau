@@ -2358,4 +2358,25 @@ return function(given)
 		world.advance(400)
 		eq(thanks(), 1, "once, at the end")
 	end)
+
+	test(
+		"Company: the three to choose from look as Julie picked them, each their own, and never like the helper",
+		function()
+			local Pedestrians = require("../src/shared/Config/Pedestrians")
+			local Helper = require("../src/shared/Config/Helper")
+			local WANT = { Ben = "ManHoodie", Nora = "WomanCardigan", Ruth = "WomanTote" } -- (2027-01-01, item 15)
+			eq(#Companies.PEOPLE, 3, "three")
+			for _, person in Companies.PEOPLE do
+				eq(person.look, WANT[person.id], `{person.id}: the picture's`)
+				eq(Pedestrians.TEMPLATES[person.look] ~= nil, true, `{person.id}: a townsperson there is`)
+				eq(person.look ~= Helper.LOOK, true, `{person.id}: not the helper's`)
+			end
+			eq(Helper.LOOK, "ManVest", "the helper: the green vest (items 15 and 19)")
+			-- and the phone's stand-in shows the same three
+			local stand = fs.readFile("tests/companyteam.luau")
+			for id, look in WANT do
+				eq(stand:find(`\{ "{id}", "{look}" }`, 1, true) ~= nil, true, `{id}: the phone's`)
+			end
+		end
+	)
 end
