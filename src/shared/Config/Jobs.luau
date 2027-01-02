@@ -1368,11 +1368,9 @@ Jobs.MarketRestock = addWork(
 		done = "the delivery",
 		order = 30,
 		pay = 315,
-		xp = 205,
+		xp = 225, -- (Julie, 2027-01-01: "pay by time yes") timed along the gold trail, 2026-12-30: it was 205 for 135 s
 		skills = { Logistics = 125, CustomerService = 10 },
-		-- measured 135 s (Studio, 2026-12-22): Maple Market's nine places cap it at 5 + 4 boxes, so it
-		-- keeps Julie's approved $315 and 205 XP at its measured time (Executive Development, 2026-12-23)
-		estimatedSeconds = 135,
+		estimatedSeconds = 150, -- (Maple Market's nine places cap it at 5 + 4 boxes)
 		pickupName = "Westbridge Produce's counter",
 	}),
 	{
@@ -1389,15 +1387,14 @@ Jobs.DryGoodsRun = addWork(
 		work = "a dry goods delivery",
 		done = "the delivery",
 		order = 31,
-		pay = 315,
-		xp = 225, -- (2026-12-23) the framework's for 150 s with its steps; the $315 stays
-		skills = { Logistics = 125, CustomerService = 10 },
-		estimatedSeconds = 150,
+		pay = 345, -- (Julie, 2027-01-01: "pay by time yes") timed along the gold trail, 2026-12-30: it was $315 and 225 for 150 s
+		xp = 245,
+		skills = { Logistics = 140, CustomerService = 10 },
+		estimatedSeconds = 165,
 		pickupName = "Harvest Foods' counter",
 	}),
 	{
-		-- 5 + 4, Maple Market's nine places: 136.6 s measured with 3 + 3, about 147 with these, so it
-		-- reaches its 150 and keeps Julie's $315 (Executive Development, 2026-12-23)
+		-- 5 + 4, Maple Market's nine places (Executive Development, 2026-12-23)
 		putAway("Put the dry goods away, behind the counter", 5),
 		tripTo("Pickup", "Take the empty cases back to {place}", "Box"),
 		tripTo("Drop", "Bring the rest to {place}", "Box"),
@@ -4429,10 +4426,10 @@ Jobs.FourDogWalk = dogWalk("FourDogWalk", {
 	order = 172,
 	unlockLevel = 10,
 	dogs = 4,
-	pay = 375,
-	xp = 215,
-	animalCare = 150,
-	seconds = 180,
+	pay = 405, -- (Julie, 2027-01-01) by the time: it was $375 and 215 for 180 s
+	xp = 230,
+	animalCare = 165,
+	seconds = 195,
 	minSeconds = 80,
 })
 Jobs.LakeDogWalk = dogWalk("LakeDogWalk", {
@@ -4442,10 +4439,10 @@ Jobs.LakeDogWalk = dogWalk("LakeDogWalk", {
 	order = 173,
 	unlockLevel = 11,
 	dogs = 2,
-	pay = 345,
-	xp = 245,
-	animalCare = 140,
-	seconds = 165,
+	pay = 375, -- (Julie, 2027-01-01) by the time: it was $345 and 245 for 165 s
+	xp = 265,
+	animalCare = 150,
+	seconds = 180,
 	minSeconds = 70,
 })
 Jobs.NeighborhoodDogWalk = dogWalk("NeighborhoodDogWalk", {

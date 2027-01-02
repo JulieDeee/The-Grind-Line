@@ -304,7 +304,7 @@ this order. The customer's stars count, as for a call.
 | `Services/CompanyService` | The steps, the name filter, Mr. Langford's call, the desks, what the phone is told |
 | `CallService`, `JobService` | The mark on the call (`visit`), in place of `stopOf`; the books in the same save update that counts the job |
 | `PropertyService`, `MessageService`, `EconomyService` | A property under contract doesn't ring; one thank-you a visit; today's company name in the Wallet's lines |
-| `tests/company.luau` | 21 tests: section 7's list, on the game's own jobs, calls, properties and money |
+| `tests/company.luau` | 26 tests: section 7's list and five for employees, on the game's own jobs, calls, properties and money |
 | `tests/companyserver.luau` | Now the real service, so Department 12's 32 page tests run on it |
 
 **The answers to section 1:** 1 yes; 2 a mark on the call; 3 yes; 4 as proposed (an even split goes to the first kind, so the Travel Center's windows are Cleaning); 5 yes; 6 as listed.
@@ -328,6 +328,16 @@ counts a contract's job as an ordinary one; only the wait and the books stand st
    - An owner's own kind always stays in the list. Changing to another kind follows the same rule.
    - Stars count too: the Community Center asks for 3.
    - With only Level 16's jobs open, a player at 19 or 20 would find Grounds Care alone. Cleaning and Property Care need Level 17's jobs there.
+10. **An employee's job, switched off** (built 2027-01-01, for Julie's decision that the player gets all of its XP: `APPROVALS_2027-01-01.md`, item 11). It's `COMPANY_HIRING.md` sections 3, 4, 7 and 10,
+    without hiring: nobody can be hired yet, so no save has an employee.
+    - **Picked and saved when a visit begins,** in the same update. Coming back never brings a better one.
+    - **Done with the visit's last stop,** in the update that ends the visit: 75% of its pay, all of its XP, the books, the wall and the Wallet's line, together. So leaving, quitting, "Carry on later", a rejoin or a second
+      tap can't bring either twice. Leaving the rest of the visit or ending the contract gives nothing.
+    - **Only cash and XP.** Skill, stars, tips, weekly goals, job counts and lifetime earnings stay the player's own work.
+    - **The reward card's XP stays the player's own stop's,** and its level counts both, so a level reached with an employee's XP shows there and then.
+    - **For the pages:** `noted.team` has `person`, `name`, `jobId`, `npcId`, `pay`, `wage`, `kept` and `xp` for each, side by side, as Department 12 asked. What a begun visit shows of them comes with hiring.
+    - **Two contracts at once (from 19):** both visits can begin before either is finished, and then there are three jobs between two visits instead of six. The rule was so before; now XP hangs on it too. Put to
+      Executive Development, not changed.
 
 **Not there yet**
 
@@ -336,7 +346,7 @@ counts a contract's job as an ordinary one; only the wait and the books stand st
     a `Hinge` and a `Slab` in each), swinging in. The sign: a part `UnitSign`, tagged so too, with SurfaceGui `Sign` and TextLabel `Name`. The unit's Model is tagged `BusinessUnit`, its floor `UnitFloor`.
   - **Not `HomeDoor`:** `InteriorDraw` looks for that tag. **Not `Door`:** `DoorService` opens those for everybody.
   - **Still to write:** the owner's door, the sign's name and the unit's own inside. "Look at this unit" must then go for that unit's owner, on their own screen: it stands beside the door's own "Open", and Roblox shows one of the two.
-- **Hiring (Level 18).** Only the employee's share (25%, the company 75%, since 2027-01-01), the $315 limit a stop and the place in the save. The design is `COMPANY_HIRING.md`. Gameplay has read it: it can be built, with changes sent to Department 05.
+- **Hiring (Level 18):** the jobs board, **Hire**, **Let go**, what the phone shows and the person you see. An employee's own job is there (10 above). The design is `COMPANY_HIRING.md`. Gameplay has read it: it can be built, with changes sent to Department 05.
 - **Car Care (Level 18)** has no contracts and no ready names. It shows as "Opens at Level 18" before that, and isn't offered from 18 on until it has them.
 - **Contracts waiting for jobs:** the new park, the trail and the square, and Town Hall and Bridge Square have jobs that aren't built; the Community Center's two wait for Level 17's and 18's jobs. Each one is offered by
   itself once its jobs can ring. Ready with Level 16 open: Fernway's, the city's parks, the Travel Center, Town Hall and the lanes.

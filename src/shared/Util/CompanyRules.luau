@@ -19,6 +19,7 @@
 -- wrong one done. The books only record: the job pays, as it does today (JobService.complete).
 
 local Companies = require("../Config/Companies")
+local Economy = require("../Config/Economy")
 local Jobs = require("../Config/Jobs")
 local NPCs = require("../Config/NPCs")
 local Leaderboards = require("./Leaderboards")
@@ -28,8 +29,20 @@ export type Signed = {
 	Visit: number, -- the one that's next, or being done: 1 to 3
 	Started: boolean, -- it has begun
 	Done: { [string]: boolean }, -- its finished stops (job ids)
+	Team: { [string]: { Job: string, From: string } }?, -- begun: each employee's own job, and whose it is
 }
-export type Line = { At: number, Job: string, From: string, In: number, Wages: number }
+export type Line = { At: number, Job: string, From: string, In: number, Wages: number, By: string? } -- (By: an employee)
+export type Person = {
+	At: number, -- hired
+	Here: boolean, -- works there now
+	Stops: number, -- jobs finished
+	Earned: number, -- what the company kept of them
+	Last: string, -- the last one, so the next is different
+}
+export type Team = {
+	Places: { { At: number, Price: number, Currency: string } }, -- one for each hiring that was paid for
+	People: { [string]: Person },
+}
 export type Books = {
 	Jobs: number,
 	Visits: number,
@@ -53,7 +66,7 @@ export type Company = {
 	Ended: { [string]: number }, -- and how often ended early, or left at its last visit
 	Served: { [string]: number }, -- customer id -> the jobs done for them (the wall)
 	Books: Books,
-	Team: { [string]: any }, -- from Level 18 (not built yet)
+	Team: Team, -- who works there, from Level 18 (nobody can be hired yet)
 	Needs: number?, -- what a server must know to change any of it (Companies.SAVE); nil: 1
 }
 export type Saved = {
@@ -109,6 +122,11 @@ local function isNewer(company: any): boolean
 			return true
 		end
 	end
+	for id in tableOf(tableOf(company.Team).People) do
+		if not Companies.personById[id] then
+			return true
+		end
+	end
 	local unit = company.Unit
 	return type(unit) == "table" and type(unit.Id) == "string" and not Companies.unitById[unit.Id]
 end
@@ -142,6 +160,7 @@ local function booksOf(v: unknown, now: number): Books
 				From = wordOf(line.From),
 				In = countOf(line.In),
 				Wages = countOf(line.Wages),
+				By = if type(line.By) == "string" then line.By else nil,
 			})
 		end
 	end
@@ -166,6 +185,7 @@ local function visitOver(company: Company, id: string, finished: boolean): boole
 	at.Visit += 1
 	at.Started = false
 	at.Done = {}
+	at.Team = nil -- (paid by now, if the visit was finished: CompanyRules.jobDone)
 	company.Wait = Companies.BETWEEN
 	if at.Visit <= Companies.VISITS then
 		return false
@@ -174,6 +194,48 @@ local function visitOver(company: Company, id: string, finished: boolean): boole
 	local times = if finished then company.Finished else company.Ended
 	times[id] = (times[id] or 0) + 1
 	return true
+end
+
+-- Who works there now, the longest there first.
+local function staff(team: Team): { string }
+	local here = {}
+	for id, person in team.People do
+		if person.Here then
+			table.insert(here, id)
+		end
+	end
+	table.sort(here, function(a, b)
+		local x, y = team.People[a].At, team.People[b].At
+		return if x == y then a < b else x < y
+	end)
+	return here
+end
+
+local function teamOf(v: unknown): Team
+	local saved, team = tableOf(v), { Places = {}, People = {} } :: Team
+	for _, place in tableOf(saved.Places) do
+		if type(place) == "table" and #team.Places < Companies.EMPLOYEES then
+			table.insert(team.Places, {
+				At = countOf(place.At),
+				Price = countOf(place.Price),
+				Currency = if type(place.Currency) == "string" then place.Currency else "Cash",
+			})
+		end
+	end
+	for id, one in tableOf(saved.People) do
+		local person = tableOf(one)
+		team.People[id] = {
+			At = countOf(person.At),
+			Here = person.Here == true,
+			Stops = countOf(person.Stops),
+			Earned = countOf(person.Earned),
+			Last = wordOf(person.Last),
+		}
+	end
+	for i, id in staff(team) do
+		team.People[id].Here = i <= #team.Places -- (never more than were paid for)
+	end
+	return team
 end
 
 -- Anything missing or of the wrong kind put right, in a company this server knows all of.
@@ -200,7 +262,7 @@ local function settle(company: any, now: number)
 	company.Finished, company.Ended = countsOf(company.Finished), countsOf(company.Ended)
 	company.Served = countsOf(company.Served)
 	company.Books = booksOf(company.Books, now)
-	company.Team = tableOf(company.Team)
+	company.Team = teamOf(company.Team)
 	company.Needs = if countOf(company.Needs) > 1 then countOf(company.Needs) else nil
 	local contracts = {}
 	for id, saved in tableOf(company.Contracts) do
@@ -217,12 +279,22 @@ local function settle(company: any, now: number)
 			end
 		end
 		at.Started = at.Started or next(at.Done) ~= nil
+		for person, one in if at.Started then tableOf(signed.Team) else {} do
+			local theirs, job, from =
+				company.Team.People[person], wordOf(tableOf(one).Job), wordOf(tableOf(one).From)
+			if theirs and theirs.Here and tableOf((Jobs :: any)[job]).xp and (NPCs :: any)[from] then
+				local team = at.Team or {}
+				team[person] = { Job = job, From = from }
+				at.Team = team
+			end
+		end
 		contracts[id] = at
 	end
 	company.Contracts = contracts
 	for id, at in table.clone(contracts) do
 		if #CompanyRules.left(Companies.byId[id], at) == 0 then
-			visitOver(company, id, true) -- (all that's still in the visit was done before the list changed)
+			-- (all that's still in the visit was done before the list changed; an employee's job ends with it, unpaid)
+			visitOver(company, id, true)
 		end
 	end
 end
@@ -437,7 +509,7 @@ function CompanyRules.register(
 		Ended = {},
 		Served = {},
 		Books = emptyBooks(Leaderboards.weekKey(check.now)),
-		Team = {},
+		Team = { Places = {}, People = {} },
 	}
 	saved.List[ONE] = company
 	saved.Open = ONE
@@ -519,13 +591,17 @@ end
 -- Contracts
 ----------------------------------------------------------------------------------------------------
 
--- The jobs of the contracts that are open: no customer calls this player about one of them meanwhile.
+-- The jobs of the contracts that are open, and the employees' own while a visit is on: no customer calls this player
+-- about one of them meanwhile.
 function CompanyRules.signedJobs(data: any, now: number): { [string]: boolean }
 	local out = {}
 	local company = CompanyRules.find(data, now)
-	for id in if company then company.Contracts else {} do
+	for id, at in if company then company.Contracts else {} do
 		for jobId in Companies.jobsOf(Companies.byId[id]) do
 			out[jobId] = true
+		end
+		for _, one in at.Team or {} do
+			out[one.Job] = true
 		end
 	end
 	return out
@@ -619,12 +695,91 @@ function CompanyRules.mayStart(company: Company, id: string?): (boolean, string?
 	return true
 end
 
--- A stop of its visit has begun to be headed to.
-function CompanyRules.started(data: any, id: string, now: number)
+----------------------------------------------------------------------------------------------------
+-- The employees' own jobs
+----------------------------------------------------------------------------------------------------
+
+-- The jobs an employee can be given, by the company's kind, with who calls about each. Never a part of a whole
+-- property, nor one that asks for a certificate (events, dogs and deliveries are no kind's: Companies.kindOf).
+type Extra = { jobId: string, level: number, from: { string } }
+local EXTRAS: { [string]: { Extra } } = {}
+for jobId, job in Jobs :: any do
+	local kind = Companies.kindOf(jobId)
+	if
+		kind
+		and not job.pending
+		and not job.stopOf
+		and not job.credential
+		and job.unlockLevel >= Companies.EMPLOYEE_JOBS.level
+		and job.pay >= Companies.EMPLOYEE_JOBS.least
+		and Economy.employeeMay(job.pay)
+	then
+		local from = {}
+		for npcId, npc in NPCs :: any do
+			if type(npc) == "table" and table.find(npc.jobs or {}, jobId) then
+				table.insert(from, npcId)
+			end
+		end
+		table.sort(from)
+		EXTRAS[kind] = EXTRAS[kind] or {}
+		table.insert(EXTRAS[kind], { jobId = jobId, level = job.unlockLevel, from = from })
+	end
+end
+for _, list in EXTRAS do
+	table.sort(list, function(a, b)
+		return a.jobId < b.jobId
+	end)
+end
+
+-- What this employee could do while the player does a visit of contract `id`: nothing that's under contract or another
+-- employee's, nobody the visit or another employee works for, and not their last job again if there's another.
+local function extrasFor(company: Company, me: Standing, id: string, person: string): { Extra }
+	local taken, busy = {}, { [Companies.byId[id].npcId] = true }
+	for other, at in company.Contracts do
+		for jobId in Companies.jobsOf(Companies.byId[other]) do
+			taken[jobId] = true
+		end
+		for _, one in at.Team or {} do
+			taken[one.Job], busy[one.From] = true, true
+		end
+	end
+	local out, last = {}, nil
+	for _, extra in EXTRAS[company.Kind] or {} do
+		local from = {}
+		for _, npcId in if extra.level <= me.level and not taken[extra.jobId] then extra.from else {} do
+			local npc = (NPCs :: any)[npcId]
+			if not busy[npcId] and me.level >= npc.levelRequired and me.stars >= npc.starsRequired then
+				table.insert(from, npcId)
+			end
+		end
+		if #from > 0 then
+			table.insert(out, { jobId = extra.jobId, level = extra.level, from = from })
+			last = if extra.jobId == company.Team.People[person].Last then #out else last
+		end
+	end
+	if last and #out > 1 then
+		table.remove(out, last)
+	end
+	return out
+end
+
+-- A stop of its visit has begun to be headed to. With the visit's first, each employee gets a job of their own, saved
+-- with it: leaving and coming back never brings a better one. `roll(n)`: any number from 1 to n.
+function CompanyRules.started(data: any, id: string, now: number, me: Standing, roll: (n: number) -> number)
 	local company = CompanyRules.find(data, now)
 	local at = if company then company.Contracts[id] else nil
-	if at then
-		at.Started = true
+	if not company or not at or at.Started then
+		return
+	end
+	at.Started = true
+	for _, person in staff(company.Team) do
+		local extras = extrasFor(company, me, id, person)
+		if #extras > 0 then
+			local extra = extras[roll(#extras)]
+			local team = at.Team or {}
+			team[person] = { Job = extra.jobId, From = extra.from[roll(#extra.from)] }
+			at.Team = team
+		end
 	end
 end
 
@@ -665,12 +820,24 @@ export type Finished = {
 	visit: string?, -- the contract this was a stop of
 	part: boolean?, -- a stop of a whole property, and not its last: the wait doesn't count it
 }
+-- What an employee finished, and what came of it.
+export type Helped = {
+	person: string,
+	name: string,
+	jobId: string,
+	npcId: string,
+	pay: number, -- the job's own
+	wage: number, -- their part of it
+	kept: number, -- and the company's: the player's cash
+	xp: number, -- all of the job's, for the player
+}
 export type Noted = {
 	booked: boolean, -- it's in the books
 	visit: string?, -- the contract it was a stop of
 	last: boolean?, -- its visit's last stop
 	finished: boolean?, -- and the contract's
 	pay: number?, -- then: all three visits', without tips
+	team: { Helped }?, -- the employees' jobs, done and paid with the visit's last stop
 }
 
 -- Will this job go into the company's books? One of the company's kind does, and every stop of a visit.
@@ -693,8 +860,64 @@ function CompanyRules.payOf(contract: Companies.Contract): number
 	return pay
 end
 
+-- The employees' jobs, if `jobId` is the last stop that's left of this visit: they're done with it, never before.
+local function helpedWith(company: Company, contract: Companies.Contract, jobId: string): { Helped }
+	local at, out = company.Contracts[contract.id], {}
+	local left = CompanyRules.left(contract, at)
+	if #left ~= 1 or left[1].jobId ~= jobId then
+		return out
+	end
+	for _, person in staff(company.Team) do
+		local one = if at.Team then at.Team[person] else nil
+		if one then
+			local job = (Jobs :: any)[one.Job]
+			local wage, kept = Economy.splitPay(job.pay)
+			table.insert(out, {
+				person = person,
+				name = Companies.personById[person].name,
+				jobId = one.Job,
+				npcId = one.From,
+				pay = job.pay,
+				wage = wage,
+				kept = kept,
+				xp = job.xp,
+			})
+		end
+	end
+	return out
+end
+
+-- The XP the employees bring with this stop, before it's given: for the level the reward shows.
+function CompanyRules.teamXp(data: any, id: string, jobId: string, now: number): number
+	local company, contract, xp = CompanyRules.find(data, now), Companies.byId[id], 0
+	for _, one in
+		if company and contract and company.Contracts[id] then helpedWith(company, contract, jobId) else {}
+	do
+		xp += one.xp
+	end
+	return xp
+end
+
+-- A job in the books and on the wall: the player's own, or an employee's (`By`, with their wage).
+local function book(company: Company, line: Line)
+	local books = company.Books
+	for _, sums in { books :: any, books.Week :: any } do
+		sums.Jobs += 1
+		sums.In += line.In
+		sums.Wages += line.Wages
+	end
+	table.insert(books.Lines, 1, line)
+	books.Lines[Companies.LINES + 1] = nil
+	company.Served[line.From] = (company.Served[line.From] or 0) + 1
+end
+
 -- A job has been finished and paid: in the same save update, its stop is marked done, the books and the wall go up,
 -- and the wait goes down. nil: they have no company (or one this server doesn't know).
+--
+-- With a visit's last stop the employees' jobs are done too: the company's part of their pay and all of their XP
+-- (Julie, 2027-01-01) go to the player here, and the visit and those jobs are over in the same update. So nothing
+-- that's left, quit, put aside or come back to can bring either of them twice. It's never skill, stars, tips, a
+-- weekly goal, a job count or lifetime earnings: those are the player's own work.
 function CompanyRules.jobDone(data: any, job: Finished, now: number): Noted?
 	local company = CompanyRules.find(data, now)
 	if not company then
@@ -706,16 +929,11 @@ function CompanyRules.jobDone(data: any, job: Finished, now: number): Noted?
 	for _, stop in if contract and at then CompanyRules.left(contract, at) else {} do
 		mine = mine or stop.jobId == job.jobId
 	end
+	-- (worked out before anything is written, so a mistake here can't leave half of it in the save)
+	local helped = if mine and contract then helpedWith(company, contract, job.jobId) else {}
 	local noted: Noted = { booked = goesIn(company, job.jobId, job.visit) }
 	if noted.booked then
-		local books = company.Books
-		for _, sums in { books :: any, books.Week :: any } do
-			sums.Jobs += 1
-			sums.In += job.pay
-		end
-		table.insert(books.Lines, 1, { At = now, Job = job.jobId, From = job.npcId, In = job.pay, Wages = 0 })
-		books.Lines[Companies.LINES + 1] = nil
-		company.Served[job.npcId] = (company.Served[job.npcId] or 0) + 1
+		book(company, { At = now, Job = job.jobId, From = job.npcId, In = job.pay, Wages = 0 })
 	end
 	if mine and contract and at then
 		at.Started = true
@@ -723,6 +941,23 @@ function CompanyRules.jobDone(data: any, job: Finished, now: number): Noted?
 		noted.visit = contract.id
 		noted.last = #CompanyRules.left(contract, at) == 0
 		if noted.last then
+			for _, one in helped do
+				data.Cash += one.kept
+				data.TotalXP += one.xp
+				book(company, {
+					At = now,
+					Job = one.jobId,
+					From = one.npcId,
+					In = one.pay,
+					Wages = one.wage,
+					By = one.person,
+				})
+				local person = company.Team.People[one.person]
+				person.Stops += 1
+				person.Earned += one.kept
+				person.Last = one.jobId
+			end
+			noted.team = if #helped > 0 then helped else nil
 			company.Books.Visits += 1
 			noted.finished = visitOver(company, contract.id, true)
 			noted.pay = if noted.finished then CompanyRules.payOf(contract) else nil

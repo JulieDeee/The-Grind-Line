@@ -956,6 +956,483 @@ return function(given)
 		bench.noTrouble(world)
 	end)
 
+	----------------------------------------------------------------------------------------------------
+	-- Employees (docs/business/COMPANY_HIRING.md). Hiring itself isn't built, so a test puts them in the save.
+	----------------------------------------------------------------------------------------------------
+	local function hire(data: any, ...: string)
+		local team = { Places = {}, People = {} }
+		for i, id in { ... } do
+			team.Places[i] = { At = i, Price = 2500, Currency = "Cash" }
+			team.People[id] = { At = i, Here = true, Stops = 0, Earned = 0, Last = "" }
+		end
+		data.Companies.List["1"].Team = team
+	end
+	-- everything in a save that only the player's own work may change
+	local function own(data: any): any
+		local stats = copy(data.Stats)
+		local contacts = copy(data.Contacts)
+		for _, one in contacts do
+			one.metAt, one.lastJobAt = nil, nil -- (the time of day)
+		end
+		return {
+			stats = stats,
+			skills = copy(data.SkillXP),
+			records = copy(data.SkillStats),
+			stars = data.Stars,
+			weekly = copy(data.Weekly),
+			goals = copy(data.Goals),
+			contacts = contacts,
+		}
+	end
+
+	test(
+		"Company: an employee's job is done with the visit's last stop: 75% of its pay, and all of its XP",
+		function()
+			local world = town()
+			local Jobs, NPCs, Economy =
+				world.config("Jobs"), world.config("NPCs"), world.require("src/Shared/Config/Economy")
+			local open = world.config("Companies")
+			local JobService, CallService = world.service("JobService"), world.service("CallService")
+			local told_ = 0
+			JobService.onCompleted(function()
+				told_ += 1
+			end)
+			-- two owners, the same but for who works there
+			local p, alone = owner(world, 20), owner(world, 20)
+			local data, other = world.data[p], world.data[alone]
+			hire(data, "Ben", "Nora")
+			act(world, p, "Sign", FERNWAY)
+			eq(data.Companies.List["1"].Contracts.FernwayProperties.Team, nil, "signed: nobody's at work yet")
+			eq(act(world, p, "Start", FERNWAY).ok, true, "begun")
+			local team = copy(data.Companies.List["1"].Contracts.FernwayProperties.Team)
+			eq(team.Ben ~= nil and team.Nora ~= nil, true, "each has a job of their own")
+			eq(
+				team.Ben.Job ~= team.Nora.Job and team.Ben.From ~= team.Nora.From,
+				true,
+				"not the same, nor there"
+			)
+			local quiet, kept, xp, wages = CallService.signedJobs(p), 0, 0, 0
+			for id, one in team do
+				local job = Jobs[one.Job]
+				eq(
+					job.pay >= 220 and job.pay <= 315 and job.unlockLevel >= 13,
+					true,
+					`{id}: an ordinary-size job`
+				)
+				eq(
+					open.kindOf(one.Job) == "Grounds" and job.stopOf,
+					nil,
+					`{id}: the company's kind, no property's`
+				)
+				eq(
+					one.From ~= "Langford" and NPCs[one.From].needs[one.Job] ~= nil,
+					true,
+					`{id}: their customer's own`
+				)
+				eq(quiet[one.Job], true, `{id}: nobody calls the player about it meanwhile`)
+				local wage, company = Economy.splitPay(job.pay)
+				wages, kept, xp = wages + wage, kept + company, xp + job.xp
+			end
+
+			-- two stops in: the player's own pay and XP, and nothing else
+			local before, cash, total = own(data), data.Cash, data.TotalXP
+			local function paid(from: number): (number, number)
+				local sum, points = 0, 0
+				for _, args in told(world, p, "JobReward", from) do
+					sum += args[1].total
+					points += args[1].xp
+				end
+				return sum, points
+			end
+			local from = #world.sent
+			local Rules = world.require("src/Shared/Util/CompanyRules")
+			for left = 3, 2, -1 do
+				local jobId = JobService.getJob(p).jobId
+				eq(
+					Rules.teamXp(data, "FernwayProperties", jobId, world.epoch),
+					0,
+					`{left} to go: none of it's due`
+				)
+				finish(world, p, 1)
+			end
+			local due = Rules.teamXp(data, "FernwayProperties", JobService.getJob(p).jobId, world.epoch)
+			eq(due, xp, "with the last one it is")
+			local mine, points = paid(from)
+			eq(
+				data.Cash == cash + mine and data.TotalXP,
+				total + points,
+				"nothing of theirs before the last stop"
+			)
+			eq(
+				same(data.Companies.List["1"].Contracts.FernwayProperties.Team, team),
+				true,
+				"they're still at it"
+			)
+
+			-- the last one
+			finish(world, p, 1)
+			mine, points = paid(from)
+			eq(data.Cash, cash + mine + kept, "75% of each job's pay")
+			eq(data.TotalXP, total + points + xp, "and all of its XP")
+			local company = data.Companies.List["1"]
+			eq(company.Contracts.FernwayProperties.Team, nil, "and that was it")
+			for id, one in team do
+				local person, _, part = company.Team.People[id], Economy.splitPay(Jobs[one.Job].pay)
+				eq(person.Stops == 1 and person.Earned == part and person.Last, one.Job, `{id}: one more`)
+				eq(company.Served[one.From], 1, `{id}: on the wall`)
+			end
+			eq(
+				company.Books.Jobs == 5 and company.Books.Visits == 1 and company.Books.Wages,
+				wages,
+				"the books"
+			)
+			eq(company.Books.In, 845 + wages + kept, "each job's whole pay came in")
+			eq(
+				company.Books.Week.In == company.Books.In and company.Books.Week.Wages,
+				wages,
+				"this week's too"
+			)
+			local lines = 0
+			for _, line in company.Books.Lines do
+				if line.By then
+					lines += 1
+					eq(
+						line.Job == team[line.By].Job and line.From,
+						team[line.By].From,
+						`{line.By}: their line`
+					)
+				end
+			end
+			eq(lines, 2, "a line for each")
+			local wallet = {}
+			for _, line in data.Bank.Transactions do
+				wallet[line.reason] = line.amount
+				eq(
+					line.reason:find("^Job: .*Ben") or line.reason:find("^Job, .*Ben"),
+					nil,
+					"never as the player's own"
+				)
+			end
+			for id, one in team do
+				local _, part = Economy.splitPay(Jobs[one.Job].pay)
+				eq(wallet[`Company: {Jobs[one.Job].displayName} ({id})`], part, `{id}: in the Wallet`)
+			end
+			eq(world.last("BankHistory")[1].reason, data.Bank.Transactions[1].reason, "and the phone has it")
+
+			-- the same three stops by the one without employees: nothing else is any different
+			act(world, alone, "Sign", FERNWAY)
+			eq(act(world, alone, "Start", FERNWAY).ok, true, "begun")
+			finish(world, alone, 3)
+			eq(other.Companies.List["1"].Contracts.FernwayProperties.Visit, 2, "a visit done")
+			local a, b = own(data), own(other)
+			eq(a.stats.JobsCompleted == b.stats.JobsCompleted and told_, 6, "three jobs each")
+			eq(same(a, before), false, "(their own work counts)")
+			for what in a do
+				a.stats.PlaySeconds, b.stats.PlaySeconds = nil, nil
+				eq(same(a[what], b[what]), true, `{what}: only the player's own work`)
+			end
+			eq(
+				data.TotalXP - other.TotalXP == xp and data.Cash - other.Cash,
+				kept,
+				"only the XP and the cash"
+			)
+			bench.noTrouble(world)
+		end
+	)
+
+	test("Company: an employee's job is given once, however a visit is left, quit or come back to", function()
+		local world = town()
+		local Jobs = world.config("Jobs")
+		local JobService = world.service("JobService")
+		local p = owner(world, 20)
+		local data = world.data[p]
+		hire(data, "Ben", "Ruth")
+		act(world, p, "Sign", FERNWAY)
+		local company = function(): any
+			return data.Companies.List["1"]
+		end
+		local function team(): any
+			return copy(company().Contracts.FernwayProperties.Team)
+		end
+		local function gone()
+			JobService.dropFor(p)
+			world.leave(p)
+			p = world.join(data, CRESCENT)
+			world.advance(1)
+		end
+		local function stops(): number
+			return company().Team.People.Ben.Stops + company().Team.People.Ruth.Stops
+		end
+		-- begun, and left in every way there is: the same jobs wait, and nothing is given for them
+		act(world, p, "Start", FERNWAY)
+		local theirs, total, cash = team(), data.TotalXP, data.Cash
+		eq(theirs.Ben ~= nil and theirs.Ruth ~= nil, true, "at work")
+		for round = 1, 10 do
+			for _, way in { "later", "quit", "gone" } do
+				if way == "later" then
+					act(world, p, "Later", FERNWAY)
+				elseif way == "quit" then
+					world.send(p, "JobCommand", "Quit")
+					world.advance(0.3)
+				else
+					gone()
+				end
+				eq(JobService.getJob(p), nil, `{round}, {way}: off it`)
+				eq(same(team(), theirs), true, `{round}, {way}: the same jobs wait`)
+				eq(act(world, p, "Start", FERNWAY).ok, true, `{round}, {way}: on again`)
+				eq(same(team(), theirs), true, `{round}, {way}: no better ones`)
+			end
+		end
+		eq(data.TotalXP == total and data.Cash == cash and stops(), 0, "and nothing's given for it")
+		-- one stop, then the rest left: nothing of theirs
+		local first = JobService.getJob(p).jobId
+		JobService.complete(p, 1)
+		world.advance(0.5)
+		total += Jobs[first].xp
+		eq(act(world, p, "Skip", FERNWAY).ok and data.TotalXP, total, "the rest of the visit left")
+		eq(company().Contracts.FernwayProperties.Team == nil and stops(), 0, "theirs ended with it")
+		-- a whole visit; its last stop finished again and again, and left right after
+		company().Wait = 0
+		act(world, p, "Start", FERNWAY)
+		theirs = team()
+		finish(world, p, 2)
+		for _ = 1, 5 do
+			gone()
+			eq(same(team(), theirs) and stops(), 0, "between two stops: still waiting")
+			eq(act(world, p, "Start", FERNWAY).ok, true, "back at the last one")
+		end
+		total = data.TotalXP
+		local last = JobService.getJob(p)
+		for _ = 1, 5 do
+			JobService.complete(p, 1)
+		end
+		total += Jobs[last.jobId].xp + Jobs[theirs.Ben.Job].xp + Jobs[theirs.Ruth.Job].xp
+		eq(data.TotalXP == total and stops(), 2, "once")
+		cash = data.Cash
+		gone()
+		eq(data.TotalXP == total and data.Cash == cash and stops(), 2, "and never again")
+		-- the rules themselves, asked again about the same stop
+		local Rules = world.require("src/Shared/Util/CompanyRules")
+		local again = { jobId = last.jobId, npcId = "Langford", pay = 300, visit = "FernwayProperties" }
+		eq(Rules.teamXp(data, "FernwayProperties", last.jobId, world.epoch), 0, "nothing's left to give")
+		Rules.jobDone(data, again, world.epoch)
+		eq(data.TotalXP == total and data.Cash == cash and stops(), 2, "a stop of a visit that's over")
+		-- ended with the visit begun, and signed again
+		company().Contracts.FernwayProperties.Done = {}
+		company().Wait = 0
+		for _ = 1, 10 do
+			eq(act(world, p, "Start", FERNWAY).ok, true, "begun")
+			eq(act(world, p, "End", FERNWAY).ok, true, "ended")
+			eq(act(world, p, "Sign", FERNWAY).ok, true, "signed again")
+			eq(act(world, p, "Start", FERNWAY).reason, "Wait", "other work first")
+			company().Wait = 0
+		end
+		eq(data.TotalXP == total and data.Cash == cash and stops(), 2, "nothing for any of it")
+		-- hired in the middle of a visit: they start with the next one
+		act(world, p, "Start", FERNWAY)
+		act(world, p, "Later", FERNWAY)
+		hire(data, "Ben", "Nora")
+		company().Contracts.FernwayProperties.Team = nil
+		act(world, p, "Start", FERNWAY)
+		eq(team(), nil, "nobody starts halfway")
+		finish(world, p, 3)
+		eq(company().Team.People.Ben.Stops + company().Team.People.Nora.Stops, 0, "so nothing for it")
+		bench.noTrouble(world)
+	end)
+
+	test(
+		"Company: an employee's XP that brings a level shows on the same reward, with one level-up",
+		function()
+			local world = town()
+			local Jobs, levels = world.config("Jobs"), world.config("Levels")
+			local JobService = world.service("JobService")
+			local p = owner(world, 18)
+			local data = world.data[p]
+			hire(data, "Nora")
+			act(world, p, "Sign", FERNWAY)
+			act(world, p, "Start", FERNWAY)
+			finish(world, p, 2)
+			local theirs = Jobs[data.Companies.List["1"].Contracts.FernwayProperties.Team.Nora.Job].xp
+			local stop = Jobs[JobService.getJob(p).jobId].xp
+			-- the player's own stop isn't enough by itself: one XP short
+			data.TotalXP = levels.xpToReach(19) - stop - 1
+			local from = #world.sent
+			JobService.complete(p, 1)
+			world.advance(0.3)
+			local rewards = told(world, p, "JobReward", from)
+			eq(#rewards == 1 and rewards[1][1].xp, stop, "the reward's XP is their own stop's")
+			eq(rewards[1][1].leveledUp and rewards[1][1].level, 19, "and the level is where they are now")
+			eq(data.TotalXP, levels.xpToReach(19) - 1 + theirs, "what's over is kept")
+			eq(levels.ofData(data).level, 19, "one level")
+			bench.noTrouble(world)
+		end
+	)
+
+	test("Company: 1,000 visits for each kind and level: an employee always has a job that fits", function()
+		local world = town()
+		local Rules, Jobs, NPCs, open =
+			world.require("src/Shared/Util/CompanyRules"),
+			world.config("Jobs"),
+			world.config("NPCs"),
+			world.config("Companies")
+		local seed = 11
+		local function dice(n: number): number
+			seed = (seed * 1103515245 + 12345) % 2147483648
+			return seed // 65536 % n + 1
+		end
+		local now = 1798700000
+		for _, contract in open.CONTRACTS do
+			if not open.ready(contract) then
+				continue
+			end
+			for level = 18, 20 do
+				local me = { level = level, stars = 99 }
+				local people = if level >= 20 then { "Ben", "Ruth" } else { "Ben" }
+				local data = saveAt(world, level)
+				data.Companies = {
+					Open = "1",
+					List = { ["1"] = { Kind = contract.kind, Ready = "", Name = "", Contracts = {} } },
+				}
+				hire(data, table.unpack(people))
+				local given, last, rounds = {}, {}, 1000
+				for _ = 1, rounds do
+					local company = data.Companies.List["1"]
+					company.Contracts[contract.id] = { At = 1, Visit = 1, Started = false, Done = {} }
+					Rules.started(data, contract.id, now, me, dice)
+					local team = (Rules.find(data, now) :: any).Contracts[contract.id].Team or {}
+					local jobs, customers = {}, { [contract.npcId] = true }
+					for _, id in people do
+						local one = team[id]
+						eq(one ~= nil, true, `{contract.id} at {level}: {id} has one`)
+						local job, npc = Jobs[one.Job], NPCs[one.From]
+						eq(
+							open.kindOf(one.Job) == contract.kind
+								and job.pay >= 220
+								and job.pay <= 315
+								and job.unlockLevel >= 13
+								and job.unlockLevel <= level
+								and not job.pending
+								and not job.stopOf
+								and npc.needs[one.Job] ~= nil
+								and npc.levelRequired <= level,
+							true,
+							`{contract.id} at {level}: {one.Job} fits`
+						)
+						eq(open.jobsOf(contract)[one.Job] or jobs[one.Job], nil, `{one.Job}: nobody else's`)
+						eq(customers[one.From], nil, `{one.Job}: {one.From} only once`)
+						eq(last[id] ~= one.Job, true, `{one.Job}: not twice running`)
+						jobs[one.Job], customers[one.From], given[one.Job] = true, true, true
+						last[id] = one.Job
+					end
+					-- the last stop: theirs is done, once
+					local left = Rules.left(contract, (Rules.find(data, now) :: any).Contracts[contract.id])
+					for i, stop in left do
+						local total = data.TotalXP
+						local noted = Rules.jobDone(data, {
+							jobId = stop.jobId,
+							npcId = contract.npcId,
+							pay = Jobs[stop.jobId].pay,
+							visit = contract.id,
+						}, now)
+						eq(#(noted.team or {}), if i == #left then #people else 0, "with the last stop only")
+						local xp = 0
+						for _, one in noted.team or {} do
+							xp += one.xp
+							eq(one.xp == Jobs[one.jobId].xp and one.wage + one.kept, one.pay, "all of it")
+						end
+						eq(data.TotalXP, total + xp, "the XP")
+					end
+				end
+				local kinds = 0
+				for _ in given do
+					kinds += 1
+				end
+				eq(kinds >= 3, true, `{contract.id} at {level}: {kinds} different jobs`)
+				local people_ = data.Companies.List["1"].Team.People
+				eq(people_.Ben.Stops, rounds, "every one of them counted")
+			end
+		end
+	end)
+
+	test(
+		"Company: a save with employees is put right, and left alone with somebody this server doesn't know",
+		function()
+			local world = town()
+			local Rules = world.require("src/Shared/Util/CompanyRules")
+			local now = 1798700000
+			local function read(change: (c: any) -> ()): (any, boolean, any)
+				local data = saveAt(world, 20)
+				data.Companies = {
+					Open = "1",
+					List = {
+						["1"] = {
+							Kind = "Grounds",
+							Ready = "LongLawnCompany",
+							Contracts = {
+								FernwayProperties = { At = 1, Visit = 1, Started = true, Done = {} },
+							},
+						},
+					},
+				}
+				hire(data, "Ben", "Nora")
+				data.Companies.List["1"].Contracts.FernwayProperties.Team = {
+					Ben = { Job = "CommonsFlowerBeds", From = "Tran" },
+					Nora = { Job = "WelcomeSignGarden", From = "Bennett" },
+				}
+				change(data.Companies.List["1"])
+				local before = copy(data.Companies)
+				local company, newer = Rules.find(data, now)
+				return company, newer, same(before, data.Companies)
+			end
+			local company, newer, untouched = read(function(c)
+				c.Team.People.Ivy = { At = 3, Here = false, Stops = 2, Earned = 400, Last = "" }
+			end)
+			eq(company == nil and newer and untouched, true, "somebody new: left exactly as it is")
+			company = read(function() end)
+			eq(
+				company.Team.People.Ben.Here and company.Contracts.FernwayProperties.Team.Ben.Job,
+				"CommonsFlowerBeds",
+				"both go on"
+			)
+			company = read(function(c)
+				c.Team.Places[2] = nil
+			end)
+			eq(
+				company.Team.People.Ben.Here and not company.Team.People.Nora.Here,
+				true,
+				"one place paid: the longest there"
+			)
+			eq(company.Contracts.FernwayProperties.Team.Nora, nil, "and nobody works who isn't there")
+			company = read(function(c)
+				c.Contracts.FernwayProperties.Started = false
+			end)
+			eq(company.Contracts.FernwayProperties.Team, nil, "nobody works on a visit that hasn't begun")
+			company = read(function(c)
+				c.Contracts.FernwayProperties.Team.Ben.Job = "NoSuchJob"
+				c.Contracts.FernwayProperties.Team.Nora.From = "Nobody"
+			end)
+			eq(
+				company.Contracts.FernwayProperties.Team,
+				nil,
+				"a job or a customer that's gone: no job, no pay"
+			)
+			company = read(function(c)
+				c.Contracts.FernwayProperties.Done = {
+					WillowYardsOneToThree = true,
+					WillowYardsFourToSix = true,
+					WillowYardsSevenToNine = true,
+				}
+			end)
+			eq(
+				company.Contracts.FernwayProperties.Visit == 2
+					and company.Contracts.FernwayProperties.Team == nil
+					and company.Team.People.Ben.Stops,
+				0,
+				"a visit that ends while it's read: theirs ends too, unpaid"
+			)
+		end
+	)
+
 	test("Company: a whole property and a contract with the same yards, and two players at once", function()
 		local world = town()
 		local JobService = world.service("JobService")

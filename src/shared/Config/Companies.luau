@@ -68,6 +68,25 @@ end
 -- as `Needs` (hiring at Level 18: 2), and a server that knows less leaves that company alone (Util/CompanyRules).
 Companies.SAVE = 1
 
+-- Who works there (Level 18 on; docs/business/COMPANY_HIRING.md). While the player does a visit, each employee does one
+-- job of their own, and it's done with the visit's last stop: 25% of its pay is their wage, the company keeps 75%
+-- (Economy.splitPay), and the player gets all of its XP (Julie, 2027-01-01). Util/CompanyRules has the rules.
+-- **Nobody can be hired yet:** that step isn't built. Three townspeople to choose from (Julie, 2027-01-01). Never rename an
+-- id: they're saved by it, and a company with somebody this server doesn't know is left alone.
+Companies.PEOPLE = {
+	{ id = "Ben", name = "Ben" },
+	{ id = "Nora", name = "Nora" },
+	{ id = "Ruth", name = "Ruth" },
+} :: { { id: string, name: string } }
+Companies.personById = {} :: { [string]: { id: string, name: string } }
+for _, person in Companies.PEOPLE do
+	Companies.personById[person.id] = person
+end
+Companies.EMPLOYEES = 2 -- at the most
+-- What they can be given: a job that opened at this level or later and pays this much or more (Economy.employeeMay has
+-- the most).
+Companies.EMPLOYEE_JOBS = { level = 13, least = 220 }
+
 ----------------------------------------------------------------------------------------------------
 -- What a company does
 ----------------------------------------------------------------------------------------------------

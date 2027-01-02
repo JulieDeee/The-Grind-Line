@@ -4789,6 +4789,14 @@ end
 function Stops.companyOf(player: Player, job: Job): string?
 	return if job.visit and Stops.companyName then Stops.companyName(player) else nil
 end
+-- (Level 18) The XP its employees bring with this stop, if it's a visit's last: the reward's level counts it.
+function Stops.teamXp(data: any, job: Job): number
+	if not job.visit or not Stops.Companies.open() then
+		return 0
+	end
+	local ok, xp = pcall(Stops.CompanyRules.teamXp, data, job.visit, job.jobId, os.time())
+	return if ok then xp else 0
+end
 
 -- (Level 15) A stop starts without a call, so its work never begins by surprise: not in its first seconds, when
 -- "Carry on later" must still be there to tap (the last lawn can be next to this one), and not while riding or
@@ -5901,7 +5909,7 @@ function JobService.complete(player: Player, qualityOverride: number?)
 	-- (Level 15) a stop of a whole property: which one this was, and the pay for all of them
 	local stop = Stops.info(data, job)
 	local levelBefore = Levels.ofData(data).level
-	local levelAfter = Levels.fromTotalXp(Levels.levelXp(data) + xp).level
+	local levelAfter = Levels.fromTotalXp(Levels.levelXp(data) + xp + Stops.teamXp(data, job)).level
 	local starsBefore = data.Stars
 	Net.event("JobReward"):FireClient(player, {
 		npcId = job.npcId,
@@ -5966,6 +5974,17 @@ function JobService.complete(player: Player, qualityOverride: number?)
 			}, os.time())
 			if ok then
 				noted = result
+				-- (Level 18) and what its employees finished meanwhile: paid in there, so this is only the Wallet's line.
+				-- Not "Job": that's the player's own pay, and it's no part of lifetime earnings.
+				for _, one in if result and result.team then result.team else {} do
+					EconomyService.logTransaction(
+						d,
+						one.kept,
+						`Company: {Jobs[one.jobId].displayName} ({one.name})`,
+						"Company",
+						one.jobId
+					)
+				end
 			else
 				warn(`[JobService] the company's books, {job.jobId}: {result}`)
 			end
@@ -5985,6 +6004,12 @@ function JobService.complete(player: Player, qualityOverride: number?)
 			stats.LargestRoute = math.max(stats.LargestRoute, #job.parcels)
 		end
 	end)
+	if noted and noted.team then
+		EconomyService.sendHistory(player)
+		for _, one in noted.team do
+			MetricsService.cashIn(player, one.kept, "Employee", one.jobId)
+		end
+	end
 	ContactService.recordJob(player, job.npcId, job.jobId, pay + tip)
 	-- (Milestone 7.4) a finished job, for MessageService's thank-yous. Only here: a cancelled or
 	-- abandoned job never gets one.
