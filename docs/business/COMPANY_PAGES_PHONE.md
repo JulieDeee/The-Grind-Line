@@ -7,7 +7,8 @@ The words and the examples are Department 05's (`COMPANY_PAGES.md`); the server'
 
 **Pictures** (not in git): `captures/business-pages-phone-2026-12-31/`. Sheets 1 to 9 are the approved ones. Sheet 9 has Julie's
 shares of 2027-01-01 (`APPROVALS_2027-01-01.md`, item 6): 25% of the extra stop for the employee who finishes it, 75% for the company.
-In its example a $220 stop pays $55 in wages. Until then it had 40% and 60%. Sheet 10 is new: the small cards the pages needed once they worked, with words Julie hasn't seen.
+In its example a $220 stop pays $55 in wages. Until then it had 40% and 60%. It also has the people to hire, Ben, Nora and Ruth
+(item 15): in the drawing their faces are cut from a picture of the game. Sheet 10 is new: the small cards the pages needed once they worked, with words Julie hasn't seen.
 Drawn from the game's own files at five sizes: the usual phone, the bigger phone sideways and upright, a computer, and the two
 smallest phones (568×262 and 320×510).
 
@@ -74,7 +75,9 @@ part of the contract's note. "You're open for business!" is left out over the li
 - **The 23 packs:** cut to 512×512 with `tools/iconpacks/Cut-SingleIcons.ps1`; all 23 cut clean. Uploaded on 2026-12-31 with Julie's yes,
   all approved by Roblox. Their ids are in `Config/IconPacks` and `docs/gameplay/ICON_PACKS.md`. The packs' pages in Shopping show them only once the switch is on.
 - **Standard's:** a plain white rising chart on blue, added to `tools/iconpacks/standard-icons.js`, the same drawing the other eleven come from.
-  **Not uploaded: Julie sees it first** (`captures/business-icons-2026-12-31/the-plain-one-for-standard.png`).
+  **Julie approved it on 2027-01-01** (`APPROVALS_2027-01-01.md`, item 16), on the sheet that shows it
+  (`captures/business-icons-2026-12-31/the-plain-one-for-standard.png`). **Not uploaded yet:** the icon is a file of its own, 512×512, and it
+  has to be copied into `assets/Icon Packs/sliced/Standard` first, the folder Studio may upload from. That copy waits for Julie's yes.
 - `metallic_business.png` isn't used and isn't uploaded.
 
 ## An employee's job gives the player its full XP (Level 18)
@@ -95,10 +98,12 @@ Julie, 2027-01-01 (`APPROVALS_2027-01-01.md`, item 11): "full xp for employee wo
 
 ## Left to do
 
-- Standard's own icon: Julie's yes, the upload, its id.
+- Standard's own icon: Julie's yes to the copy, the upload, its id.
 - Gameplay's server, then the pages against it.
 - The team's pages (Level 18) are drawn, not wired: hiring isn't part of the first step. No built page names the shares; when the
   recruitment desk's page is built, "Keeps 25% of what that stop pays. The company keeps 75%." takes both figures from the server's config.
+  The people are **Ben** (navy hoodie), **Nora** (mustard cardigan) and **Ruth** (rust jacket); the helper is the man in the green vest
+  (item 15). Their faces can be drawn live from the townspeople's own figures, so no picture has to be uploaded.
 - `Phone/PropertyView`, bigger phone held sideways: a long property's name comes close to its price (15 points left).
 - To look at in Studio: the last stop's reward on the smallest phone, with a long company name on its own line and a job name on two. By the
   sums it reaches about 15 points into the top bar (about 9 today, at a whole property's last stop), in the middle, clear of Roblox's buttons.
