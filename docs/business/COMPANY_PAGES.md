@@ -172,9 +172,9 @@ The whole properties' pages, unchanged: "Stop 2 of 3", "Carry on later", the rew
 
 - **Before Level 18** there's no Team tab, and nothing about employees anywhere.
 - **The desk's jobs board before 18:** "Opens at Level 18".
-- **The desk's card:** two or three people, each with a picture and a name (**placeholders:** Julie chooses the looks and names), and:
+- **The desk's card:** two or three people, each with a picture and a name (Ben, Nora and Ruth, approved by Julie on 2027-01-01), and:
   - "Does one extra stop on every visit, while you do yours."
-  - "Keeps 25% of what that stop pays. The company keeps 75%."
+  - "Keeps 25% of what that stop pays. The company keeps 75%." (Proposed after it, not approved yet: "You get all of its XP.")
   - "Works only while you do. No wages to pay when nobody's working."
   - "$2,500, once"
   - **Hire for $2,500** · Not now. Then "Are you sure?" with **Yes, hire** · Not yet

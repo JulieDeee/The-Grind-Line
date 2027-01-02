@@ -281,7 +281,7 @@ keeps $210.
 - **An employee's stop pays $220 to $315:** the smaller jobs the player has grown past (`COMPANY_HIRING.md` section 3). Without that limit, two employees on the $530 jobs would bring the quickest owner about $3,600 an hour, instead of $2,130.
 - **Two at the most in Westbridge.** Their work is tied to the visits, so it can't grow by itself.
 - **How they look:** one of the townspeople, beside the player when a visit starts. The first version doesn't show them working at their own stop, because every extra
-  person costs a phone something. Julie sees the looks and names first.
+  person costs a phone something. They're Ben, Nora and Ruth (approved 2027-01-01, `APPROVALS_2027-01-01.md` item 15).
 - **Players hiring other players:** later, after tests with several real players.
 
 ### What employees are worth
@@ -409,7 +409,7 @@ server; two real players sharing a unit; ten contracts in a row for the count; a
 
 **Approved since (item 16):** the company pages as drawn, what the callers say, and the ready names. Julie looks again when it's built.
 
-**Later, each with its own yes:** the employees' looks and names, what's inside the unit, any new 3D piece, the medal's upload (its picture, Open for Business, is made), the truck's price, and opening it.
+**Later, each with its own yes:** what's inside the unit, any new 3D piece, the medal's upload (its picture, Open for Business, is made), the truck's price, and opening it.
 
 ## 14. Who builds what, in order
 
