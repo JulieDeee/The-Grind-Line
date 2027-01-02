@@ -71,6 +71,28 @@ Julie, shown `captures/helper-look-2026-12-30/1-five-townspeople.jpg` and the pl
 
 16. **The plain blue Business icon for the standard phone may be uploaded** (`captures/business-icons-2026-12-31/the-plain-one-for-standard.png`): that one picture only.
 
-**Being settled with Julie, not approved yet: the XP each level needs after 16.** She turned down a flat step: "no i do not think it should always be about 3000 xp i think we should come up with a system that every level xp iincreases based on employees / helpers and such".
-   - Executive Development's proposal: a level's XP = the hours the level should take, times the XP an hour a player can earn there with everything that game cash has opened by then. The same number for every player. The helper isn't counted, because it costs Robux.
-   - With 15 minutes more a level: 16 to 17: 9,000 (2¾ h at 3,350 XP an hour). 17 to 18: 10,500 (3 h at 3,500, a company). 18 to 19: 13,000 (3¼ h at 4,000, one employee). 19 to 20: 14,000 (3½ h at 4,000). 20 to 21: 17,000 (3¾ h at 4,500, two employees). Department 05 checks the rates.
+Julie, late on 2027-01-01, to Executive Development's eight questions: **"yes i like the xp rule thank you for coming up with a system. 2. yes  3. yes 4. yes 5 approved 6 yes 7 yes 8 8 ok approved full word list A and B approved"**.
+
+17. **The XP each level needs after 16: the rule, and its figures.** A level's XP = the hours the level should take, times the XP an hour a player can earn there with everything game cash has opened by then. One number for every player. The helper isn't counted, because it costs Robux. She had turned down a flat step: "no i do not think it should always be about 3000 xp i think we should come up with a system that every level xp iincreases based on employees / helpers and such".
+
+   | Step | XP | Should take | What's open |
+   |---|---|---|---|
+   | 16 to 17 | 9,000 | 2¾ h | jobs |
+   | 17 to 18 | 10,500 | 3 h | a company |
+   | 18 to 19 | 13,000 | 3¼ h | one employee |
+   | 19 to 20 | 14,000 | 3½ h | one employee |
+   | 20 to 21 | 17,000 | 3¾ h | two employees |
+
+   Checked by Department 05 (`docs/business/XP_STEPS_PROPOSAL.md`): the rates hold. The last step is worked out again when Level 20's jobs, truck and moped exist; a different figure goes to Julie.
+
+18. **The Level 18 word list, sections A and B** (`docs/business/WORDS_FOR_JULIE_LEVEL_18.md`): Ben, Nora and Ruth; swapping somebody is free; they come along when a visit starts and walk off to their own stop; all of section B's words, with the two about the employee's XP. Sections C (Car Care's words) and D (Level 17's server words) weren't named, so they're still open.
+
+19. **The helper is the man in the green vest (5),** confirmed. **The plain Business icon may be uploaded,** confirmed after she was told that the single icon's file (`Standard_Business.png`, 512 by 512) first has to be copied beside the other eleven plain icons.
+
+20. **Two live dog walks pay by the time.** Four-Dog Walk: $375 to $405, 215 to 230 XP. Lake Dog Walk: $345 to $375, 245 to 265 XP.
+
+21. **Business services (25) and the business park (24): finished on the outside only.**
+
+22. **Mrs. Bennett asks for the south green mowing** when it moves to 11 and 12.
+
+23. **Condo A2's inside is approved, with twelve places to decorate:** the six already marked and the six suggested in `docs/world/CONDO_BUYING_TO_OPEN.md`, section 7, line 2. Putting homes up for sale is still its own yes.
