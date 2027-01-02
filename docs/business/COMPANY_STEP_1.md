@@ -314,10 +314,10 @@ counts a contract's job as an ordinary one; only the wait and the books stand st
 
 **Changed or added**
 
-1. **Roblox checks one typed name a minute for each player.** So there's one more refusal, `Soon`: "You can check another name in 40 seconds, or pick a ready one". **New words, for Julie.**
+1. **Roblox checks one typed name a minute for each player.** So there's one more refusal, `Soon`: "You can check another name in 40 seconds, or pick a ready one". **Approved by Julie, 2027-01-01** (item 18).
 2. **`Ended`** is saved beside `Finished`, because "ended once" had no place. The first contract is alone until that kind's first one was finished or ended. Leaving the last visit counts as ending it.
 3. **Anything unknown leaves the whole company alone,** not just that part: every step is refused, no job counts, and the phone says it's safe.
-4. **Shorter stop names** in the contracts' lists, 26 letters at the most ("Restrooms, store, windows"). **New words, for Julie.**
+4. **Shorter stop names** in the contracts' lists, 26 letters at the most ("Restrooms, store, windows"). **Approved by Julie, 2027-01-01** (item 18).
 5. **A whole property with a stop under contract** doesn't ring, isn't at Mr. Langford's desk and can't be called back. At his desk he then says today's "Nothing needs doing right now" line.
 6. **An order inside a visit is preferred, never a must:** if the first stop is taken, the other one may start. The Travel Center's inside goes before its forecourt, as the leaves do before the wash.
 7. **If the books ever failed,** the job still ends and is paid once. The stop then isn't ticked off.

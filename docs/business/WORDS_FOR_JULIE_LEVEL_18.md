@@ -2,7 +2,7 @@
 
 Department 05, 2026-12-31. Nothing here is in the game.
 
-**Approved by Julie, 2027-01-01** (`docs/world/APPROVALS_2027-01-01.md`, items 15 and 18): **sections A, B and C, as written. Only section D is still open.** Opening Level 18 is its own yes.
+**Approved by Julie, 2027-01-01** (`docs/world/APPROVALS_2027-01-01.md`, items 15 and 18): **the whole list, sections A to D, as written.** Opening Level 18 is its own yes.
 
 The designs behind it: `COMPANY_HIRING.md` and `CAR_CARE_CONTRACTS.md`.
 
@@ -59,9 +59,9 @@ on 2027-01-01, and about what the plan first said. The price and both limits sta
 
 **Stops in its lists:** "Fleet wash, six stops" · "Six cars round the city" · "Seven cars round the city" · "Three whole rigs" · "Floors, windows, car park" · "The instructors' cars" · "Showroom, windows, lot" · "Four work trucks"
 
-## D. Level 17: words the server needed (still open)
+## D. Level 17: words the server needed (approved)
 
-These belong to the company that's built already. **I recommend all of them as written.**
+These belong to the company that's built already.
 
 | Where | The words |
 |---|---|
