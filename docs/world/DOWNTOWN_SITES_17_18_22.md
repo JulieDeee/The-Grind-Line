@@ -277,6 +277,64 @@ Julie, verbatim (2026-12-31, `APPROVALS_2026-12-31.md` item 15): **"Yes, five sp
 - **Interior Design:** the insides ([BANK_AND_DAYCARE_INTERIORS.md](BANK_AND_DAYCARE_INTERIORS.md)).
 - **Before building:** Gameplay, for the dogs and the walk (`DOG_WALKING_PLAN.md`: the dogs are Gameplay's).
 
+### 2.7 Built on main, not in Studio yet (World Development, 2027-01-02)
+
+The outside, from the approved drawing (picture 49), plan A and the nine pieces. The builder is `tools/westbridge-build/BankAndDaycare.luau`; its test is `tests/bankanddaycare.luau` (15 checks, part of `lune run tests/run`). Nothing has gone into Studio, nothing was uploaded or generated, and no tree comes out. The insides come next, in a module of their own from Interior Design's plan, as Restaurant Row's did.
+
+- **Four sections, each built on its own:**
+  - **Shell:** the two buildings, their doors and the cash machine.
+  - **Site:** the front strip, the corner, the two lamps, the lawns and the bank's garden.
+  - **CarPark:** plan A.
+  - **Yard:** the daycare's yard and the path to the Loop.
+- **Nothing is moved out of the way.** If anything stands where a section goes, that section isn't built, and the report names the thing and where it stands. There are two smaller cases:
+  - Something in the path's place stops only the path.
+  - Something other than a tree in the corner leaves only the corner unpaved.
+- **What it sets aside, never deletes:** the greybox's site 18, Commerce Way's two lamps at x −132 and −52, and the piece of the south walk where the drive crosses. `remove()` puts them all back.
+- **Part counts in the test (the library's pieces are single boxes there):**
+
+  | Built | Parts |
+  |---|---|
+  | The bank | 448 |
+  | The daycare, yard included | 413 |
+  | The strip and lawns | 96 |
+  | The car park | 53 |
+
+  Neither building has a light of its own. The two lamps are the site's only lights, with no shadows.
+- **How the drawing was read:**
+  - **The heights are the drawing's, from the ground.** The walk's top is at 0.8. Gameplay's bar at 11.6 leaves the lower panes' tops at 11.45, so they're washed. The arch pane above starts at 11.85 and is left out, like the doors' fanlight. That makes 8 washed panes of 13 in the bank, and all 4 of the daycare's.
+  - **The bank's floor is at the porch's 1.6,** a step of 0.4 from the walk and 0.4 more to the landing. The daycare's floor is at the walk's height.
+  - **The front strip runs from the walk's back edge (z −749),** so no 1-stud gap is left between the walk and the site.
+  - **"Two gates in a row":** the yard door first, then a gate 3 out between two short railings. That's Interior Design's Y2, 6 × 3.
+  - **The gates are closed and solid:** the pen's gate and the walk-out gate both stay like the dog run's until the dogs' jobs are approved. The dogs' 6 × 6 stays clear.
+  - **The corner:** paved to the boulevard's sidewalk. The street tree at (−37, −735) keeps its place in a 4 × 4 pit.
+  - **The lamps:** they stand at the drawing's spots. One is at (−132, −745.5) in the bed, on a small pad; the bank's is at (−54.25, −745.5), before the pier.
+  - **The lettering:**
+    - FIRST WESTBRIDGE BANK on the front frieze, in Merriweather.
+    - DOGGIE DAYCARE on the timber sign, in Fredoka One.
+    - Plates for the cash machine, the courier's door ("DELIVERIES"), the accessible space and the drop-off.
+    - No words painted on the ground.
+  - **The clock** reads 3 o'clock, as drawn.
+  - **The library's pieces:**
+    - The cash machine stands 0.35 out from the boulevard wall, its back in Interior Design's cupboard (B11).
+    - The tunnel lies straight in Y5.
+    - The tap is on the back wall by the bowls.
+    - The bag station, which has its own bin, is by the walk-out gate.
+    - The bowls are marked places, pictures first, as Restaurant Row's are.
+  - **No Metal and no Fabric anywhere.** The bronze and the black steel are painted.
+  - **Awnings and canopies are walk-through,** 3.5 and 2.2 deep.
+  - **No WorkEntrance yet:** every way in must name a customer's address (Gameplay's Level 11 test), and these places have no customers yet. `BD.ENTRANCES` keeps the two front doors' spots for Gameplay to tag once they do, as Restaurant Row's came with Level 18.
+- **The test checks:**
+  - every door is open at Interior Design's span, and walk-through;
+  - no wall stands inside Interior Design's inside faces;
+  - the car park and the drive are clear from 1.05 up (the bin store aside);
+  - the kerb is sloped, in the walk's own material;
+  - the path runs from 0.8 at the gate to 0.3 at the Loop;
+  - attributes are 50 characters at most;
+  - a second build gives the same result;
+  - `remove()` leaves the world as it was;
+  - something in the way stops its section and is named.
+- **For Julie (through Executive Development):** the drawing shows only the bank's front. As built, its boulevard face (40 long, 27 high) and its back toward the Commons are plain limestone over the granite, the boulevard face with just the cash machine. *Recommended:* blind arches like the front's on those two faces (the same surrounds and keystones, the stone set back, no glass). Nothing inside or in the window jobs would change, and they'd add about 100 parts. Nothing is built for it until she says.
+
 ## 3. The small business premises (site 22)
 
 Drawn to Julie's decision (item 4, "Yes, share units"), with Executive Development's four points of 2026-12-30: the sign, the glass, identical units, and room at the doors and for work vehicles.
