@@ -77,9 +77,9 @@ contracts can begin both visits, finish both, and then do three jobs instead of 
 | Cash an hour from each employee | $500 to $560 | $740 to $840 |
 
 - **Not every kind can do it:** Cleaning has one customer from 19 and Property Care one at 20. So it would also make the kinds unequal.
-- **My recommendation: a second visit can't begin while one is under way.** That's the pace the plan already has, every figure here stands, and the player still chooses which customer comes next.
+- **Decided (Executive Development, 2027-01-02): a second visit can't begin while one is under way,** with "Finish this visit first". That's the pace the plan already has, every figure here stands, and the player still chooses which customer comes next.
 - **The other way, waits that add up,** gives the same pace, but the phone would say "6 more jobs" after two visits, and that feels like a punishment for having two customers.
-- Executive Development decides; nothing is changed yet. From `tools/economy/contracts/run.luau --pairs`.
+- Gameplay builds it in the company server, switched off. The table is from `tools/economy/contracts/run.luau --pairs`.
 
 ## 4. What I advised
 
