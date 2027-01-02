@@ -1,9 +1,9 @@
-# The XP for Levels 16 to 21: Executive Development's rule, checked
+# The XP for Levels 16 to 21: the approved rule, and how it was checked
 
-Department 05, 2027-01-01, for Executive Development. **Not approved.** Julie has approved only 8,000 XP from 15 to 16. Nothing here is in the game or in an approved table. This replaces the page's first version: Julie turned down steps of about
-3,000 ("we should come up with a system that every level xp iincreases based on employees / helpers and such").
+Department 05, 2027-01-01, for Executive Development. **Approved by Julie, 2027-01-01** (`docs/world/APPROVALS_2027-01-01.md`, item 17): the rule, and **9,000, 10,500, 13,000, 14,000 and 17,000 XP.** From 15 to 16 it's 8,000 (item 8).
+**The last one is worked out again** when Level 20's jobs, truck and moped exist; a different figure goes back to Julie. Nothing on this page is in the game yet. Julie had turned down steps of about 3,000 ("we should come up with a system that every level xp iincreases based on employees / helpers and such").
 
-**The rule** (`docs/world/APPROVALS_2027-01-01.md`, after item 16): a level's XP = the hours it should take, times the XP an hour a player can earn there with everything game cash has opened by then. One number for everybody. The helper isn't counted,
+**The rule** (item 17): a level's XP = the hours it should take, times the XP an hour a player can earn there with everything game cash has opened by then. One number for everybody. The helper isn't counted,
 because it costs Robux.
 
 ## 1. The rates
@@ -63,7 +63,9 @@ That's the point of it, and it's why section 4 keeps an eye on that step.
 | **The truck and the moped (20)** | **They would, once they can be driven.** Neither can yet, and neither has a price. Every 10 seconds less between jobs is about 4% more XP an hour, for everybody who has one. By the rule they'd then count at 20 |
 | **Whole properties more often (Landscaping Level 8)** | Not by level. It's there from 15 on, and it's in the sums as 1 call in 10 |
 
-## 4. What I'd change
+## 4. What I advised
+
+Julie approved the figures after this check.
 
 1. **The rate for 15 and 16: 3,270, not 3,350.** No step changes.
 2. **16 to 20: nothing.** 9,000, 10,500, 13,000 and 14,000 hold up.
@@ -77,6 +79,7 @@ prices after the XP.
 
 - `lune run tools/economy/contracts/run -- --rev 95164593 --dir <folder> --steps 8000,9000,10500,13000,14000,17000`: 90 sessions of 50 calls a line, with the game's own call picker. XP an hour is at the end of `CONTRACT_SUMS.md`.
 - **Dry Goods Run** counts as $345, 245 XP and 165 seconds, and **Market Restock** as $315, 225 XP and 150 seconds (Julie, 2027-01-01, item 14).
+- **The Four-Dog Walk** ($405, 230 XP, 195 seconds) and **the Lake Dog Walk** ($375, 265 XP, 180 seconds) have their new pay in the simulator too (item 20). Run again with them, no hour here changes, and no contract either: none has a dog walk.
 - **A correction on the way:** eighteen jobs of Levels 11 to 13 had a measured time from before steps were added to them, or close to it (Dry Goods Run: 40 seconds). They count with their newer time now. That made Levels 16 to 18 about 1% to 3% slower than in
   my last report; 19 and 20 didn't change.
 - **Employees are counted from the first minute of their level.** A player slower than 95 seconds takes about a tenth longer.

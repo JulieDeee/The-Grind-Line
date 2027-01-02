@@ -125,6 +125,7 @@ until she does.
 | Jobs have fixed payments, balanced on the work, its difficulty and typical travel. Delivery driving is part of the pay. The quality tips stay. The travel allowance and the new-customer bonus are removed completely | Julie's directive, 2026-12-19 |
 | Rolling six-level eligibility: offers come only from the player's level and the five below it. It's permanent and configurable | Julie's directive, 2026-12-19 |
 | The first ten levels stay easy and rewarding; from Level 11 progression is more substantial. Level 11 to 12 needs 3,000 XP | Julie's directive, 2026-12-19 |
+| A level's XP after 16 = the hours it should take, times the XP an hour a player can earn there with everything game cash has opened. 9,000, 10,500, 13,000, 14,000 and 17,000 for Levels 16 to 21; the last is worked out again with Level 20 (`XP_STEPS_PROPOSAL.md`) | Julie, 2027-01-01, item 17 |
 | Banked XP: XP earned at a district's cap carries to the next district's first level, never further | Roadmap section 10, approved |
 | Registration and licensing happen at the Westbridge Enterprise Center. Site 25 keeps the business bank and co-working | `docs/world/ENTERPRISE_CENTER_PLAN.md`, decision 5, 2026-12-19 |
 | The Business District's outer walls are built now, without waiting for business design | Roadmap, "Approved by Julie", 2026-12-19 |

@@ -2,17 +2,18 @@
 
 Department 05, 2026-12-31. **On paper only: nothing here is built.** Gameplay read it the same day: everything can be built, and what it found is worked in. It fills in what `COMPANY_STEP_1.md` section 8 leaves open ("The steps wait for a design").
 
-**Julie has decided** (`docs/world/APPROVALS_2026-12-31.md`, item 13, and `APPROVALS_2027-01-01.md`, items 6, 11 and 15): two employees at the most, the first at 18 and the second at 20; $2,500 to hire; they work only while the player works; their job's full XP goes to the player;
-the employee keeps 25% of their stop and the company 75%; $315 at the most for a stop; the people are Ben, Nora and Ruth (section 2).
+**Julie has decided** (`docs/world/APPROVALS_2026-12-31.md`, item 13, and `APPROVALS_2027-01-01.md`, items 6, 11, 15 and 18): two employees at the most, the first at 18 and the second at 20; $2,500 to hire; they work only while the player works; their job's full XP goes to the player;
+the employee keeps 25% of their stop and the company 75%; $315 at the most for a stop; the people are Ben, Nora and Ruth (section 2);
+they come along when a visit starts and walk off to their own stop (section 5); swapping somebody is free (section 6); and every new word about hiring (`WORDS_FOR_JULIE_LEVEL_18.md`, sections A and B).
 
-**Julie still decides:** what you see of an employee (section 5), what letting somebody go costs (section 6), and the new words (`WORDS_FOR_JULIE_LEVEL_18.md`).
+**Julie still decides:** opening Level 18.
 
 ## 1. What the player does, step by step
 
 | | The player | The game |
 |---|---|---|
 | 1 | Reaches Level 18 with a company | The Business app's first page says "You can hire somebody now", with **Show me the way**. It only says so when they have the $2,500 and no visit is waiting |
-| 2 | Goes to the jobs board in the Enterprise Center and opens the card | Three people to choose from, and the four approved sentences about what an employee does (a fifth, "You get all of its XP.", waits for Julie) |
+| 2 | Goes to the jobs board in the Enterprise Center and opens the card | Three people to choose from, and the five approved sentences about what an employee does |
 | 3 | Picks one, taps **Hire for $2,500**, then **Yes, hire** | The cash goes once. "Ben starts with your next visit" |
 | 4 | Starts the next contract visit, as always | The server picks Ben's stop and saves it. "Ben's stop: Commons Flower Beds, for Ms. Tran" |
 | 5 | Begins work at the first stop | Ben steps in beside them, stays a few seconds, and walks off to his own stop |
@@ -128,7 +129,7 @@ A quarter isn't always a whole dollar. `splitPay` rounds the wage to the nearest
 - **At 18 and 19, with one employee,** an owner makes 15% to 25% more XP an hour than somebody without a company. With two at 20 it's 32% to 41% more (95 seconds between jobs).
 - **So hiring does make levels go faster,** for game cash and only while the player works. That's Julie's wish: "the point of a helper and employee is to help YOU advance".
 
-## 5. What you see of them
+## 5. What you see of them (approved by Julie, 2027-01-01)
 
 **Yes to the helper's person, for one short moment:** when the work begins. The same body, the same walking, the same way of stepping in and fading out as the helper's
 (`HelperService`, `HelperController`), with the employee's own look.
@@ -148,12 +149,11 @@ A quarter isn't always a whole dollar. `splitPay` rounds the wage to the nearest
   sees both for a moment, then works on with the helper.
 - **In the unit:** nobody, until Julie has decided what's inside it.
 
-## 6. Letting somebody go
+## 6. Letting somebody go (approved by Julie, 2027-01-01)
 
-**My recommendation: the $2,500 pays for the place, not for the person.** A player can let Ben go and pick Nora for free, as often as they like.
+**The $2,500 pays for the place, not for the person.** A player can let Ben go and pick Nora for free, as often as they like.
 
 - **Why:** employees cost nothing while nobody works, so the only reason to let somebody go is wanting somebody else. Losing $2,500 over one wrong tap would be harsh, and there's nothing to gain by swapping.
-- **The other way:** every hire costs $2,500 again. Then the question before letting go has to say so.
 
 **How:** Team, tap the person, **Let Ben go**. "Let Ben go? You can pick somebody else at the jobs board, for free." **Let go** · Keep Ben.
 - **Picking the next one,** at the jobs board: "Nothing to pay. This place is already yours." **Pick Nora**.
@@ -196,7 +196,7 @@ A quarter isn't always a whole dollar. `splitPay` rounds the wage to the nearest
 | **Team** | Each person with their stops and what they've brought in; **Let Ben go** when tapped; "A second employee: Level 20" |
 | **Books** | The three rows with the wages. An employee's job has their name in its line: "Ms. Tran · Ben · Jan 3" |
 
-Every new sentence is in `WORDS_FOR_JULIE_LEVEL_18.md`.
+Every new sentence is in `WORDS_FOR_JULIE_LEVEL_18.md`, section B, approved.
 
 ## 10. For Gameplay: the save and the steps
 

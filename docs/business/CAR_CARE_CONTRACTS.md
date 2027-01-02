@@ -3,7 +3,7 @@
 Department 05, 2026-12-31. **On paper only.** It fills in what `COMPANY_STEP_1.md` section 8 leaves open for Car Care: contracts and ready names, in the same form as the other three kinds.
 
 **Julie has decided:** Car Care opens at 18 (`docs/world/APPROVALS_2026-12-31.md`, item 13), and car care and events stay separate. **No event is in any of these contracts.**
-The new words are in `WORDS_FOR_JULIE_LEVEL_18.md`.
+**The new words are approved too** (`APPROVALS_2027-01-01.md`, item 18): `WORDS_FOR_JULIE_LEVEL_18.md`, section C.
 
 ## 1. The contracts
 
@@ -93,7 +93,7 @@ in a contract they chose. Nothing in the game stops it: only a test checks the l
 	levels = { 18, 20 } },
 ```
 
-Their `name` and `line` are in `WORDS_FOR_JULIE_LEVEL_18.md`, once Julie has said yes.
+Their `name` and `line` are in `WORDS_FOR_JULIE_LEVEL_18.md`, section C, approved by Julie on 2027-01-01.
 
 ## 6. The ready names
 

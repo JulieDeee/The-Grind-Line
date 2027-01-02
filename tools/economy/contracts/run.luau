@@ -65,8 +65,14 @@ local Districts = L.shared("src/shared/Config/Districts.luau")
 local Properties = L.shared("src/shared/Config/Properties.luau")
 local MessageTexts = L.shared("src/shared/Config/MessageTexts.luau")
 
--- Two live jobs' pay by the measured time (Julie, 2027-01-01, item 14), until main has it: pay, XP, seconds
-for id, x in { DryGoodsRun = { 345, 245, 165 }, MarketRestock = { 315, 225, 150 } } do
+-- Four live jobs' pay by the measured time (Julie, 2027-01-01, items 14 and 20), until main has it: pay, XP, seconds
+local BY_TIME = {
+	DryGoodsRun = { 345, 245, 165 },
+	MarketRestock = { 315, 225, 150 },
+	FourDogWalk = { 405, 230, 195 },
+	LakeDogWalk = { 375, 265, 180 },
+}
+for id, x in BY_TIME do
 	Jobs[id].pay, Jobs[id].xp, Jobs[id].estimatedSeconds = x[1], x[2], x[3]
 end
 -- Some jobs of Levels 11 to 13 were measured before steps were added to them (Dry Goods Run: 40 s, and 165 today).
