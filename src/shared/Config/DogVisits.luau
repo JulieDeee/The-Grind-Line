@@ -56,6 +56,7 @@ local function crescent(npcId: string, number: number, side: number): Home
 	local bx, bz = at(door, porch.shape.foot + 1)
 	local gx, gz = at(7 * side, 15)
 	local tx, tz = at(10 * side, 20)
+	local sx, sz = at(door, 6.5) -- the top step: from the walk the dog is just out of its button's reach (QA, 2027-01-01)
 	return {
 		npcId = npcId,
 		at = `{number} Willow Crescent`,
@@ -66,7 +67,7 @@ local function crescent(npcId: string, number: number, side: number): Home
 		by = { bx, bz },
 		grass = { gx, gz },
 		ball = { tx, tz },
-		stand = { bx, 0.3, bz },
+		stand = { sx, porch.y, sz },
 	}
 end
 

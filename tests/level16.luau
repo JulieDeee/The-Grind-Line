@@ -11,6 +11,7 @@ return function(given)
 	local Properties = require("../src/shared/Config/Properties")
 	local EventLayouts = require("../src/shared/Config/EventLayouts")
 	local DogVisits = require("../src/shared/Config/DogVisits")
+	local Porches = require("../src/shared/Config/Porches")
 	local DogWalks = require("../src/shared/Config/DogWalks")
 	local JobBar = require("../src/shared/Util/JobBar")
 	local Rules = require("../src/shared/Util/DogVisitRules")
@@ -251,6 +252,15 @@ return function(given)
 			end
 			local steps = math.sqrt((at.stand[1] - at.dog[1]) ^ 2 + (at.stand[3] - at.dog[3]) ^ 2)
 			eq(steps < DogVisits.NEAR - 4, true, `{at.at}: the guide's place is near it`)
+			-- where the guide leads, the dog's button shows: with a little to spare, as a player stops about there
+			eq(steps <= DogVisits.PROMPT - 2, true, `{at.at}: {steps} studs from the dog`)
+			-- and up the steps, if it waits on a porch: the trail knows the way there
+			local porch = Porches.at(at.stand[1], at.stand[2], at.stand[3])
+			eq(
+				porch ~= nil,
+				Porches.at(at.dog[1], at.dog[2], at.dog[3]) ~= nil,
+				`{at.at}: both on the porch, or neither`
+			)
 		end
 
 		-- the guide: the nearest, and it doesn't flicker between two
