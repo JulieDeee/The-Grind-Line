@@ -84,8 +84,8 @@ Changed: `HomeApp` (hands over to `HomesApp` while the switch is on), `PhoneCont
 the phone away. The bar waits until `inside(homeId)`. On the way the home's page has **Stop directions** in place of **Visit**. A job that starts takes the trail's place and ends the visit, as it
 does for any directions. At the door the trail stops by itself, and the visit goes on until they're 100 studs away. The same distance ends it after they've been inside, so the balcony and the stairs don't.
 
-**Residential.** The plan's numbers, rooms and places are read from `Config/HomePlans`. A decoration place still marked `proposed` doesn't show; a home with none says "Condo A2 has
-no places for decorations yet."
+**Residential.** The plan's numbers, rooms and places are read from `Config/HomePlans`. A place still marked `proposed` doesn't show. Julie approved condo A2's twelve on 2027-01-01, so its walls
+show now; the chest's top waits for the chest. A home with none still says "… has no places for decorations yet."
 
 ## 4. Tested
 

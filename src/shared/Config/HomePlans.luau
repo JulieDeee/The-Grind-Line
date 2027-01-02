@@ -10,7 +10,8 @@
 -- the flats were built from in Residential.luau.
 --
 -- First plan: AP1, block A's flat (Linden Court Apartments), as approved by Julie on 2026-12-21
--- (sheet 31), with the chest of drawers moved and the bathroom's places added on 2026-12-23 and 24.
+-- (sheet 31), with the chest of drawers moved and the bathroom's places added on 2026-12-23 and 24. Julie
+-- approved its inside and twelve places to decorate on 2027-01-01 (docs/world/APPROVALS_2027-01-01.md, 23).
 --
 -- WRITTEN in the plan drawings' own terms: lx across from the end wall, lz back from the front wall's
 -- outer face. GIVEN OUT in the standard's: x and z from the middle of the storey's floor part, +z to
@@ -73,7 +74,18 @@ export type Room = {
 	decor: { Place },
 	clear: { any }, -- rectangles with a name, always kept free
 }
-export type Plan = { id: string, width: number, depth: number, storeys: number, rooms: { Room } }
+-- Where a player stands, and the way they face, on the home's ground floor: just inside the front door, clear
+-- of its swing (starting the game at home), and in front of it outside (the way to a visit). `floorY`: the
+-- place's ground, up from the floor part's top.
+export type Stand = { x: number, z: number, floorY: number, faceX: number, faceZ: number }
+export type Plan = {
+	id: string,
+	width: number,
+	depth: number,
+	storeys: number,
+	arrive: { inside: Stand, outside: Stand },
+	rooms: { Room },
+}
 
 local HomePlans = {}
 
@@ -232,6 +244,9 @@ local function writer(W: number, D: number, height: number)
 		end
 		return p
 	end
+	function w.stand(lx: number, lz: number, floorY: number, way: string): Stand
+		return { x = X(lx), z = Z(lz), floorY = floorY, faceX = WAY[way][1], faceZ = WAY[way][2] }
+	end
 	-- A decoration: a point on a wall or on top of something
 	function w.decor(
 		id: string,
@@ -281,6 +296,10 @@ local function ap1(): Plan
 		width = 37,
 		depth = 37,
 		storeys = 1,
+		arrive = {
+			inside = w.stand(28, 18.7, 0, "front"), -- in the hall, looking at the living room
+			outside = w.stand(39.5, 18.7, 0, "left"), -- on the landing, looking at the door
+		},
 		rooms = {
 			{
 				id = "Living",
@@ -330,11 +349,16 @@ local function ap1(): Plan
 					w.place("Sofa", "Sofa", 1.6, 12.2, 1.2, 6.4, "back"),
 					w.place("TV", "TV", 2.9, 10.9, 13.5, 15.6, "front"),
 					w.place("DiningTable", "DiningTable", 26.4, 33.2, 26.3, 31.5, "front"), -- the table for four, or for two
+					w.place("Armchair", "Armchair", 19, 23, 1.2, 5.2, "back"), -- low, before the front window
+					w.place("Bookshelf", "Bookshelf", 11, 15.4, 14.1, 15.6, "front"), -- beside the TV
+					w.place("FloorLamp", "FloorLamp", 21.4, 23.8, 13.1, 15.5, "front"), -- the end of the TV's wall
+					-- flat on the floor, under the sofa and the TV: a rug may lie on a way through
+					w.place("Rug", "Rug", 1.2, 13.2, 2.2, 13.2, "front"),
 				},
 				decor = {
-					w.decor("Picture1", "Wall", 17.5, 15.6, 6.5, "front", { proposed = true }), -- right of the TV
-					w.decor("Picture2", "Wall", 23.6, 28.9, 6.5, "right", { proposed = true }), -- the dining end, each side
-					w.decor("Picture3", "Wall", 36, 28.9, 6.5, "left", { proposed = true }),
+					w.decor("Picture1", "Wall", 18.2, 15.6, 6.5, "front"), -- right of the TV, past the bookshelf
+					w.decor("Picture2", "Wall", 23.6, 28.9, 6.5, "right"), -- the dining end, each side
+					w.decor("Picture3", "Wall", 36, 28.9, 6.5, "left"),
 				},
 				clear = {
 					w.clear("Balcony door", 12.3, 16.9, 1, 5),
@@ -376,7 +400,7 @@ local function ap1(): Plan
 				sets = { w.place("Laundry", "Laundry", 14.4, 18.4, 22.8, 26, "front") }, -- brings the closet's doors
 				spots = {}, -- a hall has none: it's the way through
 				decor = {
-					w.decor("Picture1", "Wall", 19.2, 16, 6.5, "back", { proposed = true }),
+					w.decor("Picture1", "Wall", 19.2, 16, 6.5, "back"),
 				},
 				clear = { w.clear("The hall", 14.4, 36, 16, 21.4) },
 			},
@@ -407,8 +431,9 @@ local function ap1(): Plan
 					w.place("Chest", "Chest", 1, 3, 20.4, 24, "right"),
 				},
 				decor = {
-					w.decor("Picture1", "Wall", 9.9, 36, 8.6, "front", { proposed = true }), -- over the bed
-					w.decor("Tabletop1", "Tabletop", 2, 22.2, 4, "right", { proposed = true, on = "Chest" }),
+					w.decor("Picture1", "Wall", 9.9, 36, 8.6, "front"), -- over the bed
+					w.decor("Picture2", "Wall", 1, 21.3, 8.6, "right"), -- over the chest, clear of what stands on it
+					w.decor("Tabletop1", "Tabletop", 2, 22.2, 4, "right", { on = "Chest" }),
 				},
 				clear = {
 					w.clear("Bedroom door", 9, 14, 16.4, 21),
@@ -446,7 +471,9 @@ local function ap1(): Plan
 					w.place("Toilet", "Toilet", 14.4, 17.8, 29.9, 31.9, "right"),
 				},
 				spots = {},
-				decor = {},
+				decor = {
+					w.decor("Picture1", "Wall", 23.2, 29, 7, "left"), -- facing the basin
+				},
 				clear = {
 					w.clear("Bathroom door", 18.8, 23.2, 21.8, 26.4),
 					w.clear("The bathroom's floor", 17.8, 23.2, 26.4, 32.4),

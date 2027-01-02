@@ -133,6 +133,8 @@ return function(t)
 						return `{d.Name} isn't as built`
 					end
 					count += 1
+				elseif d:IsA("PathfindingModifier") then
+					return `the trail still goes through {d.Parent.Name}`
 				end
 			end
 			local all = 0
@@ -250,6 +252,19 @@ return function(t)
 			"their names"
 		)
 		eq(p.entrance.ActionText, "Open", "Open")
+		local through = {}
+		for _, d in w.block:GetDescendants() do
+			if d:IsA("PathfindingModifier") and d.PassThrough and d.Label == "Door" then
+				table.insert(through, d.Parent.Name)
+				eq(d:IsDescendantOf(w.homes[2]), false, "never through a neighbour's door")
+			end
+		end
+		table.sort(through)
+		eq(
+			table.concat(through, ", "),
+			"EntranceFrame, EntranceGlass, Hinge, PullHandle, Slab",
+			"the trail goes in by the shut entrance and front door, never the balcony"
+		)
 		p.entrance.press()
 		eq(p.entrance.ActionText, "Close", "then Close")
 		eq(
@@ -350,6 +365,50 @@ return function(t)
 		w.owned = {}
 		w.doors.update()
 		eq(w.untouched(), "as built", "the map, afterwards")
+	end)
+
+	test("condo A2's twelve approved places, and where a player arrives, in every condo", function()
+		local HomePlans = require("../src/shared/Config/HomePlans") :: any
+		local approved = {} -- (Julie, 2027-01-01: the six marked before, and ideas 1, 2, 3, 4, 8 and 12)
+		for _, room in HomePlans.PLANS.AP1.rooms do
+			for _, list in { room.spots, room.decor } do
+				for _, p in list do
+					eq(
+						p.proposed == true,
+						room.id == "Balcony",
+						`{room.id}.{p.id}: only the balcony's still wait`
+					)
+					approved[`{room.id}.{p.id}`] = true
+				end
+			end
+		end
+		for _, id in
+			{
+				"Living.Picture1",
+				"Living.Picture2",
+				"Living.Picture3",
+				"Hall.Picture1",
+				"Bedroom1.Picture1",
+				"Bedroom1.Tabletop1",
+				"Living.Rug",
+				"Living.Armchair",
+				"Living.Bookshelf",
+				"Living.FloorLamp",
+				"Bedroom1.Picture2",
+				"Bathroom.Picture1",
+			}
+		do
+			eq(approved[id], true, id)
+		end
+		-- on the map: the floor part's middle, its back (-z) to the block's back (docs/world/CONDO_BUYING_TO_OPEN.md)
+		for id, at in { A2 = { -369.5, -360, -348.5 }, A3 = { -318.5, -328, -339.5 } } do
+			local a = HomePlans.forHome("LindenApartments" .. id).arrive
+			eq(at[1] + a.inside.x, at[2], id .. ": in the hall")
+			eq(at[1] + a.outside.x, at[3], id .. ": on the landing")
+			eq(math.abs(-1003.5 + a.inside.z - -1003.7) < 1e-6, true, id .. ": before the front door")
+			eq(`{a.inside.faceX} {a.inside.faceZ}`, "0 1", id .. ": looking at the living room")
+			eq(a.outside.faceX, if id == "A2" then -1 else 1, id .. ": looking at the door")
+		end
 	end)
 
 	test(

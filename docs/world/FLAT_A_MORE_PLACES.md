@@ -1,6 +1,9 @@
 # Condo A2: where more decorating places would fit
 
-Residential Development, 2026-12-27. **Ideas only.** Nothing here is approved, built or in the game's room list.
+Residential Development, 2026-12-27.
+
+**Julie approved the six places it had and numbers 1, 2, 3, 4, 8 and 12 below on 2027-01-01** (APPROVALS_2027-01-01.md, 23). They're in the game's room
+list on main since 2027-01-02, not in Studio yet. **The other numbers stay ideas only.** The page below is as it was before that.
 
 Julie, 2026-12-27: "6 spots to decorate i will have to see it in person becasue i may add more". So the six are a
 starting set and stay marked `proposed` in `Config/HomePlans`. This page is the list to have ready for the visit.
