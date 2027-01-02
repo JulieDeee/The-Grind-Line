@@ -1301,6 +1301,18 @@ warehouses, are in [WAREHOUSE_STANDARD.md](WAREHOUSE_STANDARD.md).
 Grind Line Test version 53** (2026-12-17), the coordinated save made by the Lakeside/Junction
 session, which checked the builders against the repository (2,544 parts, 41 lights).
 
+### Furniture a player can walk up onto (QA's finds, open, 2027-01-01)
+
+Not urgent, and it blocks nothing. A fix is proposed first, at Transportation & Logistics' next Studio turn, and **takes out no
+furniture** (Julie, 2026-12-24). Nothing is changed yet.
+
+- The Academy: the lounge's window frame, a toilet, a desk, a low table and the armchairs, and the spot near the Lift. Which desk,
+  table and chairs is to be walked in Play first.
+- Found with them, but **not in the Academy**: the Certification Office desk near (90, −89). It's the middle computer desk of the three
+  along the back wall in Maplewood's **Community Center**, south wing (`src/kit/CommunityCenter.luau`, `certificationOffice`), which is
+  World Development's. By the builder's sizes its chair is the step: the seat is 1.7 up and the desk 2.6, so each step is small
+  enough to walk. The other two desks there are built the same.
+
 ## Sources
 
 - AASHTO design vehicles (WB-40, WB-62, WB-67, SU-30), their turning radii:
