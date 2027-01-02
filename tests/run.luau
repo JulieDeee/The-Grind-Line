@@ -155,7 +155,7 @@ test("max level caps at MAX_LEVEL (13) and keeps extra XP", function()
 		total += n
 	end
 	local info = Levels.fromTotalXp(total + 99)
-	eq(Levels.MAX_LEVEL, if Levels.LEVEL_15 then 15 elseif Levels.LEVEL_14 then 14 else 13, "Westbridge's levels so far")
+	eq(Levels.MAX_LEVEL, if Levels.LEVEL_16 then 16 elseif Levels.LEVEL_15 then 15 elseif Levels.LEVEL_14 then 14 else 13, "Westbridge's levels so far")
 	eq(info.level, Levels.MAX_LEVEL, "level")
 	eq(info.isMax, true, "isMax")
 	eq(info.xpForNext, 0, "forNext")
@@ -175,7 +175,7 @@ end)
 test("Julie's curve (2026-12-20): 250, 500, 750, 1,500 and 3,000 from Level 7, then 4,000; 1 to 7 unchanged", function()
 	-- docs/world/DIRECTIVE_2026-12-20_LEVEL_11_12_EXPANSION.md section 2, exactly
 	local julie = { 25, 60, 90, 120, 150, 180, 250, 500, 750, 1500, 3000 }
-	eq(#Levels.XP_TO_NEXT, #julie + (if Levels.LEVEL_15 then 3 elseif Levels.LEVEL_14 then 2 else 1), "those eleven steps to Level 12, Level 13's, and 14's and 15's with their switches")
+	eq(#Levels.XP_TO_NEXT, #julie + (if Levels.LEVEL_16 then 4 elseif Levels.LEVEL_15 then 3 elseif Levels.LEVEL_14 then 2 else 1), "those eleven steps to Level 12, Level 13's, and 14's to 16's with their switches")
 	eq(Levels.XP_TO_NEXT[12], 4000, "12 -> 13 (Julie, 2026-12-24)")
 	eq(#Migrations.CURVE_AFTER, #julie, "the curve move (2026-12-20) stays as it ran, to Level 12")
 	for n, xp in julie do
@@ -1195,7 +1195,8 @@ test("Levels 11–13: Westbridge's 18 customers, their jobs and where each is do
 			-- (Julie, 2026-12-27) and one that waits for its level: Mr. Sawyer's painting, at 17
 			local ahead = jobId == "SawyerParkingPainting" and job.unlockLevel == 17
 			local untimed = EVENTS[jobId] or LAWNS[jobId] or CAR_CARE[jobId]
-			local garden = untimed == job.unlockLevel and job.pending == true -- (until they're timed)
+			local garden = untimed == job.unlockLevel -- (until they're timed; Level 16's wait for its switch)
+				and job.pending == (if untimed == 16 and Levels.LEVEL_16 then nil else true)
 			-- (Julie, 2026-12-31) and three more bike lanes, at 16, 18 and 19 (tests/bikelanes: their switches)
 			local lane = PaintedGround.BY_JOB[jobId] ~= nil and job.unlockLevel >= 16
 			local row = (ROW[id] ~= nil or jobId == "RestaurantRowRound") and job.unlockLevel >= 18 and job.pending == true
@@ -5065,8 +5066,8 @@ test('version 6 is published (Julie, 2026-12-19 late: "publish level 11 and 12")
 	eq(Levels.V6_APPROVED, true, "approved (Config/Levels)")
 	eq(Migrations.V6_APPROVED, true, "approved (Data/Migrations)")
 	eq(Levels.V6, true, "Lune runs as version 6")
-	local last = if Levels.LEVEL_15 then 15 elseif Levels.LEVEL_14 then 14 else 13
-	eq(Levels.MAX_LEVEL, last, "Lune: levels to 13, or 14 and 15 with their switches")
+	local last = if Levels.LEVEL_16 then 16 elseif Levels.LEVEL_15 then 15 elseif Levels.LEVEL_14 then 14 else 13
+	eq(Levels.MAX_LEVEL, last, "Lune: levels to 13, or 14 to 16 with their switches")
 	eq(Migrations.CURRENT_VERSION, 6, "Lune: version 6")
 	-- each module run as a Roblox server would run it: in Studio, and published. `old` runs it as
 	-- the last version 5 build did (V6_APPROVED false), for what an older server does.
@@ -25137,7 +25138,8 @@ test("Level 16's big lawns: the approved figures, World's edges, the leaves on t
 	for id, want in WANT do
 		local job = Jobs[id]
 		eq(job.estimatedSeconds == want.s and job.pay == want.pay and job.xp == want.xp, true, `{id}: the list's figures`)
-		eq(job.unlockLevel == 16 and job.pending == true, true, `{id}: Level 16, and it can't ring yet`)
+		eq(job.unlockLevel, 16, `{id}: Level 16`)
+		eq(job.pending, if Levels.LEVEL_16 then nil else true, `{id}: it rings with Level 16's switch`)
 		eq(table.find(NPCs[want.npc].jobs, id) ~= nil and NPCs[want.npc].needs[id] ~= nil, true, `{id}: who calls`)
 		local kinds = {}
 		for _, step in job.steps do
@@ -25864,7 +25866,8 @@ test("The events, Levels 15 to 18: the approved figures, every piece in its plac
 	for jobId, level in EVENTS do
 		local job, want = Jobs[jobId], (WANT :: any)[jobId]
 		eq(job.unlockLevel, level, `{jobId}: its level`)
-		eq(job.pending, if jobId == "GardenParty" then nil else true, `{jobId}: no call offers it yet, but for the first`)
+		local rings = jobId == "GardenParty" or level == 16 and Levels.LEVEL_16
+		eq(job.pending, if rings then nil else true, `{jobId}: no call offers it yet, but for the first, and Level 16's with its switch`)
 		eq(job.estimatedSeconds == want.s and job.pay == want.pay and job.xp == want.xp, true, `{jobId}: the approved figures`)
 		eq(job.pay == r5(125 * want.s / 60) and job.xp == r5(70 * (want.s + 25) / 60 * 1.1), true, `{jobId}: by the framework`)
 		local best = 0

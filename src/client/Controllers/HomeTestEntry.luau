@@ -419,6 +419,26 @@ local function alive(t: Target): boolean
 	return anchor ~= nil and prompt ~= nil and anchor:IsDescendantOf(Workspace) and prompt:IsDescendantOf(anchor)
 end
 
+-- The player stands over one of this home's floors (the standard's HomeFloor parts).
+local function indoors(homeId: string): boolean
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	local home = tagged("Home", function(m)
+		return m:GetAttribute("HomeId") == homeId
+	end)
+	if not (root and root:IsA("BasePart") and home) then
+		return false
+	end
+	for _, floor in CollectionService:GetTagged("HomeFloor") do
+		if floor:IsA("BasePart") and floor:IsDescendantOf(home) then
+			local at, half = floor.CFrame:PointToObjectSpace(root.Position), floor.Size / 2
+			if math.abs(at.X) <= half.X and math.abs(at.Z) <= half.Z and at.Y > 0 and at.Y < half.Y + 10 then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 function HomeTestEntry.Start()
 	if not game:IsLoaded() then
 		game.Loaded:Wait()
@@ -465,6 +485,11 @@ function HomeTestEntry.Start()
 				clear(t.guard)
 				t.anchor, t.prompt, t.changes, t.make, t.guard = nil, nil, nil, nil, nil
 				setUp(t)
+			end
+			-- (Level 16) During the player's Dog Visits (DogVisitController's folder) Pearl waits at this door: its
+			-- button would take the place of hers. Indoors it stays, or nobody could get out (Residential).
+			if t.prompt and t.home == "WillowCrescent1" then
+				t.prompt.Enabled = Workspace:FindFirstChild("DogVisits") == nil or indoors("WillowCrescent1")
 			end
 		end
 		task.wait(RESCAN)

@@ -58,6 +58,118 @@ return function(given)
 	end
 
 	test(
+		"Dog Visits: the testers' door button at 1 Willow Crescent is off while they're on, and only there",
+		function()
+			local entry = fs.readFile("src/client/Controllers/HomeTestEntry.luau")
+			local chunk = entry:match("\n\t\t\t(if t%.prompt and t%.home == .-\n\t\t\tend)\n") or ""
+			eq(chunk ~= "", true, "the rule")
+			local function on(home: string, visiting: boolean, inside: boolean?): boolean
+				local prompt = { Enabled = true }
+				luau.load(chunk, {
+					environment = {
+						t = { home = home, prompt = prompt },
+						indoors = function(id: string)
+							return inside == true and id == home
+						end,
+						Workspace = {
+							FindFirstChild = function(_, name: string)
+								return if visiting and name == "DogVisits" then {} else nil
+							end,
+						},
+					},
+				})()
+				return prompt.Enabled
+			end
+			eq(on("WillowCrescent1", true), false, "off while the dogs wait")
+			eq(on("WillowCrescent1", false), true, "and back after")
+			eq(on("WillowCrescent1", true, true), true, "on for somebody indoors: it's their way out")
+			eq(on("Townhome1", true), true, "every other door keeps its own")
+			-- and who counts as indoors: over the home's own floor, not on its porch or under it
+			local rule = entry:match("\n(local function indoors.-\nend)\n") or ""
+			local at = { X = 0, Y = 0, Z = 0 }
+			local player = {
+				Character = {
+					FindFirstChild = function()
+						return {
+							IsA = function()
+								return true
+							end,
+							Position = at,
+						}
+					end,
+				},
+			}
+			local home = {}
+			local floor = {
+				IsA = function()
+					return true
+				end,
+				IsDescendantOf = function(_, of)
+					return of == home
+				end,
+				Size = setmetatable({}, {
+					__div = function()
+						return { X = 10, Y = 0.1, Z = 20 }
+					end,
+				}),
+				CFrame = {
+					PointToObjectSpace = function(_, p)
+						return p
+					end,
+				},
+			}
+			local indoors = luau.load(rule .. "\nreturn indoors", {
+				environment = {
+					player = player,
+					tagged = function()
+						return home
+					end,
+					CollectionService = {
+						GetTagged = function()
+							return { floor }
+						end,
+					},
+					math = math,
+				},
+			})()
+			for _, case in
+				{
+					{ 0, 3, 0, true },
+					{ 9, 3, -19, true },
+					{ 0, 3, 21, false },
+					{ 11, 3, 0, false },
+					{ 0, -2, 0, false },
+					{ 0, 14, 0, false },
+				}
+			do
+				at.X, at.Y, at.Z = case[1], case[2], case[3]
+				eq(indoors("WillowCrescent1"), case[4], `at {at.X}, {at.Y}, {at.Z}`)
+			end
+			player.Character = nil
+			eq(indoors("WillowCrescent1"), false, "nobody there")
+			-- the folder it looks for is the one the visits make
+			local visits = fs.readFile("src/client/Controllers/DogVisitController.luau")
+			eq(
+				visits:find('parent.Name = "DogVisits"\n\tparent.Parent = Workspace', 1, true) ~= nil,
+				true,
+				"its name"
+			)
+			-- and no other home with a dog has such a door
+			local doors = {}
+			for home in entry:gmatch('home = "(%w+)"') do
+				doors[home] = true
+			end
+			eq(doors.WillowCrescent1, true, "the house's door is the testers'")
+			for _, home in DogVisits.HOMES do
+				local id = home.at:match("^(%d) Willow Crescent$")
+				if id and id ~= "1" then
+					eq(doors["WillowCrescent" .. id], nil, `{home.at}: no testers' door`)
+				end
+			end
+		end
+	)
+
+	test(
 		"Level 16's switch: off, as it is now, nothing of it rings; on, levels go to 16 and its jobs wait no more",
 		function()
 			eq(Levels.LEVEL_16, OPEN, "Config/Levels")

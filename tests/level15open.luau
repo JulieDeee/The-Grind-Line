@@ -15,7 +15,7 @@ return function(given)
 		function()
 			eq(Levels.LEVEL_15, OPEN, "Config/Levels")
 			eq(Boats.OPEN, OPEN, "Config/Boats")
-			eq(Levels.MAX_LEVEL, if OPEN then 15 else 14)
+			eq(Levels.MAX_LEVEL, if Levels.LEVEL_16 then 16 elseif OPEN then 15 else 14)
 			eq(Helper.OPEN or Helper.open(), false, "Config/Helper has a switch of its own")
 		end
 	)
@@ -157,7 +157,7 @@ return function(given)
 			local all = play(true, data, function(world, _, player)
 				local info = world.config("Levels").ofData(data)
 				eq(
-					info.level == 15 and info.xpIntoLevel == 2500 and info.isMax,
+					info.level == 15 and info.xpIntoLevel == 2500 and info.isMax == not Levels.LEVEL_16,
 					true,
 					"Level 15, the rest of the XP kept"
 				)
